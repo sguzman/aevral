@@ -25,9 +25,9 @@ Initial milestone (steps 1–7) **complete**. [Final report](campaigns/001-neura
 
 Approved: [reusable Rust interfaces, persistent model artifacts and weather CLI, bounded KLAX deployment and transfer test](campaigns/DEPLOYMENT-PROGRAM.md). **Complete.** [LAX report](campaigns/018-lax/REPORT.md): P13 0.918250954153°C MAE, independently verified; exact frozen model and distribution parity, CLI artifact reload, and live 24-hour forecast archived. Completed KSEA research remains frozen. Next-domain proposal: high-dimensional point-in-time macroeconomic forecasting; precise target and manifest pending approval.
 
-## Deferred proposal: Global temperature predictability atlas
+## C019: Global temperature predictability pilot
 
-[Roadmap and 169-place candidate catalog](campaigns/global-temperature-atlas/ROADMAP.md). Compare absolute forecast error, baseline-relative skill and calibrated uncertainty across climate regimes using frozen reusable models. Planning only; campaign number, station eligibility, execution budget and ordering relative to macroeconomic research await approval. Do not launch until C018 is closed and the user explicitly approves execution.
+Approved 2026-11-28: bounded 12-location pilot before multiresolution research. [Frozen manifest](campaigns/019-global-pilot/manifest.md) · [Candidate registry](campaigns/019-global-pilot/stations.csv) · [Long-term 169-place atlas roadmap](campaigns/global-temperature-atlas/ROADMAP.md). Compare absolute error, baseline-relative skill and calibrated uncertainty using existing recipes. Metadata and source probes underway; broader catalog expansion and new model architectures deferred pending pilot report and separate approval.
 
 ## Later campaigns
 
