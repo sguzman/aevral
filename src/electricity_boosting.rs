@@ -150,6 +150,29 @@ pub fn fit(r:Recipe,rows:&[Row],eval:&[Vec<f64>],out:&Path,now:Instant)->Result<
     std::fs::remove_dir_all(&scratch).map_err(|e|e.to_string())?;
     Ok(result)
 }
+/// Inference from the persisted CatBoost JSONs; no fitting, no target data.
+pub fn predict_catboost(eval:&[Vec<f64>],modeldir:&Path,scratch:&Path,now:Instant)->Result<Vec<[f64;24]>,String>{
+    if eval.is_empty(){return Err("empty CatBoost query".into())}
+    let bin=std::env::var("AEVRAL_CATBOOST").map_err(|_|"use locked boosting shell")?;
+    if !bin.starts_with("/nix/store/"){return Err("use locked CatBoost boosting shell".into())}
+    let x=eval.iter().map(|r|{if r.iter().any(|v|!v.is_finite()){return Err("nonfinite input".to_string())}<[f64;D]>::try_from(r.as_slice()).map_err(|_|"input shape".to_string())}).collect::<Result<Vec<_>,_>>()?;
+    std::fs::create_dir(scratch).map_err(|e|e.to_string())?;
+    let result=(||{
+      write_rows(&scratch.join("eval.tsv"),&x,None)?;
+      std::fs::write(scratch.join("eval.cd"),(0..D).map(|i|format!("{i}\tNum\n")).collect::<String>()).map_err(|e|e.to_string())?;
+      let mut out=vec![[0.;24];x.len()];
+      for h in 0..24{
+        let model=modeldir.join(format!("lead-{:02}.json",h+1)).canonicalize().map_err(|e|e.to_string())?;
+        let path=model.to_str().ok_or("invalid model path")?;
+        command(&bin,&["calc","--input-path","eval.tsv","--column-description","eval.cd","--model-file",path,"--model-format","json","--output-path","pred.txt","--output-columns","SampleId,RawFormulaVal","--prediction-type","RawFormulaVal","--thread-count","1"].map(String::from),scratch,now)?;
+        for(i,p)in read_predictions(&scratch.join("pred.txt"),x.len(),true)?.into_iter().enumerate(){out[i][h]=p;}
+      }
+      Ok(out)
+    })();
+    let cleanup=std::fs::remove_dir_all(scratch);
+    match result{Err(e)=>Err(e),Ok(out)=>{cleanup.map_err(|e|e.to_string())?;Ok(out)}}
+}
+
 #[cfg(test)]
 mod tests{
  use super::*;
