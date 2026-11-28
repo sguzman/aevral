@@ -49,7 +49,12 @@ jobs:
             for file in metrics.csv peak.csv fit.csv scale.csv fit.log commit.txt manifest.sha256 source.sha256 cohort.sha256 status.csv SHA256SUMS; do
               cp "$dir/$file" "$out/"
             done
-            if [[ -f "$dir/tree-counts.csv" ]]; then cp "$dir/tree-counts.csv" "$out/"; fi
+            if [[ -f "$dir/tree-counts.csv" ]]; then
+              cp "$dir/tree-counts.csv" "$dir/backend-versions.csv" "$dir/flake.lock" "$out/"
+              cmp "$dir/flake.lock" flake.lock
+              test "$(find "$dir/models" -type f | wc -l)" = 24
+              gawk -F, 'NR>1{if($1!=NR-1||$2!=100||$3<$2||$4<=0)exit 1}END{if(NR!=25)exit 1}' "$dir/tree-counts.csv"
+            fi
             printf '%s,%s,%s,%s\n' "$recipe" "$id" "$digest" "$commit" > "$out/artifact.csv"
             (cd "$out" && sha256sum * > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
           done < campaigns/021-electricity-demand/audit-launch.csv
