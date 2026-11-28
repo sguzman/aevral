@@ -136,3 +136,5 @@ pub mod adam;
 pub mod electricity;
 
 pub mod electricity_fit;
+
+pub mod electricity_boosting;
