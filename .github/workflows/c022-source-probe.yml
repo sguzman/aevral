@@ -1,0 +1,64 @@
+name: C022 public weather market source probe
+on:
+  push:
+    paths:
+      - '.github/workflows/c022-source-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe historical public sources without fitting or orders
+        run: |
+          set -euo pipefail
+          out=results/C022/source-probe
+          mkdir -p "$out/raw"
+          printf 'source,requested_utc,http_status,bytes,sha256,url\n' > "$out/inventory.csv"
+          get() {
+            local name="$1" url="$2" code stamp size digest
+            stamp=$(date -u +%FT%TZ)
+            code=$(curl -LsS --connect-timeout 10 --max-time 45 --max-filesize 25000000 -D "$out/raw/$name.headers" -o "$out/raw/$name" -w '%{http_code}' "$url") || code=transport_error
+            if [[ -f "$out/raw/$name" ]]; then
+              size=$(wc -c < "$out/raw/$name")
+              digest=$(sha256sum "$out/raw/$name" | cut -d' ' -f1)
+            else
+              size=0; digest=missing
+            fi
+            printf '%s,%s,%s,%s,%s,%s\n' "$name" "$stamp" "$code" "$size" "$digest" "$url" >> "$out/inventory.csv"
+            printf '%s,%s,%s\n' "$name" "$code" "$size"
+          }
+          get hourly-terms.pdf https://data.forecastex.com/regulatory/HourlyTempTermsandConditions.pdf
+          get weather-index.html https://data.forecastex.com/supplemental_data/weather/
+          for city in las_vegas miami los_angeles new_york_city san_francisco; do
+            get "${city}-index.html" "https://data.forecastex.com/supplemental_data/weather/$city/"
+            for day in 20261123 20261127; do
+              get "${city}-$day.csv" "https://data.forecastex.com/supplemental_data/weather/$city/fex_hourly_temperatures_${city}_$day.csv"
+            done
+          done
+          for day in 20261123 20261127; do
+            get "pairs-$day.csv" "https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_$day.csv"
+            get "prices-$day.csv" "https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_$day.csv"
+            get "summary-$day.csv" "https://forecastex-public-data.s3.amazonaws.com/daily_summary/summary_$day.csv"
+          done
+          get rtma-index.txt https://noaa-rtma-pds.s3.amazonaws.com/rtma2p5.20261127/rtma2p5.t19z.2dvaranl_ndfd.grb2_wexp.idx
+          get hrrr-index.txt https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261127/conus/hrrr.t17z.wrfsfcf02.grib2.idx
+          for f in "$out"/raw/*.csv; do
+            echo "schema,$f"
+            head -c 1600 "$f" | head -n 3
+            echo
+            if [[ "$f" == *pairs-* || "$f" == *prices-* || "$f" == *summary-* ]]; then
+              grep -m 5 -E 'HRU(LAX|LGA|LAS|MIA|SFO)' "$f" | cut -c1-1000 || true
+            fi
+          done | tee "$out/schema.log"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+          cat "$out/inventory.csv"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-source-probe
+          path: results/C022/source-probe/
+          retention-days: 90
