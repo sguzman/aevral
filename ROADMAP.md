@@ -31,11 +31,19 @@ Approved 2026-11-28: bounded 12-location pilot before multiresolution research. 
 
 ## C020: Multiresolution forecasting
 
-**Parked 2026-11-28; archival closeout pending.** [Stopping decision and interim negative results](campaigns/020-multiresolution/PARKED.md) · [Frozen manifest](campaigns/020-multiresolution/manifest.md). Ten previously modeled stations, 2024 and 2025 retrospective folds, five fixed MLP configurations (72h, width-matched control, 14d, 91d, 364d). Test whether older coarse history reduces errors without increasing the cohort or changing the optimizer. No additional atlas stations or P13 refits.
+**Closed 2026-11-28, negative result.** All 100 fits and independent audits passed; 0/60 MR improvements. [Final numerical archive](results/C020/final/). [Stopping decision and interim negative results](campaigns/020-multiresolution/PARKED.md) · [Frozen manifest](campaigns/020-multiresolution/manifest.md). Ten previously modeled stations, 2024 and 2025 retrospective folds, five fixed MLP configurations (72h, width-matched control, 14d, 91d, 364d). Test whether older coarse history reduces errors without increasing the cohort or changing the optimizer. No additional atlas stations or P13 refits.
+
+## C021: Electricity demand forecasting
+
+**Approved 2026-11-28.** [Campaign manifest](campaigns/021-electricity-demand/manifest.md). Start with a bounded ERCOT hourly load forecasting pilot, frozen EIA-930 archive, leakage-safe baselines and model-family carousel. Source probe in progress; no fits yet.
+
+## C022 candidate: Unemployment claims
+
+Deferred until C021 is completed and reviewed; user selected this as the following research direction. No specific protocol or acquisition approved yet.
 
 ## Later campaigns
 
-Cross-station transfer; spatial weather inputs; prospective forecast ledger; climate, economics, finance, energy and culture. No commitment to a specific later domain yet.
+Cross-station transfer; spatial weather inputs; prospective forecast ledger; climate, economics, finance, energy and culture. Other domains remain deferred.
 
 ## Completion criteria for C001 initial milestone
 
