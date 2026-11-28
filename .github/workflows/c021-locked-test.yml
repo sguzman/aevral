@@ -1,0 +1,83 @@
+name: C021 locked finalist test
+on:
+  push:
+    paths:
+      - '.github/workflows/c021-locked-test.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          (cd results/C021/selection && sha256sum -c EVIDENCE.sha256)
+          echo 'f2c3dca19f2e3e9e09fd305a0e19c5593fde5015f4b16a4d177de753ca24b70c  results/C021/selection/finalists.txt' | sha256sum -c -
+          sha256sum -c results/C021/selection/manifest.sha256
+          (cd results/C021/cohort && sha256sum -c EVIDENCE.sha256)
+          cargo test --locked --lib electricity
+          cargo build --locked --release --bin electricity_final --bin electricity_test_baselines
+  evaluate:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        recipe: [L02,L01,T03,baselines]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+        if: matrix.recipe == 'T03'
+      - name: Refit frozen candidate once and evaluate locked test
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECIPE: ${{ matrix.recipe }}
+        run: |
+          set -euo pipefail
+          out="results/C021/locked-test/$RECIPE"
+          mkdir -p "$out" frozen
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15273892884/zip" > history.zip
+          echo '165579783b7cccd13afc5b972d90355aaf2880986891a58103d8743b1e3cb956  history.zip' | sha256sum -c -
+          unzip -q history.zip -d frozen
+          (cd frozen && sha256sum -c ../results/C021/history/filtered.sha256)
+          (cd results/C021/cohort && sha256sum -c EVIDENCE.sha256)
+          (cd results/C021/selection && sha256sum -c EVIDENCE.sha256)
+          echo 'f2c3dca19f2e3e9e09fd305a0e19c5593fde5015f4b16a4d177de753ca24b70c  results/C021/selection/finalists.txt' | sha256sum -c -
+          lock=results/C021/selection/finalists.txt
+          git rev-parse HEAD > "$out/commit.txt"
+          cp results/C021/selection/EVIDENCE.sha256 "$out/selection.sha256"
+          cp results/C021/history/filtered.sha256 "$out/source.sha256"
+          cp results/C021/cohort/EVIDENCE.sha256 "$out/cohort.sha256"
+          if [[ "$RECIPE" == T03 ]]; then
+            cp flake.lock "$out/flake.lock"
+            nix develop .#boosting --no-update-lock-file --command cargo build --locked --release --bin electricity_final
+            git diff --exit-code -- flake.lock
+            nix develop .#boosting --no-update-lock-file --command timeout 45m target/release/electricity_final "$RECIPE" frozen/erco-2016-2025.csv results/C021/cohort/origins.csv "$out" "$lock" 2>&1 | tee "$out/fit.log"
+          elif [[ "$RECIPE" == baselines ]]; then
+            cargo build --locked --release --bin electricity_test_baselines
+            target/release/electricity_test_baselines frozen/erco-2016-2025.csv results/C021/cohort/origins.csv "$out" "$lock" | tee "$out/fit.log"
+          else
+            cargo build --locked --release --bin electricity_final
+            timeout 45m target/release/electricity_final "$RECIPE" frozen/erco-2016-2025.csv results/C021/cohort/origins.csv "$out" "$lock" 2>&1 | tee "$out/fit.log"
+          fi
+          if [[ "$RECIPE" == baselines ]]; then
+            test "$(wc -l < "$out/test-predictions.csv")" = 414721
+          else
+            test "$(wc -l < "$out/predictions.csv")" = 414721
+            test "$(wc -l < "$out/metrics.csv")" = 26
+            grep -Fx "$RECIPE,pass,17280,414720" "$out/reload.txt"
+          fi
+          printf '%s,success,0\n' "$RECIPE" > "$out/status.csv"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c021-locked-test-${{ matrix.recipe }}
+          path: results/C021/locked-test/${{ matrix.recipe }}/
+          if-no-files-found: warn
+          retention-days: 90
