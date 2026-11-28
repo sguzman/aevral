@@ -27,7 +27,11 @@ Approved: [reusable Rust interfaces, persistent model artifacts and weather CLI,
 
 ## C019: Global temperature predictability pilot
 
-Approved 2026-11-28: bounded 12-location pilot before multiresolution research. [Frozen manifest](campaigns/019-global-pilot/manifest.md) · [Candidate registry](campaigns/019-global-pilot/stations.csv) · [Long-term 169-place atlas roadmap](campaigns/global-temperature-atlas/ROADMAP.md). Compare absolute error, baseline-relative skill and calibrated uncertainty using existing recipes. Metadata and source probes underway; broader catalog expansion and new model architectures deferred pending pilot report and separate approval.
+Approved 2026-11-28: bounded 12-location pilot before multiresolution research. [Frozen manifest](campaigns/019-global-pilot/manifest.md) · [Candidate registry](campaigns/019-global-pilot/stations.csv) · [Long-term 169-place atlas roadmap](campaigns/global-temperature-atlas/ROADMAP.md). Compare absolute error, baseline-relative skill and calibrated uncertainty using existing recipes. **Complete.** [Final report](campaigns/019-global-pilot/REPORT.md): 11 independently verified model experiments; Honolulu P13 0.668764°C MAE. Broader atlas expansion remains deferred.
+
+## C020: Multiresolution forecasting
+
+**Approved 2026-11-28.** [Frozen manifest](campaigns/020-multiresolution/manifest.md). Ten previously modeled stations, 2024 and 2025 retrospective folds, five fixed MLP configurations (72h, width-matched control, 14d, 91d, 364d). Test whether older coarse history reduces errors without increasing the cohort or changing the optimizer. No additional atlas stations or P13 refits.
 
 ## Later campaigns
 
