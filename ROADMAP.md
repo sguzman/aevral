@@ -37,9 +37,13 @@ Approved 2026-11-28: bounded 12-location pilot before multiresolution research. 
 
 **Complete 2026-11-28.** [Final report](campaigns/021-electricity-demand/REPORT.md) · [Durable models and audited results](results/C021/final/) · [Inference CLI](campaigns/021-electricity-demand/inference.md). All 14 validation recipes and three locked-test finalists independently verified. Residual ridge L02 wins with 2,104.131 MW MAE and 3.874% WAPE on 2024–2025, 16.54% lower MAE than daily persistence; archived operator remains better. No further grid expansion or tuning authorized.
 
-## C022 candidate: Unemployment claims
+## C022: Weather prediction market edge discovery (paper only)
 
-Deferred until C021 is completed and reviewed; user selected this as the following research direction. No specific protocol or acquisition approved yet.
+**Approved 2026-11-28.** [Manifest](campaigns/022-weather-market-edge/manifest.md) · [Initial contract snapshot](campaigns/022-weather-market-edge/snapshot.csv). Ordered phases: fixed-hour temperature (active), daily high, daily low, daily rain, monthly rain, monthly snow. Source/settlement and market history probe first; no actual orders or money. Test calibrated predictive skill and cost-adjusted hypothetical positions; preserve timestamped predictions and outcomes. No proven edge yet.
+
+## Deferred candidate: Unemployment claims
+
+Deferred by the user in favor of C022; no specific protocol or acquisition approved.
 
 ## Later campaigns
 
