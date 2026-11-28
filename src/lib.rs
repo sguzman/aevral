@@ -134,3 +134,5 @@ pub mod architecture;
 pub mod adam;
 
 pub mod electricity;
+
+pub mod electricity_fit;
