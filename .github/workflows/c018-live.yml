@@ -44,7 +44,7 @@ jobs:
           cp data/raw/lax/*.url data/raw/lax/*.retrieved live/training-provenance/
           (cd live/training-provenance && sha256sum * > SHA256SUMS)
           nix develop .#boosting --no-update-lock-file --command cargo build --locked --release
-          nix develop .#boosting --no-update-lock-file --command target/release/aevral weather train --station KLAX --model p13 --as-of "$issue" --calibration-start 2022 --calibration-end 2024 --data data/raw/lax --artifact live/KLAX-p13.aev | tee live/train.log
+          nix develop .#boosting --no-update-lock-file --command target/release/aevral weather train --station KLAX --model p13 --as-of "$issue" --calibration-start 2022 --calibration-end 2024 --data data/raw/lax --artifact live/KLAX-p13.aev 2>&1 | tee live/train.log
       - name: Issue forecast using freshly acquired 72-hour history
         run: |
           set -euo pipefail
