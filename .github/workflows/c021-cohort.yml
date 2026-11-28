@@ -1,0 +1,59 @@
+name: C021 independent source and cohort audit
+on:
+  push:
+    paths:
+      - '.github/workflows/c021-cohort.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/eia930/18366739
+          key: eia930-zenodo-18366739-history-2016-2025-v1
+          fail-on-cache-miss: true
+      - name: Reconstruct raw observations and freeze matched origins
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: America/Chicago
+        run: |
+          set -euo pipefail
+          raw=data/raw/eia930/18366739
+          out=results/C021/cohort
+          mkdir -p "$out" balances frozen
+          (cd results/C021/history && sha256sum -c EVIDENCE.sha256)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15273892884/zip" > history.zip
+          echo '165579783b7cccd13afc5b972d90355aaf2880986891a58103d8743b1e3cb956  history.zip' | sha256sum -c -
+          unzip -q history.zip -d frozen
+          (cd frozen && sha256sum -c ../results/C021/history/filtered.sha256)
+          while IFS=, read -r name md5 sha bytes; do
+            echo "$sha  $raw/$name" | sha256sum -c -
+            stem="${name%.zip}"
+            unzip -p "$raw/$name" "$stem-balance.csv" > "balances/$stem-balance.csv"
+          done < <(tail -n +2 results/C021/history/sources.csv)
+          gawk -v origins="$out/origins.csv" -v counts="$out/counts.csv" -f campaigns/021-electricity-demand/independent-audit.awk balances/*-balance.csv frozen/erco-2016-2025.csv | tee "$out/audit.log"
+          cat "$out/counts.csv"
+          (cd "$out" && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Freeze independently verified C021 causal matched cohorts"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c021-cohort-audit
+          path: results/C021/cohort/
+          if-no-files-found: warn
+          retention-days: 90
