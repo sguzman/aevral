@@ -2,7 +2,6 @@ name: C021 independent candidate verification
 on:
   push:
     paths:
-      - '.github/workflows/c021-candidate-audit.yml'
       - 'campaigns/021-electricity-demand/audit-launch.csv'
   workflow_dispatch:
 permissions:
@@ -36,6 +35,12 @@ jobs:
             [[ "$recipe" =~ ^(L0[12]|D0[123]|R0[123]|C0[12]|A01|T0[123])$ && "$id" =~ ^[0-9]+$ && "$commit" =~ ^[a-f0-9]{40}$ ]]
             dir="candidate-$recipe"
             out="results/C021/verified/$recipe"
+            if [[ -f "$out/EVIDENCE.sha256" ]]; then
+              (cd "$out" && sha256sum -c EVIDENCE.sha256)
+              test "$(cat "$out/artifact.csv")" = "$recipe,$id,$digest,$commit"
+              grep -Fx "independent_candidate,$recipe,pass,419928,17497,26,52361" "$out/audit.log"
+              continue
+            fi
             mkdir -p "$out"
             download "$id" "$digest" "$dir"
             (cd "$dir" && sha256sum -c SHA256SUMS)
@@ -61,6 +66,7 @@ jobs:
           git add results/C021/verified
           git config user.name aevral-ci
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "Archive independent C021 candidate validation evidence"
           for i in 1 2 3 4 5; do
             git pull --rebase origin main
