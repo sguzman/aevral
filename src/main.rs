@@ -4,6 +4,7 @@ mod weather_audit;
 mod lax_assessment;
 mod global_audit;
 mod global_assessment;
+mod multiresolution;
 fn main() {
     let args:Vec<_>=std::env::args().collect();
     if args.get(1).map(String::as_str)==Some("global-assessment"){
