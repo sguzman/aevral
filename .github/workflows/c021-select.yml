@@ -1,0 +1,51 @@
+name: C021 freeze validation finalists
+on:
+  push:
+    paths:
+      - 'campaigns/021-electricity-demand/terminal-inventory.csv'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Freeze deterministic validation-only finalists
+        run: |
+          set -euo pipefail
+          test ! -e results/C021/selection/leaderboard.csv
+          inventory=campaigns/021-electricity-demand/terminal-inventory.csv
+          files=()
+          while IFS=, read -r recipe status reason; do
+            [[ "$recipe" =~ ^(L0[12]|D0[123]|R0[123]|C0[12]|A01|T0[123])$ ]]
+            if [[ "$status" == verified ]]; then
+              d="results/C021/verified/$recipe"
+              (cd "$d" && sha256sum -c EVIDENCE.sha256)
+              grep -Fx "independent_candidate,$recipe,pass,419928,17497,26,52361" "$d/audit.log"
+              files+=("$d/metrics.csv")
+            elif [[ "$status" == failed ]]; then
+              test -s "results/C021/failed/$recipe/status.txt"
+            else
+              exit 1
+            fi
+          done < <(tail -n +2 "$inventory")
+          out=results/C021/selection
+          mkdir -p "$out"
+          gawk -f campaigns/021-electricity-demand/select-finalists.awk "$inventory" "${files[@]}" | tee "$out/leaderboard.csv"
+          awk -F, '$8=="yes"{print $2}' "$out/leaderboard.csv" > "$out/finalists.txt"
+          cp "$inventory" "$out/terminal-inventory.csv"
+          sha256sum campaigns/021-electricity-demand/carousel.md > "$out/manifest.sha256"
+          git rev-parse HEAD > "$out/commit.txt"
+          (cd "$out" && sha256sum *.csv *.txt manifest.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Freeze C021 validation-selected finalists before test evaluation"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
