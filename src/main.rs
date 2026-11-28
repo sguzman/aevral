@@ -5,8 +5,14 @@ mod lax_assessment;
 mod global_audit;
 mod global_assessment;
 mod multiresolution;
+mod multiresolution_audit;
 fn main() {
     let args:Vec<_>=std::env::args().collect();
+    if args.get(1).map(String::as_str)==Some("multiresolution-audit"){
+        if args.len()!=4{eprintln!("Usage: aevral multiresolution-audit DATA_DIR ICAO");std::process::exit(2)}
+        if let Err(e)=multiresolution_audit::run(std::path::Path::new(&args[2]),&args[3]){eprintln!("{e}");std::process::exit(1)}
+        return
+    }
     if args.get(1).map(String::as_str)==Some("global-assessment"){
         if args.len()!=6{eprintln!("Usage: aevral global-assessment DATA_DIR ICAO OUT_DIR mlp|p13");std::process::exit(2)}
         if let Err(e)=global_assessment::run(std::path::Path::new(&args[2]),&args[3],std::path::Path::new(&args[4]),&args[5]){eprintln!("{e}");std::process::exit(1)}
