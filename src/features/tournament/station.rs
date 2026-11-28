@@ -5,7 +5,7 @@ use std::{fs::File, io::{BufRead, BufReader}, path::PathBuf};
 /// Conflict handling is explicit. LegacyExposed retains C015's exact policy:
 /// conflicting reports before 2023 fail, conflicts in later years are quarantined.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ConflictPolicy { Strict, LegacyExposed }
+pub enum ConflictPolicy { Strict, LegacyExposed, LaxLive2026 }
 
 pub struct StationBins {
     pub station: Station,
@@ -18,6 +18,7 @@ impl StationBins {
     /// The requested interval consists of completed UTC hour endpoints.
     /// Source files must already have been acquired with a verified station identity.
     pub fn load(station: Station, paths: &[PathBuf], first: i64, last: i64, policy: ConflictPolicy) -> Result<Self,String> {
+        if policy==ConflictPolicy::LaxLive2026 && station.as_str()!="LAX" {return Err("LAX live policy requires LAX".into());}
         if paths.is_empty() { return Err("no source files".into()); }
         let mut a=weather::Archive::for_station(station.clone());
         let mut b=covariates::Archive::for_station(station.clone());
@@ -38,9 +39,13 @@ impl StationBins {
     }
 }
 fn ingest_pair(a:&mut weather::Archive,b:&mut covariates::Archive,temp:impl BufRead,met:impl BufRead,policy:ConflictPolicy)->Result<(),String>{
-    let quarantine=policy==ConflictPolicy::LegacyExposed;
-    a.ingest_policy(temp,quarantine)?;
-    b.ingest_policy(met,quarantine)
+    let from=match policy{
+        ConflictPolicy::Strict=>None,
+        ConflictPolicy::LegacyExposed=>Some(weather::minute("2023-01-01 00:00")?),
+        ConflictPolicy::LaxLive2026=>Some(weather::minute("2026-01-01 00:00")?),
+    };
+    a.ingest_since(temp,from)?;
+    b.ingest_since(met,from)
 }
 fn finish(station:Station,mut a:weather::Archive,mut b:covariates::Archive,first:i64,last:i64)->Result<StationBins,String>{
     let end=weather::minute_limit()-1;
