@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+KSEA,2025,base80,76060,7998,6744,39.597,success
+KSEA,2025,wide-control,76060,7998,13464,73.055,success
+KSEA,2025,mr14,76060,7998,13464,73.112,success
+KSEA,2025,mr91,76060,7998,13464,74.316,success
+KSEA,2025,mr364,76060,7998,13464,74.022,success

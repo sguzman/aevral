@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+KLAX,2024,base80,73210,8038,6744,59.729,success
+KLAX,2024,wide-control,73210,8038,13464,112.186,success
+KLAX,2024,mr14,73210,8038,13464,112.393,success
+KLAX,2024,mr91,73210,8038,13464,111.981,success
+KLAX,2024,mr364,73210,8038,13464,111.826,success
