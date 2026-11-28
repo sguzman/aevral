@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+PHNL,2024,base80,71742,8118,6744,43.482,success
+PHNL,2024,wide-control,71742,8118,13464,85.316,success
+PHNL,2024,mr14,71742,8118,13464,85.582,success
+PHNL,2024,mr91,71742,8118,13464,85.408,success
+PHNL,2024,mr364,71742,8118,13464,85.114,success

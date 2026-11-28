@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+KSAN,2025,base80,81088,7639,6744,39.669,success
+KSAN,2025,wide-control,81088,7639,13464,73.404,success
+KSAN,2025,mr14,81088,7639,13464,73.810,success
+KSAN,2025,mr91,81088,7639,13464,73.221,success
+KSAN,2025,mr364,81088,7639,13464,73.574,success
