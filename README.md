@@ -24,6 +24,10 @@ The first campaign studies neural networks for hourly air-temperature forecastin
 
 C016–C018 complete. The locally trained P13 ensemble achieved **0.91825°C MAE** on the matched 2025 Los Angeles assessment (177,744 targets), independently verified. The Rust CLI reproduced original Seattle member predictions and P13 distribution values exactly, and issued a real 24-hour KLAX forecast. [Deployment report](campaigns/018-lax/REPORT.md) · [CLI guide](campaigns/018-lax/CLI.md) · [Archived live forecast](results/C018/live/forecast.csv). Live forecast accuracy is not yet measured.
 
+## Global temperature predictability pilot
+
+C019 complete. Twelve airport stations screened, eight local MLPs and three P13 ensembles independently audited. **Honolulu P13: 0.668764°C pooled MAE** across 199,344 matched 2025 targets; Funchal MLP: 0.768806°C. Both retain the lowest MLP errors on synchronized origins. Historical station-series screening, not a worldwide minimum or prospective confirmation. [Final pilot report](campaigns/019-global-pilot/REPORT.md) · [Frozen cohort](campaigns/019-global-pilot/cohort-lock.csv) · [Verified numerical evidence](results/C019/assessment/).
+
 ## Research principles
 
 - Define the forecast origin, target, horizon and information available at issue time.
