@@ -1,0 +1,76 @@
+name: C021 frozen historical electricity demand acquisition
+on:
+  push:
+    paths:
+      - '.github/workflows/c021-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: data/raw/eia930/18366739
+          key: eia930-zenodo-18366739-history-2016-2025-v1
+          restore-keys: |
+            eia930-zenodo-18366739-probe-2025-v1
+      - name: Acquire and verify frozen source archives
+        run: |
+          set -euo pipefail
+          raw=data/raw/eia930/18366739
+          out=results/C021/history
+          mkdir -p "$raw" "$out" balances
+          printf 'filename,published_md5,sha256,bytes\n' > "$out/sources.csv"
+          test "$(wc -l < campaigns/021-electricity-demand/source-lock.csv)" = 21
+          while IFS=, read -r name expected; do
+            [[ "$name" =~ ^eia930-20(1[6-9]|2[0-5])half[12]\.zip$ && "$expected" =~ ^[a-f0-9]{32}$ ]]
+            file="$raw/$name"
+            if [[ ! -f "$file" ]]; then
+              curl --fail --location --retry 2 --connect-timeout 20 --max-time 150 "https://zenodo.org/records/18366739/files/$name?download=1" -o "$file.partial"
+              echo "$expected  $file.partial" | md5sum -c -
+              mv "$file.partial" "$file"
+            fi
+            echo "$expected  $file" | md5sum -c -
+            sha=$(sha256sum "$file" | cut -d' ' -f1)
+            printf '%s,%s,%s,%s\n' "$name" "$expected" "$sha" "$(stat -c %s "$file")" >> "$out/sources.csv"
+            unzip -tq "$file"
+            stem="${name%.zip}"
+            unzip -p "$file" "$stem-balance.csv" > "balances/$stem-balance.csv"
+            head -n 1 "balances/$stem-balance.csv" > "$out/$stem.header.txt"
+          done < <(tail -n +2 campaigns/021-electricity-demand/source-lock.csv)
+          test "$(wc -l < "$out/sources.csv")" = 21
+          diff <(tail -n +2 results/C021/probe/sources.csv) <(grep '^eia930-2025' "$out/sources.csv")
+          cat "$out/sources.csv"
+      - name: Test and audit complete reported-load history
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin eia930_ingest
+          cargo build --locked --release --bin eia930_ingest
+          out=results/C021/history
+          target/release/eia930_ingest 2016 2025 erco-2016-2025.csv balances/*-balance.csv | tee "$out/coverage.log"
+          test "$(wc -l < erco-2016-2025.csv)" = 87673
+          sha256sum erco-2016-2025.csv > "$out/filtered.sha256"
+          (cd "$out" && sha256sum *.csv *.txt *.log filtered.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive C021 frozen source identity and ten-year reported ERCO coverage"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c021-frozen-history
+          path: |
+            results/C021/history/
+            erco-2016-2025.csv
+          if-no-files-found: warn
+          retention-days: 90
