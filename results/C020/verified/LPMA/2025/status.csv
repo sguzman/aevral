@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+LPMA,2025,base80,73129,7730,6744,44.773,success
+LPMA,2025,wide-control,73129,7730,13464,86.337,success
+LPMA,2025,mr14,73129,7730,13464,86.490,success
+LPMA,2025,mr91,73129,7730,13464,86.945,success
+LPMA,2025,mr364,73129,7730,13464,86.566,success
