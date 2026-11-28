@@ -1,0 +1,78 @@
+name: C019 bounded acquisition recovery
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  funchal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resume exact retained partial snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p snapshot/LPMA
+          gh api repos/sguzman/aevral/actions/artifacts/15269222089/zip > partial.zip
+          echo '0c839b21e9ee33bf98633492ce88d7a2af82a675c9715432593141d85ffaadbf  partial.zip' | sha256sum -c -
+          unzip -q partial.zip -d snapshot/LPMA
+          cd snapshot/LPMA
+          sha256sum -c probe.sha256
+          cp probe.sha256 SHA256SUMS
+          rm -f annual.csv LPMA-2019.csv.tmp
+          cd ../..
+          bash scripts/acquire-global-station.sh LPMA PT__ASOS snapshot/LPMA
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-recovered-LPMA
+          path: snapshot/LPMA/
+          if-no-files-found: error
+          retention-days: 90
+  honolulu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe corrected verified provider identifier only
+        run: bash scripts/probe-global-station.sh PHNL PHNL HI_ASOS probe/PHNL
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-corrected-probe-PHNL
+          path: probe/PHNL/
+          if-no-files-found: error
+          retention-days: 90
+  auckland:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Inspect provider network evidence only
+        run: |
+          set -euo pipefail
+          mkdir -p diagnostic
+          for network in NZ_ASOS NZ__ASOS NZ___ASOS; do
+            url="https://mesonet.agron.iastate.edu/geojson/network.py?network=$network"
+            printf '%s\n' "$url" > "diagnostic/$network.url"
+            if curl -fsSL --retry 2 --retry-all-errors --max-time 90 "$url" -o "diagnostic/$network.json"; then
+              jq -c '{count:(.features|length),matches:[.features[]|select(.id=="NZAA" or .properties.sid=="NZAA" or ((.properties.sname//"")|test("Auckland";"i")))]}' "diagnostic/$network.json" | tee "diagnostic/$network.summary"
+            else
+              echo "$network provider-error"
+            fi
+            sleep 5
+          done
+          cd diagnostic
+          sha256sum *.json *.url *.summary > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-auckland-network-diagnostic
+          path: diagnostic/
+          if-no-files-found: error
+          retention-days: 90
