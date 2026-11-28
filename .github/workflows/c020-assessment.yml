@@ -1,0 +1,104 @@
+name: C020 frozen multiresolution comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/c020-assessment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        station: [KSAN, PHNL, LPMA, WSSS, KPHX, SEQM, KORD, NZAA, KLAX, KSEA]
+        year: [2024, 2025]
+    env:
+      ICAO: ${{ matrix.station }}
+      YEAR: ${{ matrix.year }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KLAX'
+        with:
+          path: data/raw/lax
+          key: lax-routine-utc-2000-2025-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Verify frozen source and cohort lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd results/C020/cohort && sha256sum -c EVIDENCE.sha256)
+          echo '291398c77af12f9992aa0cabb1a2c51bfa759e1d438dff0e5290219741012b33  results/C020/cohort/cohorts.csv' | sha256sum -c -
+          test "$(grep -c ',success$' results/C020/cohort/status.csv)" = 10
+          case "$ICAO" in
+            KLAX) dir=data/raw/lax;;
+            KSEA) dir=data/raw/ksea;;
+            *)
+              row=$(awk -F, -v s="$ICAO" '$1==s{print}' campaigns/019-global-pilot/cohort-lock.csv)
+              IFS=, read -r station provider artifact digest train matched numerical_mlp numerical_p13 fit_mlp fit_p13 decision <<< "$row"
+              test "$station" = "$ICAO" && test "$fit_mlp" = true && test "$decision" = accepted
+              dir=snapshot
+              mkdir "$dir"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > source.zip
+              echo "$digest  source.zip" | sha256sum -c -
+              unzip -q source.zip -d "$dir"
+              (cd "$dir" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+              cmp "$dir/SHA256SUMS" "results/C019/coverage/$ICAO/SHA256SUMS"
+              ;;
+          esac
+          echo "SOURCE=$dir" >> "$GITHUB_ENV"
+          row=$(awk -F, -v s="$ICAO" -v y="$YEAR" '$1==s && $2==y{print}' results/C020/cohort/cohorts.csv)
+          IFS=, read -r station year tp tt train ep et matched <<< "$row"
+          test "$station" = "$ICAO" && test "$year" = "$YEAR"
+          printf 'TRAIN=%s\nMATCHED=%s\n' "$train" "$matched" >> "$GITHUB_ENV"
+      - name: Fit five frozen recipes
+        run: |
+          set -euo pipefail
+          cargo build --locked --release
+          target/release/aevral multiresolution-assessment "$SOURCE" "$ICAO" "$YEAR" results/C020/cohort/cohorts.csv assessment | tee fit.log
+      - name: Verify export completeness and original baseline parity
+        run: |
+          set -euo pipefail
+          test "$(grep -c ',success$' assessment/status.csv)" = 5
+          test "$(wc -l < assessment/extra-scales.csv)" = 106
+          test "$(wc -l < assessment/base-scales.csv)" = 11
+          test "$(wc -l < assessment/source.csv)" = 12
+          for recipe in base80 wide-control mr14 mr91 mr364; do
+            grep -Fx "c020-fit,$ICAO,$YEAR,$recipe,$TRAIN,$MATCHED,pass" fit.log
+            test "$(wc -l < assessment/$recipe/predictions.csv)" -eq "$((MATCHED*24+1))"
+            test "$(wc -l < assessment/$recipe/metrics.csv)" = 51
+            test "$(wc -l < assessment/$recipe/quarter-metrics.csv)" = 9
+            test -s "assessment/$recipe/model.dense"
+            diff <(cut -d, -f1-4 assessment/base80/predictions.csv) <(cut -d, -f1-4 "assessment/$recipe/predictions.csv")
+            grep -E "^($recipe|daily),0," "assessment/$recipe/metrics.csv"
+          done
+          if [[ "$YEAR" == 2025 && "$ICAO" != KLAX && "$ICAO" != KSEA ]]; then
+            old="results/C019/assessment/mlp/$ICAO/metrics.csv"
+            diff <(grep '^mlp,' "$old" | sed 's/^mlp,/base80,/') <(grep '^base80,' assessment/base80/metrics.csv)
+            diff <(grep '^daily,' "$old") <(grep '^daily,' assessment/base80/metrics.csv)
+          fi
+          cp fit.log assessment/
+          cp results/C020/cohort/cohorts.csv assessment/cohort-lock.csv
+          git rev-parse HEAD > assessment/commit.txt
+          (cd assessment && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c020-assessment-${{ matrix.station }}-${{ matrix.year }}
+          path: |
+            assessment/
+            fit.log
+          if-no-files-found: warn
+          retention-days: 90
