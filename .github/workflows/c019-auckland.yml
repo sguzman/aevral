@@ -1,0 +1,23 @@
+name: C019 corrected Auckland probe
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-auckland.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe documented NF__ASOS identity
+        run: bash scripts/probe-global-station.sh NZAA NZAA NF__ASOS probe/NZAA
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-corrected-probe-NZAA
+          path: probe/NZAA/
+          if-no-files-found: error
+          retention-days: 90
