@@ -3,7 +3,6 @@ on:
   push:
     paths:
       - 'campaigns/020-multiresolution/audit-launch.csv'
-      - '.github/workflows/c020-verify.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -37,17 +36,6 @@ jobs:
             echo "$2  $3.zip" | sha256sum -c - || return 1
             unzip -q "$3.zip" -d "$3"
           }
-          # Recover prior successful audits from the preserved immutable artifact.
-          recovered=recovered-evidence
-          download 15273147380 2abb0b51d8dd2591f83e3fcc44fb91a13f934d5f3dcc59e2ada14218f0f26cab "$recovered"
-          for group in WSSS/2025 KPHX/2024 KPHX/2025 SEQM/2024; do
-            src="$recovered/$group"
-            (cd "$src" && sha256sum -c EVIDENCE.sha256)
-            test "$(grep -c ',pass$' "$src/audit.log")" = 5
-            test "$(cat "$src/verification.csv")" = "$(echo "$group" | tr / ,),success"
-            mkdir -p "results/C020/verified/$group"
-            cp -a "$src/." "results/C020/verified/$group/"
-          done
           failed=0
           while IFS=, read -r icao year id digest; do
             [[ "$icao" =~ ^(KSAN|PHNL|LPMA|WSSS|KPHX|SEQM|KORD|NZAA|KLAX|KSEA)$ && "$year" =~ ^(2024|2025)$ ]]
