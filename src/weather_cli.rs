@@ -51,7 +51,7 @@ pub fn run(args:&[String])->Result<(),String>{
     let dir=get("--data").map(PathBuf::from).unwrap_or_else(||PathBuf::from(format!("data/raw/{}",if icao=="KSEA"{"ksea"}else{"lax"})));
     let path=get("--artifact").map(PathBuf::from).unwrap_or_else(||PathBuf::from(format!("models/{icao}-{name}.aev")));
     let sources=files(&dir)?;
-    let policy=if icao=="KSEA"{ConflictPolicy::LegacyExposed}else{ConflictPolicy::Strict};
+    let policy=if icao=="KSEA"{ConflictPolicy::LegacyExposed}else if issue>=weather::minute("2026-01-01 00:00")?{ConflictPolicy::LaxLive2026}else{ConflictPolicy::Strict};
     match cmd{
         "train"=>{
             if path.exists(){return Err(format!("artifact already exists: {}",path.display()))}
@@ -61,6 +61,8 @@ pub fn run(args:&[String])->Result<(),String>{
                 if get("--calibration-start").is_some()||get("--calibration-end").is_some(){return Err("calibration applies only to p13".into())}None
             };
             let(data,hashes)=deploy::load_verified(station,&sources,60,issue,policy)?;
+            eprintln!("training-quarantine-count,{}",data.quarantined.len());
+            for &t in &data.quarantined{eprintln!("training-quarantine,{}",weather::format_minute(t)?);}
             let model=ForecastBundle::train_chronological(&data,issue,recipe,years)?;
             if let Some(parent)=path.parent().filter(|p|!p.as_os_str().is_empty()){std::fs::create_dir_all(parent).map_err(|e|e.to_string())?;}
             model.artifact(hashes)?.save(&path)?;
@@ -77,6 +79,8 @@ pub fn run(args:&[String])->Result<(),String>{
             let model=ForecastBundle::from_artifact(a)?;
             let first=issue.checked_sub(71*60).filter(|&x|x>=60).ok_or("insufficient history")?;
             let(data,hashes)=deploy::load_verified(station,&sources,first,issue,policy)?;
+            eprintln!("forecast-quarantine-count,{}",data.quarantined.len());
+            for &t in &data.quarantined{eprintln!("forecast-quarantine,{}",weather::format_minute(t)?);}
             let p=model.forecast(&data,issue)?;
             let mut csv=String::from("station,origin_utc,valid_utc,lead_hours,point_c,lo50_c,hi50_c,lo80_c,hi80_c,lo90_c,hi90_c,lo95_c,hi95_c\n");
             for h in 0..hours{
