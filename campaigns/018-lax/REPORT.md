@@ -1,6 +1,6 @@
 # C018 — Los Angeles deployment and transfer assessment
 
-**Historical assessment complete and independently verified. Live deployment pending.**
+**Historical assessment and live deployment complete.**
 
 ## Experimental contract
 
@@ -51,4 +51,4 @@ The independent auditor reconstructed all pooled and per-lead metrics, matched t
 
 ## Live forecast
 
-Pending the live extension retry. The initial attempt identified conflicting 2026 observations before training and did not issue a forecast. [Live-only conflict protocol](LIVE-PROTOCOL.md) preserves strict historical LAX assessment and existing KSEA semantics.
+The initial live attempt failed on a conflicting 2026 report. The declared [live-only conflict protocol](LIVE-PROTOCOL.md) quarantined one timestamp (2026-05-18 04:20 UTC), without altering the frozen assessment. The retry successfully trained and reloaded the final P13 model at the 2026-11-28 14:00 UTC cutoff and generated 24 hourly predictions at 14:40:21 UTC, valid 15:00 UTC November 28 through 14:00 UTC November 29. No future observations were used as input; the output was generated 40 minutes after the forecast origin. Forecast median range 14.0054–22.7346°C. Actual live accuracy remains unmeasured until the corresponding observations become available. [Live run](https://github.com/sguzman/aevral/actions/runs/46154392792) · [Verified durable archive](../../results/C018/live/) · [Archive CI](https://github.com/sguzman/aevral/actions/runs/46156944969). Full model artifact 15267661650 (90-day retention); model SHA256, source provenance and exact output preserved in Git. C016–C018 acceptance criteria satisfied. No new campaign authorized.
