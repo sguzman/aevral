@@ -1,0 +1,81 @@
+name: C020 immutable source and cohort audit
+on:
+  push:
+    paths:
+      - '.github/workflows/c020-cohort-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/lax
+          key: lax-routine-utc-2000-2025-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+      - name: Build and test before any data audit
+        run: |
+          cargo test --locked
+          cargo build --locked --release
+      - name: Lock both retrospective cohorts without fitting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          root=results/C020/cohort
+          mkdir -p "$root"
+          printf 'icao,year,train_possible,train_temperature_complete,train_matched,assessment_possible,assessment_temperature_complete,assessment_matched\n' > "$root/cohorts.csv"
+          printf 'icao,status\n' > "$root/status.csv"
+          failed=0
+          for icao in KSAN PHNL LPMA WSSS KPHX SEQM KORD NZAA KLAX KSEA; do
+            mkdir -p "$root/$icao"
+            if (
+              set -euo pipefail
+              case "$icao" in
+                KLAX) dir=data/raw/lax;;
+                KSEA) dir=data/raw/ksea;;
+                *)
+                  row=$(awk -F, -v id="$icao" '$1==id{print}' campaigns/019-global-pilot/cohort-lock.csv)
+                  IFS=, read -r station provider artifact digest train matched numerical_mlp numerical_p13 fit_mlp fit_p13 decision <<< "$row"
+                  test "$station" = "$icao" && test "$fit_mlp" = true && test "$decision" = accepted || exit 1
+                  [[ "$digest" =~ ^[a-f0-9]{64}$ ]] || exit 1
+                  dir="snapshot/$icao"
+                  mkdir -p "$dir"
+                  gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$icao.zip" || exit 1
+                  echo "$digest  $icao.zip" | sha256sum -c - || exit 1
+                  unzip -q "$icao.zip" -d "$dir" || exit 1
+                  (cd "$dir" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256) || exit 1
+                  cmp "$dir/SHA256SUMS" "results/C019/coverage/$icao/SHA256SUMS" || exit 1
+                  ;;
+              esac
+              target/release/aevral multiresolution-audit "$dir" "$icao" > "$root/$icao/audit.csv" 2> "$root/$icao/error.log" || { cat "$root/$icao/error.log"; exit 1; }
+              test "$(grep -c '^cohort,' "$root/$icao/audit.csv")" -eq 2 || exit 1
+              test "$(grep -c '^source,' "$root/$icao/audit.csv")" -eq 11 || exit 1
+              grep '^cohort,' "$root/$icao/audit.csv" | cut -d, -f2- | tee -a "$root/cohorts.csv" || exit 1
+            ); then echo "$icao,success" | tee -a "$root/status.csv"
+            else echo "$icao,failure" | tee -a "$root/status.csv"; failed=1
+            fi
+          done
+          (cd "$root" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$root"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive C020 no-fit cohort and source audit"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c020-cohort-evidence
+          path: results/C020/cohort/
+          if-no-files-found: warn
+          retention-days: 90
