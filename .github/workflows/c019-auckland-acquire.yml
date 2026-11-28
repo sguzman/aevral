@@ -1,0 +1,48 @@
+name: C019 Auckland historical acquisition and coverage
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-auckland-acquire.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire missing years from corrected immutable probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p snapshot/NZAA
+          gh api repos/sguzman/aevral/actions/artifacts/15270127867/zip > probe.zip
+          echo 'd2b192dfa8d79302aa2f04e2255f73197cb9bce888b83bc5b14747ee3dd40547  probe.zip' | sha256sum -c -
+          unzip -q probe.zip -d snapshot/NZAA
+          bash scripts/acquire-global-station.sh NZAA NF__ASOS snapshot/NZAA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c019-snapshot-NZAA
+          path: snapshot/NZAA/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Audit fixed coverage without fitting
+        run: |
+          set -euo pipefail
+          cargo build --release --locked
+          mkdir -p evidence
+          cp snapshot/NZAA/{SHA256SUMS,probe.sha256,station.json,annual.csv} evidence/
+          cp snapshot/NZAA/*.url snapshot/NZAA/*.retrieved evidence/
+          target/release/aevral global-audit snapshot/NZAA NZAA > evidence/coverage.csv
+          cat evidence/coverage.csv
+          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-coverage-NZAA
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
