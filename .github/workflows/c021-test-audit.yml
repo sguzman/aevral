@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'campaigns/021-electricity-demand/test-artifacts.csv'
+      - '.github/workflows/c021-test-audit.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -34,6 +35,11 @@ jobs:
           inventory=campaigns/021-electricity-demand/test-artifacts.csv
           test "$(cut -d, -f1 "$inventory" | sort | paste -sd, -)" = L01,L02,T03,baselines
           out=results/C021/final
+          if [[ -f "$out/EVIDENCE.sha256" ]]; then
+            (cd "$out" && sha256sum -c EVIDENCE.sha256)
+            cmp "$inventory" "$out/artifacts.csv"
+            exit 0
+          fi
           mkdir -p "$out"
           while IFS=, read -r recipe id digest commit; do
             [[ "$id" =~ ^[0-9]+$ && "$commit" =~ ^[a-f0-9]{40}$ ]]
