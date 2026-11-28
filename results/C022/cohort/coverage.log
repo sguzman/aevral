@@ -1,0 +1,13 @@
+excluded_post_close_pairs,2
+contracts,111
+city_hours,25
+payout_verified_contracts,0
+payout_verified_city_hours,0
+missing_temperature,0
+missing_payout,111
+payout_mismatch,0
+fresh_mark_lead_15,0,0
+fresh_mark_lead_30,0,0
+fresh_mark_lead_60,0,0
+fresh_mark_lead_120,0,0
+normalized_hours,1440
