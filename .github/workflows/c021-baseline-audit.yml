@@ -1,0 +1,47 @@
+name: C021 independent validation baseline audit
+on:
+  push:
+    paths:
+      - '.github/workflows/c021-baseline-audit.yml'
+      - 'campaigns/021-electricity-demand/audit-baselines.awk'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independently verify baseline predictions and metrics
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: America/Chicago
+        run: |
+          set -euo pipefail
+          mkdir -p frozen baseline results/C021/baseline-audit
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15273892884/zip" > history.zip
+          echo '165579783b7cccd13afc5b972d90355aaf2880986891a58103d8743b1e3cb956  history.zip' | sha256sum -c -
+          unzip -q history.zip -d frozen
+          (cd frozen && sha256sum -c ../results/C021/history/filtered.sha256)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15275121215/zip" > baseline.zip
+          echo '417a8139d8d8fa6aa3f1d83a5e99bcc38099850dedbac4d40723b68aeead6e2a  baseline.zip' | sha256sum -c -
+          unzip -q baseline.zip -d baseline
+          (cd baseline && sha256sum -c EVIDENCE.sha256)
+          (cd results/C021/cohort && sha256sum -c EVIDENCE.sha256)
+          cmp baseline/validation-metrics.csv results/C021/baselines/validation-metrics.csv
+          cmp baseline/validation-peak.csv results/C021/baselines/validation-peak.csv
+          echo "$(cat results/C021/baselines/predictions.sha256)  baseline/validation-predictions.csv" | sha256sum -c -
+          gawk -f campaigns/021-electricity-demand/audit-baselines.awk frozen/erco-2016-2025.csv results/C021/cohort/origins.csv baseline/validation-predictions.csv baseline/validation-metrics.csv baseline/validation-peak.csv | tee results/C021/baseline-audit/audit.log
+          (cd results/C021/baseline-audit && sha256sum audit.log > EVIDENCE.sha256)
+          git add results/C021/baseline-audit
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive independent C021 baseline validation audit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
