@@ -1,0 +1,64 @@
+name: C021 reported ERCO load coverage probe
+on:
+  push:
+    paths:
+      - '.github/workflows/c021-coverage-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/eia930/18366739
+          key: eia930-zenodo-18366739-probe-2025-v1
+          fail-on-cache-miss: true
+      - name: Test parser and extract reported ERCO data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin eia930_ingest
+          cargo build --locked --release --bin eia930_ingest
+          raw=data/raw/eia930/18366739
+          out=results/C021/probe
+          mkdir -p "$out" balances
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15274601117/zip" > probe.zip
+          echo '3e22fc6466a2d776d4da2565ff21b2ea3007ba4ce25e36333902a4ab6226ca2b  probe.zip' | sha256sum -c -
+          unzip -q probe.zip -d "$out"
+          (cd "$out" && sha256sum -c SHA256SUMS)
+          for half in 1 2; do
+            stem="eia930-2025half$half"
+            hash=$(awk -F, -v f="$stem.zip" '$1==f{print $3}' "$out/sources.csv")
+            [[ "$hash" =~ ^[a-f0-9]{64}$ ]]
+            echo "$hash  $raw/$stem.zip" | sha256sum -c -
+            unzip -p "$raw/$stem.zip" "$stem-balance.csv" > "balances/$stem-balance.csv"
+          done
+          target/release/eia930_ingest 2025 2025 erco-2025.csv balances/*-balance.csv | tee "$out/coverage.log"
+          test "$(wc -l < erco-2025.csv)" = 8761
+          sha256sum erco-2025.csv > "$out/filtered.sha256"
+          (cd "$out" && sha256sum coverage.log filtered.sha256 > COVERAGE.sha256 && sha256sum -c COVERAGE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive C021 verified 2025 schema and reported ERCO coverage"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c021-coverage-probe
+          path: |
+            results/C021/probe/
+            erco-2025.csv
+          if-no-files-found: warn
+          retention-days: 90
