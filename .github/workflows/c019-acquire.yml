@@ -1,0 +1,37 @@
+name: C019 common historical acquisition
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-acquire.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        station: [KSAN, SPJC, SCAR, LPMA, WSSS, VRMM, HKMO, KPHX, SEQM, KORD]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover exact probe snapshot and acquire remaining years
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ICAO: ${{ matrix.station }}
+        run: |
+          set -euo pipefail
+          row=$(awk -F, -v s="$ICAO" '$2==s {print $3 "," $4}' campaigns/019-global-pilot/stations.csv)
+          IFS=, read -r provider network <<< "$row"
+          gh run download 46158987312 -n "c019-probe-$ICAO" -D "snapshot/$ICAO"
+          bash scripts/acquire-global-station.sh "$provider" "$network" "snapshot/$ICAO"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-snapshot-${{ matrix.station }}
+          path: snapshot/${{ matrix.station }}/
+          if-no-files-found: error
+          retention-days: 90
