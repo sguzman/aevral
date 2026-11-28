@@ -1,0 +1,69 @@
+name: C019 final source metadata and Auckland evidence
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-final-metadata.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive Auckland coverage and station-history queries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          download() {
+            mkdir -p "$3"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$3.zip"
+            echo "$2  $3.zip" | sha256sum -c -
+            unzip -q "$3.zip" -d "$3"
+          }
+          download 15269992110 71c46ebd662d93777c789f4eb3e17cc12d7b831c429c06952c698b5e3491cba9 auckland
+          (cd auckland && sha256sum -c EVIDENCE.sha256)
+          download 15270127867 d2b192dfa8d79302aa2f04e2255f73197cb9bce888b83bc5b14747ee3dd40547 probe
+          (cd probe && sha256sum -c SHA256SUMS)
+          root=results/C019/coverage
+          mkdir -p "$root/NZAA" results/C019/probe/NZAA-corrected results/C019/history
+          cp -r auckland/. "$root/NZAA/"
+          for f in probe/*; do
+            case "$f" in *-[0-9][0-9][0-9][0-9].csv) continue;; esac
+            cp "$f" results/C019/probe/NZAA-corrected/
+          done
+          printf '%s\n' 'NZAA,NZAA,15270072049,dc59ed99d135aeca3b2783cc0c1ed98e8878a497f56c11aaeab494ff652dc72a' > "$root/auckland-snapshot.csv"
+          (cd "$root" && find . -type f ! -path ./EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cd results/C019/history
+          for icao in KSAN PHNL SPJC SCAR LPMA WSSS VRMM HKMO KPHX SEQM KORD NZAA; do
+            url="https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:$icao&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false"
+            printf '%s\n' "$url" > "$icao.url"
+            if curl -fsSL --retry 2 --retry-all-errors --max-time 45 "$url" -o "$icao.tmp" && jq -e '.stationCollection.stations|type=="array"' "$icao.tmp" >/dev/null; then
+              mv "$icao.tmp" "$icao.json"
+              jq -c --arg id "$icao" '{icao:$id,stations:[.stationCollection.stations[]|{ncdcStnId,preferredName,location,locations,identifiers}]}' "$icao.json" > "$icao.summary.json"
+              jq -r --arg id "$icao" '[$id,"valid",(.stationCollection.stations|length)]|@csv' "$icao.json" | tee -a status.csv
+            else
+              rm -f "$icao.tmp"
+              echo "$icao,unavailable" | tee -a status.csv
+            fi
+            sleep 2
+          done
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cd ../../..
+          git add results/C019
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive Auckland coverage and bounded NOAA station history queries"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-final-metadata
+          path: results/C019/history/
+          if-no-files-found: warn
+          retention-days: 90
