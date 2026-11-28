@@ -1,0 +1,35 @@
+name: C018 durable audited metric archive
+on:
+  push:
+    paths:
+      - '.github/workflows/c018-archive.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preserve verified numerical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46153826708" | jq -e '.name=="C018 independent assessment verification" and .conclusion=="success"'
+          gh run download 46153826708 -n c018-verified-metrics -D evidence
+          test "$(grep -c ',177744,pass$' evidence/audit.log)" -eq 3
+          for id in transfer mlp p13; do
+            test "$(wc -l < evidence/$id-metrics.csv)" -eq 51
+            test -s "evidence/$id.sha256"
+          done
+          mkdir -p results/C018/verified
+          cp evidence/* results/C018/verified/
+          (cd results/C018/verified && sha256sum * > SHA256SUMS)
+          git add results/C018/verified
+          git config user.name "aevral-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Preserve independent C018 per-lead numerical evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
