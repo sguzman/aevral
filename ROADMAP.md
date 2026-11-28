@@ -23,7 +23,7 @@ Initial milestone (steps 1–7) **complete**. [Final report](campaigns/001-neura
 
 ## C016–C018: Deployment bridge
 
-Approved: [reusable Rust interfaces, persistent model artifacts and weather CLI, bounded KLAX deployment and transfer test](campaigns/DEPLOYMENT-PROGRAM.md). C016 pending; completed KSEA research remains frozen. Next-domain proposal: high-dimensional point-in-time macroeconomic forecasting; precise target and manifest pending approval.
+Approved: [reusable Rust interfaces, persistent model artifacts and weather CLI, bounded KLAX deployment and transfer test](campaigns/DEPLOYMENT-PROGRAM.md). **Complete.** [LAX report](campaigns/018-lax/REPORT.md): P13 0.918250954153°C MAE, independently verified; exact frozen model and distribution parity, CLI artifact reload, and live 24-hour forecast archived. Completed KSEA research remains frozen. Next-domain proposal: high-dimensional point-in-time macroeconomic forecasting; precise target and manifest pending approval.
 
 ## Deferred proposal: Global temperature predictability atlas
 
