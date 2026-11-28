@@ -89,6 +89,21 @@ mod tests {
         assert!(data.origin(first+71*60+1).is_err());
     }
     #[test]
+    fn lax_live_quarantine_is_bounded(){
+        let header="station,valid,tmpf,dwpf,alti,drct,sknt\n";
+        for year in [2025,2026]{
+            for policy in [ConflictPolicy::Strict,ConflictPolicy::LaxLive2026]{
+                let s=Station::new("LAX").unwrap();
+                let mut a=weather::Archive::for_station(s.clone());
+                let mut b=covariates::Archive::for_station(s);
+                let csv=format!("{header}LAX,{year}-01-01 00:53,68,50,30,90,10\nLAX,{year}-01-01 00:53,69,51,30,90,10\n");
+                let result=ingest_pair(&mut a,&mut b,csv.as_bytes(),csv.as_bytes(),policy);
+                assert_eq!(result.is_ok(),year==2026&&policy==ConflictPolicy::LaxLive2026);
+                if result.is_ok(){assert_eq!(a.conflicts.len(),1);assert_eq!(b.conflicts.len(),1);}
+            }
+        }
+    }
+    #[test]
     #[ignore = "requires verified frozen KSEA archive"]
     fn frozen_ksea_parity() {
         use super::super::{collect,prepare_training,retrospective,OriginScales};
