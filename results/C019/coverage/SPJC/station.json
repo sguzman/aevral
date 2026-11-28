@@ -1,0 +1,36 @@
+{
+  "type": "Feature",
+  "id": "SPJC",
+  "properties": {
+    "elevation": 13.0,
+    "sname": "JORGE CHAVEZ INTL",
+    "time_domain": "(1960-Now)",
+    "archive_begin": "1960-11-06",
+    "archive_end": null,
+    "state": null,
+    "country": "PE",
+    "climate_site": null,
+    "wfo": null,
+    "tzname": "America/Lima",
+    "ncdc81": null,
+    "ncei91": null,
+    "ugc_county": null,
+    "ugc_zone": null,
+    "county": null,
+    "sid": "SPJC",
+    "network": "PE__ASOS",
+    "online": true,
+    "synop": 99999,
+    "attributes": {
+      "HAS_PHOUR": "1",
+      "METAR_RESET_MINUTE": "0"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -77.108,
+      -12.0233
+    ]
+  }
+}

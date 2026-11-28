@@ -1,0 +1,37 @@
+{
+  "type": "Feature",
+  "id": "SEQM",
+  "properties": {
+    "elevation": 2387.8916,
+    "sname": "Quito",
+    "time_domain": "(2013-Now)",
+    "archive_begin": "2013-02-21",
+    "archive_end": null,
+    "state": null,
+    "country": "EC",
+    "climate_site": null,
+    "wfo": null,
+    "tzname": "America/Guayaquil",
+    "ncdc81": null,
+    "ncei91": null,
+    "ugc_county": null,
+    "ugc_zone": null,
+    "county": null,
+    "sid": "SEQM",
+    "network": "EC__ASOS",
+    "online": true,
+    "synop": 9999,
+    "attributes": {
+      "METAR_RESET_MINUTE": "0",
+      "HAS_PHOUR": "1",
+      "GHCNH_ID": "ECI0000SEQM"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -78.3544,
+      -0.1242
+    ]
+  }
+}

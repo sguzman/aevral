@@ -1,0 +1,40 @@
+{
+  "type": "Feature",
+  "id": "ORD",
+  "properties": {
+    "elevation": 205.0,
+    "sname": "Chicago OHare",
+    "time_domain": "(1946-Now)",
+    "archive_begin": "1946-10-01",
+    "archive_end": null,
+    "state": "IL",
+    "country": "US",
+    "climate_site": "IL1549",
+    "wfo": "LOT",
+    "tzname": "America/Chicago",
+    "ncdc81": "USW00094846",
+    "ncei91": "USW00094846",
+    "ugc_county": "ILC043",
+    "ugc_zone": "ILZ013",
+    "county": "DuPage",
+    "sid": "ORD",
+    "network": "IL_ASOS",
+    "online": true,
+    "synop": null,
+    "attributes": {
+      "HASTAF": "1",
+      "SHEF_6HR_SRC": "ORD",
+      "HAS_PHOUR": "1",
+      "GHCNH_ID": "USW00094846",
+      "HAS1MIN": "1",
+      "METAR_RESET_MINUTE": "51"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -87.9316,
+      41.9602
+    ]
+  }
+}

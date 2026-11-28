@@ -1,0 +1,39 @@
+{
+  "type": "Feature",
+  "id": "PHX",
+  "properties": {
+    "elevation": 337.0,
+    "sname": "PHOENIX/SKY HARBOR",
+    "time_domain": "(1931-Now)",
+    "archive_begin": "1931-01-01",
+    "archive_end": null,
+    "state": "AZ",
+    "country": "US",
+    "climate_site": "AZ2109",
+    "wfo": "PSR",
+    "tzname": "America/Phoenix",
+    "ncdc81": "USW00023183",
+    "ncei91": "USW00023183",
+    "ugc_county": "AZC013",
+    "ugc_zone": "AZZ023",
+    "county": "Pinal",
+    "sid": "PHX",
+    "network": "AZ_ASOS",
+    "online": true,
+    "synop": 23183,
+    "attributes": {
+      "METAR_RESET_MINUTE": "51",
+      "HAS1MIN": "1",
+      "HAS_PHOUR": "1",
+      "GHCNH_ID": "USW00023183",
+      "HASTAF": "1"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -112.0116,
+      33.4343
+    ]
+  }
+}

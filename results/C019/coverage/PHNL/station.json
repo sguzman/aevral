@@ -1,0 +1,39 @@
+{
+  "type": "Feature",
+  "id": "PHNL",
+  "properties": {
+    "elevation": 2.0,
+    "sname": "Honolulu",
+    "time_domain": "(1939-Now)",
+    "archive_begin": "1939-06-01",
+    "archive_end": null,
+    "state": "HI",
+    "country": "US",
+    "climate_site": "HI1919",
+    "wfo": "HFO",
+    "tzname": "Pacific/Honolulu",
+    "ncdc81": "USW00022521",
+    "ncei91": "USW00022521",
+    "ugc_county": "HIC003",
+    "ugc_zone": "HIZ205",
+    "county": "Oahu in Honolulu",
+    "sid": "PHNL",
+    "network": "HI_ASOS",
+    "online": true,
+    "synop": null,
+    "attributes": {
+      "HASTAF": "1",
+      "HAS_PHOUR": "1",
+      "METAR_RESET_MINUTE": "53",
+      "HAS1MIN": "1",
+      "GHCNH_ID": "USW00022521"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -157.9224,
+      21.3187
+    ]
+  }
+}
