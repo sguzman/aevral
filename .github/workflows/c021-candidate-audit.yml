@@ -1,0 +1,72 @@
+name: C021 independent candidate verification
+on:
+  push:
+    paths:
+      - '.github/workflows/c021-candidate-audit.yml'
+      - 'campaigns/021-electricity-demand/audit-launch.csv'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct candidate metrics and archive evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          download() {
+            [[ "$2" =~ ^[a-f0-9]{64}$ ]]
+            mkdir -p "$3"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$3.zip"
+            echo "$2  $3.zip" | sha256sum -c -
+            unzip -q "$3.zip" -d "$3"
+          }
+          download 15273892884 165579783b7cccd13afc5b972d90355aaf2880986891a58103d8743b1e3cb956 frozen
+          download 15275121215 417a8139d8d8fa6aa3f1d83a5e99bcc38099850dedbac4d40723b68aeead6e2a baseline
+          (cd frozen && sha256sum -c ../results/C021/history/filtered.sha256)
+          (cd baseline && sha256sum -c EVIDENCE.sha256)
+          echo "$(cat results/C021/baselines/predictions.sha256)  baseline/validation-predictions.csv" | sha256sum -c -
+          grep -Fx 'independent_baseline,pass,origins,17497,target_rows,419928,metric_rows,234' results/C021/baseline-audit/audit.log
+          while IFS=, read -r recipe id digest commit; do
+            [[ "$recipe" =~ ^(L0[12]|D0[123]|R0[123]|C0[12]|A01|T0[123])$ && "$id" =~ ^[0-9]+$ && "$commit" =~ ^[a-f0-9]{40}$ ]]
+            dir="candidate-$recipe"
+            out="results/C021/verified/$recipe"
+            mkdir -p "$out"
+            download "$id" "$digest" "$dir"
+            (cd "$dir" && sha256sum -c SHA256SUMS)
+            test "$(cat "$dir/commit.txt")" = "$commit"
+            test "$(cat "$dir/status.csv")" = "$recipe,success,0"
+            sha256sum -c "$dir/manifest.sha256"
+            cmp "$dir/source.sha256" results/C021/history/filtered.sha256
+            cmp "$dir/cohort.sha256" results/C021/cohort/EVIDENCE.sha256
+            gawk -F, -v id="$recipe" 'NR==2 {if($1!=id||$5!=42||$6!=50794) exit 1; n++} END{if(n!=1||NR!=2)exit 1}' "$dir/fit.csv"
+            gawk -v recipe="$recipe" -f campaigns/021-electricity-demand/audit-candidate.awk frozen/erco-2016-2025.csv baseline/validation-predictions.csv "$dir/predictions.csv" "$dir/metrics.csv" "$dir/peak.csv" "$dir/scale.csv" | tee "$out/audit.log"
+            for file in metrics.csv peak.csv fit.csv scale.csv fit.log commit.txt manifest.sha256 source.sha256 cohort.sha256 status.csv SHA256SUMS; do
+              cp "$dir/$file" "$out/"
+            done
+            if [[ -f "$dir/tree-counts.csv" ]]; then cp "$dir/tree-counts.csv" "$out/"; fi
+            printf '%s,%s,%s,%s\n' "$recipe" "$id" "$digest" "$commit" > "$out/artifact.csv"
+            (cd "$out" && sha256sum * > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          done < campaigns/021-electricity-demand/audit-launch.csv
+          git add results/C021/verified
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive independent C021 candidate validation evidence"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c021-independent-candidate-evidence
+          path: results/C021/verified/
+          if-no-files-found: warn
+          retention-days: 90
