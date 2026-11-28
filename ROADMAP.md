@@ -35,7 +35,7 @@ Approved 2026-11-28: bounded 12-location pilot before multiresolution research. 
 
 ## C021: Electricity demand forecasting
 
-**Approved 2026-11-28.** [Campaign manifest](campaigns/021-electricity-demand/manifest.md). Start with a bounded ERCOT hourly load forecasting pilot, frozen EIA-930 archive, leakage-safe baselines and model-family carousel. Source probe in progress; no fits yet.
+**Complete 2026-11-28.** [Final report](campaigns/021-electricity-demand/REPORT.md) · [Durable models and audited results](results/C021/final/) · [Inference CLI](campaigns/021-electricity-demand/inference.md). All 14 validation recipes and three locked-test finalists independently verified. Residual ridge L02 wins with 2,104.131 MW MAE and 3.874% WAPE on 2024–2025, 16.54% lower MAE than daily persistence; archived operator remains better. No further grid expansion or tuning authorized.
 
 ## C022 candidate: Unemployment claims
 
