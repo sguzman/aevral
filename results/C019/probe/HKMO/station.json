@@ -1,0 +1,35 @@
+{
+  "type": "Feature",
+  "id": "HKMO",
+  "properties": {
+    "elevation": 55.0,
+    "sname": "Mombasa",
+    "time_domain": "(1949-Now)",
+    "archive_begin": "1949-01-21",
+    "archive_end": null,
+    "state": null,
+    "country": "KE",
+    "climate_site": null,
+    "wfo": null,
+    "tzname": "Africa/Nairobi",
+    "ncdc81": null,
+    "ncei91": null,
+    "ugc_county": null,
+    "ugc_zone": null,
+    "county": null,
+    "sid": "HKMO",
+    "network": "KE__ASOS",
+    "online": true,
+    "synop": 99999,
+    "attributes": {
+      "METAR_RESET_MINUTE": "0"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      39.6167,
+      -4.0333
+    ]
+  }
+}

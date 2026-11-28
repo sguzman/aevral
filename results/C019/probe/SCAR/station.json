@@ -1,0 +1,37 @@
+{
+  "type": "Feature",
+  "id": "SCAR",
+  "properties": {
+    "elevation": 59.0,
+    "sname": "Arica",
+    "time_domain": "(1935-Now)",
+    "archive_begin": "1935-04-14",
+    "archive_end": null,
+    "state": null,
+    "country": "CL",
+    "climate_site": null,
+    "wfo": null,
+    "tzname": "America/Santiago",
+    "ncdc81": null,
+    "ncei91": null,
+    "ugc_county": null,
+    "ugc_zone": null,
+    "county": null,
+    "sid": "SCAR",
+    "network": "CL__ASOS",
+    "online": true,
+    "synop": 99999,
+    "attributes": {
+      "HAS_PHOUR": "1",
+      "METAR_RESET_MINUTE": "0",
+      "GHCNH_ID": "CII0000SCAR"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -70.3358,
+      -18.3514
+    ]
+  }
+}

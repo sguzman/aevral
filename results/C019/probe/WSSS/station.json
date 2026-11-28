@@ -1,0 +1,37 @@
+{
+  "type": "Feature",
+  "id": "WSSS",
+  "properties": {
+    "elevation": 16.0,
+    "sname": "Singapore",
+    "time_domain": "(1956-Now)",
+    "archive_begin": "1956-01-03",
+    "archive_end": null,
+    "state": null,
+    "country": "SG",
+    "climate_site": null,
+    "wfo": null,
+    "tzname": "Asia/Singapore",
+    "ncdc81": null,
+    "ncei91": null,
+    "ugc_county": null,
+    "ugc_zone": null,
+    "county": null,
+    "sid": "WSSS",
+    "network": "SG__ASOS",
+    "online": true,
+    "synop": 99999,
+    "attributes": {
+      "METAR_RESET_MINUTE": "0",
+      "GHCNH_ID": "SNI0000WSSS",
+      "HAS_PHOUR": "1"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      103.9833,
+      1.3667
+    ]
+  }
+}

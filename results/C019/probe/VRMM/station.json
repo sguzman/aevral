@@ -1,0 +1,37 @@
+{
+  "type": "Feature",
+  "id": "VRMM",
+  "properties": {
+    "elevation": 2.0,
+    "sname": "Male",
+    "time_domain": "(2001-Now)",
+    "archive_begin": "2001-07-21",
+    "archive_end": null,
+    "state": null,
+    "country": "MV",
+    "climate_site": null,
+    "wfo": null,
+    "tzname": "Indian/Maldives",
+    "ncdc81": null,
+    "ncei91": null,
+    "ugc_county": null,
+    "ugc_zone": null,
+    "county": null,
+    "sid": "VRMM",
+    "network": "MV__ASOS",
+    "online": true,
+    "synop": 99999,
+    "attributes": {
+      "METAR_RESET_MINUTE": "0",
+      "GHCNH_ID": "MVI0000VRMM",
+      "HAS_PHOUR": "1"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      73.5292,
+      4.1917
+    ]
+  }
+}

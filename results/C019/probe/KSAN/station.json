@@ -1,0 +1,39 @@
+{
+  "type": "Feature",
+  "id": "SAN",
+  "properties": {
+    "elevation": 9.0,
+    "sname": "SAN DIEGO/LINDBERG",
+    "time_domain": "(1930-Now)",
+    "archive_begin": "1930-01-01",
+    "archive_end": null,
+    "state": "CA",
+    "country": "US",
+    "climate_site": "CA7740",
+    "wfo": "SGX",
+    "tzname": "America/Los_Angeles",
+    "ncdc81": "USW00023188",
+    "ncei91": "USW00023188",
+    "ugc_county": "CAC073",
+    "ugc_zone": "CAZ243",
+    "county": "San Diego",
+    "sid": "SAN",
+    "network": "CA_ASOS",
+    "online": true,
+    "synop": 23188,
+    "attributes": {
+      "HAS_PHOUR": "1",
+      "GHCNH_ID": "USW00023188",
+      "HASTAF": "1",
+      "METAR_RESET_MINUTE": "51",
+      "HAS1MIN": "1"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -117.1845,
+      32.7339
+    ]
+  }
+}

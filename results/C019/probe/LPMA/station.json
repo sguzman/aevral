@@ -1,0 +1,37 @@
+{
+  "type": "Feature",
+  "id": "LPMA",
+  "properties": {
+    "elevation": 55.0,
+    "sname": "Funchal",
+    "time_domain": "(2001-Now)",
+    "archive_begin": "2001-07-21",
+    "archive_end": null,
+    "state": null,
+    "country": "PT",
+    "climate_site": null,
+    "wfo": null,
+    "tzname": "Atlantic/Madeira",
+    "ncdc81": null,
+    "ncei91": null,
+    "ugc_county": null,
+    "ugc_zone": null,
+    "county": null,
+    "sid": "LPMA",
+    "network": "PT__ASOS",
+    "online": true,
+    "synop": 99999,
+    "attributes": {
+      "HAS_PHOUR": "1",
+      "METAR_RESET_MINUTE": "0",
+      "GHCNH_ID": "POI0000LPMA"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -16.7744,
+      32.6979
+    ]
+  }
+}
