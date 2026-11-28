@@ -1,0 +1,288 @@
+=== source/raw/las_vegas-index.html
+<!DOCTYPE HTML>
+
+<div id="navigation"></div>
+<div id="listing"></div>
+
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+
+<script type="text/javascript">
+var S3BL_IGNORE_PATH = false;
+// var BUCKET_NAME = 'forecastex-public-uat';
+var BUCKET_URL = 'https://forecastex-public-data.s3.amazonaws.com';
+// var S3B_ROOT_DIR = '';
+ var S3B_SORT = 'NEW2OLD';
+ var EXCLUDE_FILE = ["supplemental_data/weather/las_vegas/index.html", "supplemental_data/weather/las_vegas/list.js"];  // change to array to exclude multiple files
+// var AUTO_TITLE = true;
+// var S3_REGION = 's3'; // for us-east-1
+</script>
+
+<script type="text/javascript" src="./list.js"></script>
+
+=== source/raw/los_angeles-index.html
+<!DOCTYPE HTML>
+
+<div id="navigation"></div>
+<div id="listing"></div>
+
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+
+<script type="text/javascript">
+var S3BL_IGNORE_PATH = false;
+// var BUCKET_NAME = 'forecastex-public-uat';
+var BUCKET_URL = 'https://forecastex-public-data.s3.amazonaws.com';
+// var S3B_ROOT_DIR = '';
+ var S3B_SORT = 'NEW2OLD';
+ var EXCLUDE_FILE = ["supplemental_data/weather/los_angeles/index.html", "supplemental_data/weather/los_angeles/list.js"];  // change to array to exclude multiple files
+// var AUTO_TITLE = true;
+// var S3_REGION = 's3'; // for us-east-1
+</script>
+
+<script type="text/javascript" src="./list.js"></script>
+
+=== source/raw/miami-index.html
+<!DOCTYPE HTML>
+
+<div id="navigation"></div>
+<div id="listing"></div>
+
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+
+<script type="text/javascript">
+var S3BL_IGNORE_PATH = false;
+// var BUCKET_NAME = 'forecastex-public-uat';
+var BUCKET_URL = 'https://forecastex-public-data.s3.amazonaws.com';
+// var S3B_ROOT_DIR = '';
+ var S3B_SORT = 'NEW2OLD';
+ var EXCLUDE_FILE = ["supplemental_data/weather/miami/index.html", "supplemental_data/weather/miami/list.js"];  // change to array to exclude multiple files
+// var AUTO_TITLE = true;
+// var S3_REGION = 's3'; // for us-east-1
+</script>
+
+<script type="text/javascript" src="./list.js"></script>
+
+=== source/raw/new_york_city-index.html
+<!DOCTYPE HTML>
+
+<div id="navigation"></div>
+<div id="listing"></div>
+
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+
+<script type="text/javascript">
+var S3BL_IGNORE_PATH = false;
+// var BUCKET_NAME = 'forecastex-public-uat';
+var BUCKET_URL = 'https://forecastex-public-data.s3.amazonaws.com';
+// var S3B_ROOT_DIR = '';
+ var S3B_SORT = 'NEW2OLD';
+ var EXCLUDE_FILE = ["supplemental_data/weather/new_york_city/index.html", "supplemental_data/weather/new_york_city/list.js"];  // change to array to exclude multiple files
+// var AUTO_TITLE = true;
+// var S3_REGION = 's3'; // for us-east-1
+</script>
+
+<script type="text/javascript" src="./list.js"></script>
+
+=== source/raw/san_francisco-index.html
+<!DOCTYPE HTML>
+
+<div id="navigation"></div>
+<div id="listing"></div>
+
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+
+<script type="text/javascript">
+var S3BL_IGNORE_PATH = false;
+// var BUCKET_NAME = 'forecastex-public-uat';
+var BUCKET_URL = 'https://forecastex-public-data.s3.amazonaws.com';
+// var S3B_ROOT_DIR = '';
+ var S3B_SORT = 'NEW2OLD';
+ var EXCLUDE_FILE = ["supplemental_data/weather/san_francisco/index.html", "supplemental_data/weather/san_francisco/list.js"];  // change to array to exclude multiple files
+// var AUTO_TITLE = true;
+// var S3_REGION = 's3'; // for us-east-1
+</script>
+
+<script type="text/javascript" src="./list.js"></script>
+
+=== source/raw/weather-index.html
+<!DOCTYPE HTML>
+
+<div id="navigation"></div>
+<div id="listing"></div>
+
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+
+<script type="text/javascript">
+var S3BL_IGNORE_PATH = false;
+// var BUCKET_NAME = 'forecastex-public-uat';
+var BUCKET_URL = 'https://forecastex-public-data.s3.amazonaws.com';
+// var S3B_ROOT_DIR = '';
+ var S3B_SORT = 'NEW2OLD';
+ var EXCLUDE_FILE = ["supplemental_data/weather/index.html", "supplemental_data/weather/list.js"];  // change to array to exclude multiple files
+// var AUTO_TITLE = true;
+// var S3_REGION = 's3'; // for us-east-1
+</script>
+
+<script type="text/javascript" src="./list.js"></script>
+
+=== source/raw/las_vegas-20261127.csv
+City,Las Vegas,,
+Updated at,"Nov 27, 2026 11:51:03.265328 PM PST",,
+,,,
+Local Time,Resolution Value (F),Raw Value (Kelvin),Publication time
+12:00 AM PST,51,283.95,12:47:15 AM PST
+1:00 AM PST,50,283.28,1:46:38 AM PST
+2:00 AM PST,50,283.09,2:46:58 AM PST
+3:00 AM PST,48,282.22,3:46:41 AM PST
+4:00 AM PST,47,281.63,4:45:32 AM PST
+5:00 AM PST,47,281.57,5:46:01 AM PST
+6:00 AM PST,47,281.30,6:46:49 AM PST
+7:00 AM PST,46,280.87,7:49:29 AM PST
+8:00 AM PST,51,283.68,8:47:04 AM PST
+9:00 AM PST,58,287.41,9:47:45 AM PST
+10:00 AM PST,63,290.16,10:45:13 AM PST
+11:00 AM PST,66,291.92,11:47:02 AM PST
+12:00 PM PST,67,292.79,12:48:19 PM PST
+1:00 PM PST,69,293.73,1:46:57 PM PST
+2:00 PM PST,70,294.44,2:47:10 PM PST
+3:00 PM PST,70,294.18,3:47:20 PM PST
+4:00 PM PST,69,293.44,4:45:36 PM PST
+5:00 PM PST,64,290.71,5:46:36 PM PST
+6:00 PM PST,60,288.80,6:46:40 PM PST
+7:00 PM PST,58,287.42,7:46:49 PM PST
+8:00 PM PST,56,286.32,8:46:51 PM PST
+9:00 PM PST,55,285.95,9:47:00 PM PST
+10:00 PM PST,56,286.41,10:47:43 PM PST
+11:00 PM PST,56,286.45,11:45:16 PM PST
+
+=== source/raw/los_angeles-20261127.csv
+City,Los Angeles,,
+Updated at,"Nov 27, 2026 11:51:03.265328 PM PST",,
+,,,
+Local Time,Resolution Value (F),Raw Value (Kelvin),Publication time
+12:00 AM PST,63,290.60,12:47:15 AM PST
+1:00 AM PST,62,289.74,1:46:38 AM PST
+2:00 AM PST,60,288.79,2:46:58 AM PST
+3:00 AM PST,60,288.56,3:46:41 AM PST
+4:00 AM PST,61,289.07,4:45:32 AM PST
+5:00 AM PST,59,288.30,5:46:01 AM PST
+6:00 AM PST,58,287.69,6:46:49 AM PST
+7:00 AM PST,58,287.79,7:49:29 AM PST
+8:00 AM PST,65,291.22,8:47:04 AM PST
+9:00 AM PST,71,294.70,9:47:45 AM PST
+10:00 AM PST,75,297.20,10:45:13 AM PST
+11:00 AM PST,79,299.19,11:47:02 AM PST
+12:00 PM PST,81,300.59,12:48:19 PM PST
+1:00 PM PST,82,301.19,1:46:57 PM PST
+2:00 PM PST,84,301.79,2:47:10 PM PST
+3:00 PM PST,82,301.08,3:47:20 PM PST
+4:00 PM PST,78,298.74,4:45:36 PM PST
+5:00 PM PST,72,295.37,5:46:36 PM PST
+6:00 PM PST,68,292.99,6:46:40 PM PST
+7:00 PM PST,65,291.49,7:46:49 PM PST
+8:00 PM PST,64,290.99,8:46:51 PM PST
+9:00 PM PST,63,290.13,9:47:00 PM PST
+10:00 PM PST,62,289.81,10:47:43 PM PST
+11:00 PM PST,60,288.61,11:45:16 PM PST
+
+=== source/raw/miami-20261127.csv
+City,Miami,,
+Updated at,"Nov 27, 2026 11:51:03.522718 PM EST",,
+,,,
+Local Time,Resolution Value (F),Raw Value (Kelvin),Publication time
+12:00 AM EST,65,291.50,12:47:44 AM EST
+1:00 AM EST,64,290.97,1:47:35 AM EST
+2:00 AM EST,64,290.67,2:47:26 AM EST
+3:00 AM EST,63,290.52,3:47:15 AM EST
+4:00 AM EST,63,290.41,4:46:38 AM EST
+5:00 AM EST,62,289.87,5:46:58 AM EST
+6:00 AM EST,61,289.40,6:46:41 AM EST
+7:00 AM EST,61,289.14,7:45:32 AM EST
+8:00 AM EST,64,290.83,8:46:01 AM EST
+9:00 AM EST,68,293.26,9:46:49 AM EST
+10:00 AM EST,71,294.89,10:49:29 AM EST
+11:00 AM EST,73,295.87,11:47:04 AM EST
+12:00 PM EST,74,296.52,12:47:45 PM EST
+1:00 PM EST,74,296.58,1:45:13 PM EST
+2:00 PM EST,74,296.41,2:47:02 PM EST
+3:00 PM EST,73,296.17,3:48:19 PM EST
+4:00 PM EST,74,296.25,4:46:57 PM EST
+5:00 PM EST,73,295.71,5:47:10 PM EST
+6:00 PM EST,69,293.98,6:47:20 PM EST
+7:00 PM EST,69,293.55,7:45:36 PM EST
+8:00 PM EST,67,292.43,8:46:36 PM EST
+9:00 PM EST,67,292.54,9:46:40 PM EST
+10:00 PM EST,66,292.06,10:46:49 PM EST
+11:00 PM EST,65,291.31,11:46:51 PM EST
+
+=== source/raw/new_york_city-20261127.csv
+City,New York City,,
+Updated at,"Nov 27, 2026 11:51:03.522718 PM EST",,
+,,,
+Local Time,Resolution Value (F),Raw Value (Kelvin),Publication time
+12:00 AM EST,52,284.47,12:47:44 AM EST
+1:00 AM EST,53,284.83,1:47:35 AM EST
+2:00 AM EST,54,285.10,2:47:26 AM EST
+3:00 AM EST,54,285.17,3:47:15 AM EST
+4:00 AM EST,54,285.64,4:46:38 AM EST
+5:00 AM EST,55,286.10,5:46:58 AM EST
+6:00 AM EST,55,286.02,6:46:41 AM EST
+7:00 AM EST,53,285.07,7:45:32 AM EST
+8:00 AM EST,54,285.63,8:46:01 AM EST
+9:00 AM EST,54,285.39,9:46:49 AM EST
+10:00 AM EST,54,285.50,10:49:29 AM EST
+11:00 AM EST,54,285.42,11:47:04 AM EST
+12:00 PM EST,54,285.42,12:47:45 PM EST
+1:00 PM EST,53,284.92,1:45:13 PM EST
+2:00 PM EST,53,285.04,2:47:02 PM EST
+3:00 PM EST,51,283.83,3:48:19 PM EST
+4:00 PM EST,51,283.58,4:46:57 PM EST
+5:00 PM EST,50,283.24,5:47:10 PM EST
+6:00 PM EST,51,283.47,6:47:20 PM EST
+7:00 PM EST,51,283.55,7:45:36 PM EST
+8:00 PM EST,52,284.15,8:46:36 PM EST
+9:00 PM EST,50,283.30,9:46:40 PM EST
+10:00 PM EST,50,282.88,10:46:49 PM EST
+11:00 PM EST,49,282.60,11:46:51 PM EST
+
+=== source/raw/san_francisco-20261127.csv
+City,San Francisco,,
+Updated at,"Nov 27, 2026 11:51:03.265328 PM PST",,
+,,,
+Local Time,Resolution Value (F),Raw Value (Kelvin),Publication time
+12:00 AM PST,54,285.30,12:47:15 AM PST
+1:00 AM PST,53,284.90,1:46:38 AM PST
+2:00 AM PST,53,284.68,2:46:58 AM PST
+3:00 AM PST,52,284.44,3:46:41 AM PST
+4:00 AM PST,52,284.08,4:45:32 AM PST
+5:00 AM PST,52,284.21,5:46:01 AM PST
+6:00 AM PST,51,283.84,6:46:49 AM PST
+7:00 AM PST,51,283.73,7:49:29 AM PST
+8:00 AM PST,52,284.05,8:47:04 AM PST
+9:00 AM PST,55,285.70,9:47:45 AM PST
+10:00 AM PST,56,286.44,10:45:13 AM PST
+11:00 AM PST,58,287.48,11:47:02 AM PST
+12:00 PM PST,60,288.51,12:48:19 PM PST
+1:00 PM PST,61,289.48,1:46:57 PM PST
+2:00 PM PST,62,289.75,2:47:10 PM PST
+3:00 PM PST,62,289.91,3:47:20 PM PST
+4:00 PM PST,61,289.22,4:45:36 PM PST
+5:00 PM PST,60,288.76,5:46:36 PM PST
+6:00 PM PST,59,288.32,6:46:40 PM PST
+7:00 PM PST,58,287.77,7:46:49 PM PST
+8:00 PM PST,58,287.37,8:46:51 PM PST
+9:00 PM PST,57,287.00,9:47:00 PM PST
+10:00 PM PST,56,286.39,10:47:43 PM PST
+11:00 PM PST,55,286.17,11:45:16 PM PST
+
