@@ -1,0 +1,101 @@
+name: C021 independent locked-test audit and artifact preservation
+on:
+  push:
+    paths:
+      - 'campaigns/021-electricity-demand/test-artifacts.csv'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+      - name: Verify frozen evidence and reconstruct test metrics
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: America/Chicago
+        run: |
+          set -euo pipefail
+          download() {
+            [[ "$2" =~ ^[a-f0-9]{64}$ ]]
+            mkdir -p "$3"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$3.zip"
+            echo "$2  $3.zip" | sha256sum -c -
+            unzip -q "$3.zip" -d "$3"
+          }
+          (cd results/C021/selection && sha256sum -c EVIDENCE.sha256)
+          (cd results/C021/cohort && sha256sum -c EVIDENCE.sha256)
+          download 15273892884 165579783b7cccd13afc5b972d90355aaf2880986891a58103d8743b1e3cb956 frozen
+          (cd frozen && sha256sum -c ../results/C021/history/filtered.sha256)
+          inventory=campaigns/021-electricity-demand/test-artifacts.csv
+          test "$(cut -d, -f1 "$inventory" | sort | paste -sd, -)" = L01,L02,T03,baselines
+          out=results/C021/final
+          mkdir -p "$out"
+          while IFS=, read -r recipe id digest commit; do
+            [[ "$id" =~ ^[0-9]+$ && "$commit" =~ ^[a-f0-9]{40}$ ]]
+            dir="test-$recipe"
+            download "$id" "$digest" "$dir"
+            (cd "$dir" && sha256sum -c SHA256SUMS)
+            test "$(cat "$dir/commit.txt")" = "$commit"
+            test "$(cat "$dir/status.csv")" = "$recipe,success,0"
+            cmp "$dir/selection.sha256" results/C021/selection/EVIDENCE.sha256
+            cmp "$dir/cohort.sha256" results/C021/cohort/EVIDENCE.sha256
+            cmp "$dir/source.sha256" results/C021/history/filtered.sha256
+          done < "$inventory"
+          mkdir -p "$out/baselines"
+          gawk -f campaigns/021-electricity-demand/audit-test-baselines.awk frozen/erco-2016-2025.csv results/C021/cohort/origins.csv test-baselines/test-predictions.csv test-baselines/test-metrics.csv test-baselines/test-peak.csv | tee "$out/baselines/audit.log"
+          cp test-baselines/test-metrics.csv test-baselines/test-peak.csv test-baselines/SHA256SUMS test-baselines/fit.log "$out/baselines/"
+          origin=$(awk -F, '$2=="test"{print $1;exit}' results/C021/cohort/origins.csv)
+          gawk -F, -v origin="$origin" 'BEGIN{print "utc_end,demand_mw"} NR>1&&$1>=origin-169*60&&$1<=origin-120{if($4<=0||$4=="")exit 1;print $2 "," $4}' frozen/erco-2016-2025.csv > "$out/inference-history.csv"
+          test "$(wc -l < "$out/inference-history.csv")" = 169
+          timestamp=$(gawk -v t="$origin" 'BEGIN{print strftime("%Y-%m-%d %H:%M",mktime("2000 01 01 00 00 00",1)+t*60,1)}')
+          echo "$timestamp" > "$out/inference-origin.txt"
+          cargo build --locked --release --bin electricity_predict
+          for recipe in L01 L02 T03; do
+            dir="test-$recipe"
+            dest="$out/$recipe"
+            mkdir -p "$dest"
+            grep -Fx "$recipe,pass,17280,414720" "$dir/reload.txt"
+            gawk -F, -v id="$recipe" 'NR==2{if($1!=id||$2!=176||$3!=(id=="L01"?"false":"true")||$4!=0||$5!=42||$6!=68291||$9!="true")exit 1}END{if(NR!=2)exit 1}' "$dir/fit.csv"
+            gawk -v recipe="$recipe" -v subsets="$dest/subsets.csv" -f campaigns/021-electricity-demand/audit-test-candidate.awk frozen/erco-2016-2025.csv test-baselines/test-predictions.csv "$dir/predictions.csv" "$dir/metrics.csv" "$dir/peak.csv" "$dir/scale.csv" | tee "$dest/audit.log"
+            cp "$dir/"{metrics.csv,peak.csv,fit.csv,scale.csv,reload.txt,fit.log,SHA256SUMS,commit.txt,selection.sha256,source.sha256,cohort.sha256,status.csv} "$dest/"
+            if [[ "$recipe" == T03 ]]; then
+              cmp "$dir/flake.lock" flake.lock
+              test "$(find "$dir/models" -type f | wc -l)" = 24
+              cp -r "$dir/models" "$dest/"
+              cp "$dir/"{tree-counts.csv,flake.lock} "$dest/"
+              nix develop .#boosting --no-update-lock-file --command cargo build --locked --release --bin electricity_predict
+              nix develop .#boosting --no-update-lock-file --command target/release/electricity_predict "$recipe" "$dest" "$timestamp" "$out/inference-history.csv" > "$dest/inference.csv"
+            else
+              cp "$dir/model.bin" "$dest/"
+              target/release/electricity_predict "$recipe" "$dest" "$timestamp" "$out/inference-history.csv" > "$dest/inference.csv"
+              head -n 168 "$out/inference-history.csv" > short-history.csv
+              if target/release/electricity_predict "$recipe" "$dest" "$timestamp" short-history.csv; then exit 1; fi
+            fi
+            gawk -F, 'ARGIND==1&&FNR>1&&FNR<=25{origin[FNR-1]=$1;lead[FNR-1]=$2;p[FNR-1]=$4;next}ARGIND==2&&FNR>1{i=FNR-1;if($1!=origin[i]||$2!=lead[i]||sqrt(($4-p[i])^2)>1e-7)exit 1;n++}END{if(n!=24)exit 1;print "cli,pass,24"}' "$dir/predictions.csv" "$dest/inference.csv" | tee "$dest/cli-audit.log"
+          done
+          cp "$inventory" "$out/artifacts.csv"
+          git rev-parse HEAD > "$out/audit-commit.txt"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git diff --exit-code -- flake.lock
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Preserve C021 independent test audit and deployable finalist models"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c021-final-audited-models
+          path: results/C021/final/
+          if-no-files-found: warn
+          retention-days: 90
