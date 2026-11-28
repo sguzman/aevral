@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/c021-cohort.yml'
+      - 'campaigns/021-electricity-demand/independent-audit.awk'
   workflow_dispatch:
 permissions:
   contents: write
