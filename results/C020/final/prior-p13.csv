@@ -1,0 +1,5 @@
+icao,year,prior_model,prior_mae,cohort_status,best_mr_mae,delta_prior_mae
+PHNL,2025,C019-P13,0.668764010608,count-and-original-base-parity,0.707243723240,0.038479712632
+KPHX,2025,C019-P13,1.211063225661,count-and-original-base-parity,1.268893628624,0.057830402963
+KORD,2025,C019-P13,2.008694671408,count-and-original-base-parity,2.201912336624,0.193217665216
+KLAX,2025,C018-P13,0.918250954153,descriptive-prior-fit-start-2000,1.006619201622,0.088368247469
