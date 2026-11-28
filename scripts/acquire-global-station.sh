@@ -26,7 +26,7 @@ for y in $(seq 2015 2025); do
     test "$(cat "$f.url")" = "$url"
   else
     sleep 5
-    curl -fsSL --retry 4 --retry-delay 10 --max-time 180 "$url" -o "$f.tmp"
+    curl -fsSL --retry 4 --retry-all-errors --retry-delay 10 --max-time 180 "$url" -o "$f.tmp"
     validate "$f.tmp" "$y" >/dev/null
     mv "$f.tmp" "$f"
     printf '%s\n' "$url" > "$f.url"
