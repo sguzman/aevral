@@ -1,0 +1,62 @@
+name: C022 exact settlement coverage and timestamp cohort probe
+on:
+  push:
+    paths:
+      - '.github/workflows/c022-cohort-probe.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify market archive and discover settlement files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15276617967/zip" > depth.zip
+          echo '66d74eeb040e8980625cf01bcb0c7f5bedf7c343f9455d3fc2798fd5f40286ca  depth.zip' | sha256sum -c -
+          unzip -q depth.zip -d archive
+          out=results/C022/cohort-probe
+          mkdir -p "$out" settlement
+          (cd results/C022/source && sha256sum -c EVIDENCE.sha256)
+          while IFS=, read -r day code bytes digest rest; do
+            [[ "$day" == date ]] && continue
+            test "$code" = 200
+            echo "$digest  archive/depth/pairs-$day.csv" | sha256sum -c -
+          done < results/C022/source/depth.csv
+          # Retain only canonical five-city fixed-hour marks. No prices are executable asks.
+          gawk -F, 'FNR==1{if($0!="pair_id,event_contract,expiration_date,quantity,yes_price,no_price,pair_time")exit 1;next} $2~/^HRU(LAS|MIA|LAX|LGA|SFO)_[0-9]{6}13_/{if($1 in seen){if(seen[$1]!=$0)exit 1;next}seen[$1]=$0; print}' archive/depth/pairs-*.csv > marks.unsorted
+          { echo 'pair_id,event_contract,expiration_date,quantity,yes_price,no_price,pair_time'; LC_ALL=C sort -t, -k2,2 -k7,7 -k1,1 marks.unsorted; } > "$out/marks.csv"
+          printf 'city,local_date,status,bytes,sha256\n' > "$out/settlement-inventory.csv"
+          for city in las_vegas miami los_angeles new_york_city san_francisco; do
+            for offset in $(seq 0 60); do
+              d=$(date -u -d "2026-11-27 -$offset days" +%Y%m%d)
+              f="settlement/$city-$d.csv"
+              code=$(curl -LsS --connect-timeout 6 --max-time 15 --max-filesize 100000 -o "$f" -w '%{http_code}' "https://data.forecastex.com/supplemental_data/weather/$city/fex_hourly_temperatures_${city}_$d.csv") || code=transport_error
+              bytes=0; digest=missing
+              if [[ -f "$f" ]]; then bytes=$(wc -c < "$f"); digest=$(sha256sum "$f" | cut -d' ' -f1); fi
+              printf '%s,%s,%s,%s,%s\n' "$city" "$d" "$code" "$bytes" "$digest" >> "$out/settlement-inventory.csv"
+            done
+          done
+          # Coverage only: do not inspect temperature outcomes or compute model scores.
+          awk -F, 'NR>1{n[$1]++; if($3==200){ok[$1]++;if(!($1 in earliest)||$2<earliest[$1])earliest[$1]=$2}}END{for(c in n)print c "," n[c] "," ok[c]+0 "," earliest[c]}' "$out/settlement-inventory.csv" | sort | tee "$out/coverage.csv"
+          awk -F, 'NR>1{n++;c[$2]=1;split($2,a,"_");h[a[1] "_" a[2]]=1}END{print "unique_pairs," n;print "unique_contracts," length(c);print "unique_city_hours," length(h)}' "$out/marks.csv" | tee "$out/market-counts.csv"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive unique fixed-hour transaction marks and settlement availability inventory"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-cohort-probe
+          path: |
+            results/C022/cohort-probe/
+            settlement/
+          retention-days: 90
