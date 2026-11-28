@@ -66,17 +66,17 @@ END {
  for(i=0;i<rows;i++) prefix[i+1]=prefix[i]+(i in good?0:1)
  for(i=169;i+24<rows;i++){
   t=start+i*3600; a=t+3600; b=t+24*3600
-  split=(b<valid?"train":(a>=valid&&b<test?"validation":(a>=test&&b<stop?"test":"")))
-  if(split=="") continue
-  possible[split]++
+  partition=(b<valid?"train":(a>=valid&&b<test?"validation":(a>=test&&b<stop?"test":"")))
+  if(partition=="") continue
+  possible[partition]++
   x=prefix[i-1]-prefix[i-169]; y=prefix[i+25]-prefix[i+1]
-  if(x&&y) both[split]++; else if(x) hist[split]++; else if(y) targ[split]++
-  else { eligible[split]++; print (t-epoch)/60,split > origins }
+  if(x&&y) both[partition]++; else if(x) hist[partition]++; else if(y) targ[partition]++
+  else { eligible[partition]++; print (t-epoch)/60,partition > origins }
  }
  for(k=1;k<=3;k++) {
-  split=(k==1?"train":(k==2?"validation":"test"))
-  if(eligible[split]<1 || possible[split]!=eligible[split]+hist[split]+targ[split]+both[split]) fail("invalid cohort")
-  print split,possible[split],eligible[split],hist[split]+0,targ[split]+0,both[split]+0 > counts
+  partition=(k==1?"train":(k==2?"validation":"test"))
+  if(eligible[partition]<1 || possible[partition]!=eligible[partition]+hist[partition]+targ[partition]+both[partition]) fail("invalid cohort")
+  print partition,possible[partition],eligible[partition],hist[partition]+0,targ[partition]+0,both[partition]+0 > counts
  }
  print "independent_source,files,selected,rows,outside,absent,missing,usable"
  print "pass",files,selected,rows,outside,absent,missing,usable
