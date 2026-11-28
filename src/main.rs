@@ -2,8 +2,14 @@ use aevral::Mlp;
 mod weather_cli;
 mod weather_audit;
 mod lax_assessment;
+mod global_audit;
 fn main() {
     let args:Vec<_>=std::env::args().collect();
+    if args.get(1).map(String::as_str)==Some("global-audit"){
+        if args.len()!=4{eprintln!("Usage: aevral global-audit DATA_DIR PROVIDER_ID");std::process::exit(2)}
+        if let Err(e)=global_audit::run(std::path::Path::new(&args[2]),&args[3]){eprintln!("{e}");std::process::exit(1)}
+        return
+    }
     if args.get(1).map(String::as_str)==Some("lax-assessment"){
         if args.len()!=6{eprintln!("Usage: aevral lax-assessment LAX_DATA SEA_DATA OUTPUT_DIR transfer|mlp|p13");std::process::exit(2)}
         if let Err(e)=lax_assessment::run(std::path::Path::new(&args[2]),std::path::Path::new(&args[3]),std::path::Path::new(&args[4]),&args[5]){eprintln!("{e}");std::process::exit(1)}
