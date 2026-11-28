@@ -5,7 +5,7 @@ use std::{fs::File, io::{BufRead, BufReader}, path::PathBuf};
 /// Conflict handling is explicit. LegacyExposed retains C015's exact policy:
 /// conflicting reports before 2023 fail, conflicts in later years are quarantined.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ConflictPolicy { Strict, LegacyExposed, LaxLive2026 }
+pub enum ConflictPolicy { Strict, LegacyExposed, LaxLive2026, GlobalPilot }
 
 pub struct StationBins {
     pub station: Station,
@@ -43,6 +43,7 @@ fn ingest_pair(a:&mut weather::Archive,b:&mut covariates::Archive,temp:impl BufR
         ConflictPolicy::Strict=>None,
         ConflictPolicy::LegacyExposed=>Some(weather::minute("2023-01-01 00:00")?),
         ConflictPolicy::LaxLive2026=>Some(weather::minute("2026-01-01 00:00")?),
+        ConflictPolicy::GlobalPilot=>Some(0),
     };
     a.ingest_since(temp,from)?;
     b.ingest_since(met,from)
