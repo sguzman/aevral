@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+WSSS,2025,base80,61714,7652,6744,50.335,success
+WSSS,2025,wide-control,61714,7652,13464,94.518,success
+WSSS,2025,mr14,61714,7652,13464,94.303,success
+WSSS,2025,mr91,61714,7652,13464,94.448,success
+WSSS,2025,mr364,61714,7652,13464,94.391,success

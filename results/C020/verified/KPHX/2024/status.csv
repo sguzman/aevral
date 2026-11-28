@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+KPHX,2024,base80,66589,7404,6744,54.070,success
+KPHX,2024,wide-control,66589,7404,13464,101.712,success
+KPHX,2024,mr14,66589,7404,13464,101.724,success
+KPHX,2024,mr91,66589,7404,13464,101.684,success
+KPHX,2024,mr364,66589,7404,13464,101.729,success

@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+NZAA,2025,base80,66617,8641,6744,54.247,success
+NZAA,2025,wide-control,66617,8641,13464,101.560,success
+NZAA,2025,mr14,66617,8641,13464,102.076,success
+NZAA,2025,mr91,66617,8641,13464,101.850,success
+NZAA,2025,mr364,66617,8641,13464,101.592,success

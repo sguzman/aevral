@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+KORD,2025,base80,79321,7712,6744,63.993,success
+KORD,2025,wide-control,79321,7712,13464,120.623,success
+KORD,2025,mr14,79321,7712,13464,121.420,success
+KORD,2025,mr91,79321,7712,13464,224.397,success
+KORD,2025,mr364,79321,7712,13464,121.321,success

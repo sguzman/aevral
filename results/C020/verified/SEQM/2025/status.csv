@@ -1,0 +1,6 @@
+icao,year,recipe,train_origins,eval_origins,parameters,fit_seconds,status
+SEQM,2025,base80,44213,6720,6744,36.137,success
+SEQM,2025,wide-control,44213,6720,13464,67.797,success
+SEQM,2025,mr14,44213,6720,13464,74.792,success
+SEQM,2025,mr91,44213,6720,13464,76.367,success
+SEQM,2025,mr364,44213,6720,13464,68.209,success
