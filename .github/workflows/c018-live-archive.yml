@@ -1,0 +1,43 @@
+name: C018 durable live forecast archive
+on:
+  push:
+    paths:
+      - '.github/workflows/c018-live-archive.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify live artifact and preserve numerical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46154392792" | jq -e '.name=="C018 live LAX forecast" and .conclusion=="success"'
+          gh run download 46154392792 -n c018-live-lax -D evidence
+          (cd evidence && sha256sum -c SHA256SUMS)
+          grep -Fx forecast-issued evidence/outcome.txt
+          test "$(wc -l < evidence/forecast.csv)" -eq 25
+          test "$(cat evidence/train-issue.txt)" = '2026-11-28T14:00'
+          test "$(cat evidence/forecast-issue.txt)" = '2026-11-28T14:00'
+          grep -Fx 'training-quarantine-count,1' evidence/train.log
+          grep -Fx 'training-quarantine,2026-05-18 04:20' evidence/train.log
+          grep -Fx 'forecast-quarantine-count,0' evidence/forecast.log
+          test -s evidence/KLAX-p13.aev
+          awk -F, 'NR==1{if(NF!=13)exit 1;next} {if(NF!=13||$1!="KLAX"||$2!="2026-11-28 14:00"||$4!=NR-1||!($12<=$10&&$10<=$8&&$8<=$6&&$6<=$5&&$5<=$7&&$7<=$9&&$9<=$11&&$11<=$13))exit 1} END{if(NR!=25)exit 1}' evidence/forecast.csv
+          mkdir -p results/C018/live
+          cp -a evidence/. results/C018/live/
+          mv results/C018/live/SHA256SUMS results/C018/live/full-artifact.sha256
+          rm results/C018/live/KLAX-p13.aev
+          printf 'run,46154392792\nartifact,15267661650\norigin,2026-11-28T14:00Z\nforecast_generated,2026-11-28T14:40:21Z\n' > results/C018/live/provenance.csv
+          (cd results/C018/live && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/live-archive.sha256 && mv /tmp/live-archive.sha256 SHA256SUMS && sha256sum -c SHA256SUMS)
+          git add results/C018/live
+          git config user.name "aevral-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Archive verified live KLAX forecast and source/model provenance"
+          git pull --rebase origin main
+          git push origin HEAD:main
