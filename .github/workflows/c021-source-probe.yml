@@ -1,0 +1,60 @@
+name: C021 electricity demand source probe
+on:
+  push:
+    paths:
+      - '.github/workflows/c021-source-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: data/raw/eia930/18366739
+          key: eia930-zenodo-18366739-probe-2025-v1
+      - name: Verify versioned EIA source bytes and inspect schema
+        run: |
+          set -euo pipefail
+          raw=data/raw/eia930/18366739
+          out=results/C021/probe
+          mkdir -p "$raw" "$out"
+          printf 'filename,published_md5,sha256,bytes\n' > "$out/sources.csv"
+          while read -r name expected; do
+            file="$raw/$name"
+            if [[ ! -f "$file" ]]; then
+              curl --fail --location --retry 2 --connect-timeout 20 --max-time 150 "https://zenodo.org/records/18366739/files/$name?download=1" -o "$file.partial"
+              echo "$expected  $file.partial" | md5sum -c -
+              mv "$file.partial" "$file"
+            fi
+            echo "$expected  $file" | md5sum -c -
+            sha=$(sha256sum "$file" | cut -d' ' -f1)
+            printf '%s,%s,%s,%s\n' "$name" "$expected" "$sha" "$(stat -c %s "$file")" >> "$out/sources.csv"
+            unzip -t "$file" > "$out/$name.test.txt"
+            unzip -Z1 "$file" > "$out/$name.members.txt"
+            while IFS= read -r member; do
+              case "$member" in
+                *.csv)
+                  printf '\n--- %s ---\n' "$member"
+                  # Read headers only, drain the stream to avoid broken-pipe status.
+                  unzip -p "$file" "$member" | awk 'NR==1{print}'
+                  ;;
+              esac
+            done < "$out/$name.members.txt" > "$out/$name.headers.txt"
+            cat "$out/$name.members.txt" "$out/$name.headers.txt"
+          done <<'EOF'
+          eia930-2025half1.zip 0dcb19287a37283934e6672f45e214a8
+          eia930-2025half2.zip a6e06b3ebf76a14c2115280c59f2ad78
+          EOF
+          cat "$out/sources.csv"
+          (cd "$out" && sha256sum *.csv *.txt > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c021-source-probe
+          path: results/C021/probe/
+          if-no-files-found: warn
+          retention-days: 90
