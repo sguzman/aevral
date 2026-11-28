@@ -1,0 +1,47 @@
+name: C019 independent P13 verification
+on:
+  push:
+    paths:
+      - 'campaigns/019-global-pilot/p13-audit-launch.csv'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independently audit completed P13 exports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O campaigns/019-global-pilot/audit.rs -o audit
+          root=results/C019/assessment/p13
+          mkdir -p "$root"
+          failed=0
+          while IFS=, read -r icao id digest; do
+            [[ "$icao" =~ ^(PHNL|KPHX|KORD)$ ]]
+            if bash scripts/verify-global-p13.sh "$icao" "$id" "$digest" "$root/$icao"; then
+              echo "$icao,success" | tee "$root/$icao/status.csv"
+            else
+              echo "$icao,failure" | tee "$root/$icao/status.csv"
+              failed=1
+            fi
+          done < campaigns/019-global-pilot/p13-audit-launch.csv
+          git add "$root"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive independent P13 verification evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-independent-p13-evidence
+          path: results/C019/assessment/p13/
+          if-no-files-found: warn
+          retention-days: 90
