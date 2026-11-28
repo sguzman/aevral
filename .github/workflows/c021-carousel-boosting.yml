@@ -1,0 +1,89 @@
+name: C021 native boosting validation carousel
+on:
+  push:
+    paths:
+      - '.github/workflows/c021-carousel-boosting.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Rust carousel finished and common adapter builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 18); do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/46174648581" --jq .status)
+            if [[ "$status" == completed ]]; then break; fi
+            sleep 15
+          done
+          test "$status" = completed
+          grep -Fx 'independent_baseline,pass,origins,17497,target_rows,419928,metric_rows,234' results/C021/baseline-audit/audit.log
+          cargo test --locked --lib electricity
+          cargo build --locked --release --bin electricity_carousel
+  fit:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        recipe: [T01,T02,T03]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+      - name: Fit native models with pinned Nix shell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECIPE: ${{ matrix.recipe }}
+        run: |
+          set -euo pipefail
+          out="results/C021/validation/$RECIPE"
+          mkdir -p "$out" frozen
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15273892884/zip" > history.zip
+          echo '165579783b7cccd13afc5b972d90355aaf2880986891a58103d8743b1e3cb956  history.zip' | sha256sum -c -
+          unzip -q history.zip -d frozen
+          (cd frozen && sha256sum -c ../results/C021/history/filtered.sha256)
+          (cd results/C021/cohort && sha256sum -c EVIDENCE.sha256)
+          git rev-parse HEAD > "$out/commit.txt"
+          sha256sum campaigns/021-electricity-demand/carousel.md > "$out/manifest.sha256"
+          cp results/C021/history/filtered.sha256 "$out/source.sha256"
+          cp results/C021/cohort/EVIDENCE.sha256 "$out/cohort.sha256"
+          cp flake.lock "$out/flake.lock"
+          rev=$(jq -r .nodes.nixpkgs.locked.rev flake.lock)
+          for backend in xgboost lightgbm catboost; do
+            printf '%s,' "$backend"
+            nix eval --raw "github:NixOS/nixpkgs/$rev#$backend.version"
+            printf '\n'
+          done | tee "$out/backend-versions.csv"
+          nix develop .#boosting --no-update-lock-file --command cargo build --locked --release --bin electricity_carousel
+          git diff --exit-code -- flake.lock
+          set +e
+          nix develop .#boosting --no-update-lock-file --command timeout 45m target/release/electricity_carousel "$RECIPE" frozen/erco-2016-2025.csv results/C021/cohort/origins.csv "$out" 2>&1 | tee "$out/fit.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          if [[ "$code" != 0 ]]; then
+            printf '%s,failure,%s\n' "$RECIPE" "$code" > "$out/status.csv"
+            rm -rf "$out/scratch"
+            exit "$code"
+          fi
+          test "$(wc -l < "$out/predictions.csv")" = 419929
+          test "$(wc -l < "$out/metrics.csv")" = 26
+          test "$(wc -l < "$out/tree-counts.csv")" = 25
+          test "$(find "$out/models" -type f | wc -l)" = 24
+          printf '%s,success,0\n' "$RECIPE" > "$out/status.csv"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c021-validation-${{ matrix.recipe }}
+          path: results/C021/validation/${{ matrix.recipe }}/
+          if-no-files-found: warn
+          retention-days: 90
