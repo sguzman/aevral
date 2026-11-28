@@ -1,0 +1,87 @@
+name: C019 coverage completion and evidence archive
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-coverage-completion.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build coverage auditor
+        run: cargo build --locked --release
+      - name: Complete remaining coverage audits and preserve evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          download() {
+            local id="$1" digest="$2" dir="$3"
+            mkdir -p "$dir"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir.zip"
+            echo "$digest  $dir.zip" | sha256sum -c -
+            unzip -q "$dir.zip" -d "$dir"
+          }
+          download 15270296746 ac70ce26ac14b6d1f1b3b45c77f0dc582eadf7663a64f3572f0977cadee8b907 previous
+          (cd previous && sha256sum -c EVIDENCE.sha256)
+          root=results/C019/coverage
+          mkdir -p "$root"
+          cp -r previous/. "$root/"
+          mv "$root/status.csv" "$root/initial-status.csv"
+          mv "$root/snapshots.csv" "$root/initial-snapshots.csv"
+          mv "$root/EVIDENCE.sha256" "$root/initial-evidence.sha256"
+          mv "$root/SPJC" "$root/SPJC-initial-failure"
+          cat > "$root/final-two-snapshots.csv" <<'EOF'
+          SPJC,SPJC,15269221983,5edf16d656761f21d156ee31f67d76cc0aa9c9bbeca30f0a58fc86b244de1966
+          PHNL,PHNL,15269508763,ae35e5899e06c4df5ceb127fc58c200d41d4008322486b6c73fc261ea7309dcc
+          EOF
+          failed=0
+          while IFS=, read -r icao provider id digest; do
+            dir="snapshots/$icao"
+            out="$root/$icao"
+            mkdir -p "$out"
+            if (
+              download "$id" "$digest" "$dir" || exit 1
+              (cd "$dir" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256) || exit 1
+              cp "$dir"/{SHA256SUMS,probe.sha256,station.json,annual.csv} "$out/" || exit 1
+              for f in "$dir"/*.url "$dir"/*.retrieved; do cp "$f" "$out/" || exit 1; done
+              target/release/aevral global-audit "$dir" "$provider" > "$out/coverage.csv" 2>"$out/error.log" || { cat "$out/error.log"; exit 1; }
+              grep -E '^(coverage,train,|coverage,2025|eligible,|quarantined,)' "$out/coverage.csv" || exit 1
+            ); then
+              echo "$icao,success" | tee -a "$root/final-two-status.csv"
+            else
+              echo "$icao,failure" | tee -a "$root/final-two-status.csv"
+              failed=1
+            fi
+          done < "$root/final-two-snapshots.csv"
+          download 15269354633 0ccadf5767369890f56a6cf75fee5117365afe4ea8c1e6cfa7504b82e5f2344c corrected-probe
+          (cd corrected-probe && sha256sum -c SHA256SUMS)
+          mkdir -p results/C019/probe/PHNL-corrected
+          for f in corrected-probe/*; do
+            case "$f" in *-[0-9][0-9][0-9][0-9].csv) continue;; esac
+            cp "$f" results/C019/probe/PHNL-corrected/
+          done
+          download 15269404258 8822f3e06981c29bf7d43d82dcf0b486cea6f8b34dc5fc13211d451af8ef2cb9 nz-diagnostic
+          (cd nz-diagnostic && sha256sum -c SHA256SUMS)
+          mkdir -p results/C019/probe/NZAA-diagnostic
+          cp -r nz-diagnostic/. results/C019/probe/NZAA-diagnostic/
+          (cd "$root" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add results/C019
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive fixed global coverage audit and source identity evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-coverage-completed-evidence
+          path: results/C019/coverage/
+          if-no-files-found: error
+          retention-days: 90
