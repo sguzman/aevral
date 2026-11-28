@@ -3,9 +3,9 @@ use aevral::{weather::{self,Station},features::tournament::{deploy::{self,Foreca
 const Y:usize=24;
 use std::{path::Path,fs::{self,File},io::{BufWriter,Write}};
 #[derive(Default)]
-struct Metric{n:usize,ae:f64,se:f64,crps:f64,covered:[usize;4],width:[f64;4]}
+pub(crate) struct Metric{pub(crate) n:usize,ae:f64,se:f64,crps:f64,covered:[usize;4],width:[f64;4]}
 impl Metric{
-    fn add(&mut self,y:f64,p:f64,s:Option<&[f64;SUPPORT]>)->Result<(),String>{
+    pub(crate) fn add(&mut self,y:f64,p:f64,s:Option<&[f64;SUPPORT]>)->Result<(),String>{
         if !y.is_finite()||!p.is_finite(){return Err("nonfinite score".into())}
         let e=p-y;self.n+=1;self.ae+=e.abs();self.se+=e*e;
         if let Some(v)=s{
@@ -18,7 +18,7 @@ impl Metric{
             }
         }Ok(())
     }
-    fn write(&self,out:&mut impl Write,id:&str,h:usize,prob:bool)->Result<(),String>{
+    pub(crate) fn write(&self,out:&mut impl Write,id:&str,h:usize,prob:bool)->Result<(),String>{
         if self.n==0{return Err("empty metric".into())}
         let n=self.n as f64;
         write!(out,"{id},{h},{},{:.12},{:.12}",self.n,self.ae/n,(self.se/n).sqrt()).map_err(|e|e.to_string())?;
