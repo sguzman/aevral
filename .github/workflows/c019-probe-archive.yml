@@ -1,0 +1,43 @@
+name: C019 probe evidence and Honolulu identity diagnostic
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-probe-archive.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for bounded probe completion and archive evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 30); do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/46158987312" --jq .status)
+            [[ "$status" == completed ]] && break
+            sleep 10
+          done
+          test "$status" = completed
+          gh run download 46158987312 -p 'c019-probe-*' -D evidence
+          mkdir -p results/C019/probe
+          for dir in evidence/c019-probe-*; do
+            id=${dir##*probe-}
+            mkdir -p "results/C019/probe/$id"
+            if [[ -f "$dir/SHA256SUMS" ]]; then (cd "$dir" && sha256sum -c SHA256SUMS); fi
+            for f in "$dir"/*; do
+              case "$f" in *-[0-9][0-9][0-9][0-9].csv) continue;; esac
+              cp "$f" "results/C019/probe/$id/"
+            done
+          done
+          jq -c '.features[]|{id,properties,geometry}' evidence/c019-probe-PHNL/network.geojson
+          git add results/C019/probe
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive global pilot station metadata and probe evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
