@@ -7,7 +7,7 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
  let r=electricity_fit::recipe(&a[1])?;
  if !["L01","L02","T03"].contains(&r.id){return Err("not a frozen C021 finalist".into())}
  let dir=Path::new(&a[2]);let origin=weather::minute(&a[3])?;
- if origin.rem_euclid(60)!=0||origin<weather::minute("2024-01-01 00:00")?{return Err("origin must be whole UTC hour, 2024 or later".into())}
+ if origin.rem_euclid(60)!=0||origin<weather::minute("2024-01-01 00:00")?-60{return Err("origin must be a whole UTC hour with first target in 2024 or later".into())}
  let fit=fs::read_to_string(dir.join("fit.csv"))?;
  let fields=fit.lines().nth(1).ok_or("missing fit metadata")?.split(',').collect::<Vec<_>>();
  if fields.len()!=9||fields[0]!=r.id||fields[1]!=r.width.to_string()||fields[2]!=r.residual.to_string()||fields[3]!="0"||fields[4]!="42"||fields[5]!="68291"||fields[8]!="true"{return Err("not the locked refit for this recipe".into())}
