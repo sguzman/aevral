@@ -1,0 +1,5 @@
+Archive:  data/raw/eia930/18366739/eia930-2025half1.zip
+    testing: eia930-2025half1-balance.csv   OK
+    testing: eia930-2025half1-interchange.csv   OK
+    testing: eia930-2025half1-subregion.csv   OK
+No errors detected in compressed data of data/raw/eia930/18366739/eia930-2025half1.zip.

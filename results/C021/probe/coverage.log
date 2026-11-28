@@ -1,0 +1,7 @@
+sample,eia930-2025half1-balance.csv,01/01/2025 7:00:00 AM,01/01/2025 1:00:00 AM,43161,45140
+source,eia930-2025half1-balance.csv,4343
+sample,eia930-2025half2-balance.csv,07/01/2025 6:00:00 AM,07/01/2025 1:00:00 AM,54768,57246
+source,eia930-2025half2-balance.csv,4417
+coverage,year,expected,observed,absent,conflict,missing_demand,nonpositive_demand,missing_forecast,min_demand,max_demand,offset_other
+coverage,2025,8760,8753,7,0,48,0,48,38359,83597,0
+identity,ERCO,selected,8760,duplicates,0,conflicts,0,outside_utc_window,7
