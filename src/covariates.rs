@@ -29,6 +29,9 @@ impl Archive{
     pub fn station(&self) -> &Station { &self.station }
     pub fn ingest(&mut self,reader:impl BufRead)->Result<(),String>{self.ingest_policy(reader,false)}
     pub fn ingest_policy(&mut self,reader:impl BufRead,quarantine_test:bool)->Result<(),String>{
+        self.ingest_since(reader,if quarantine_test{Some(minute("2023-01-01 00:00")?)}else{None})
+    }
+    pub fn ingest_since(&mut self,reader:impl BufRead,quarantine_from:Option<i64>)->Result<(),String>{
         let mut header=None;
         for(i,line)in reader.lines().enumerate(){
             let line=line.map_err(|e|e.to_string())?;
@@ -59,7 +62,7 @@ impl Archive{
             let report=Weather{minute:t,temperature,dew_c,pressure_hpa,wind_ms};
             if self.conflicts.contains(&t){continue}
             if let Some(old)=self.reports.get(&t){if *old!=report{
-                if quarantine_test&&t>=minute("2023-01-01 00:00")?{self.quarantine(t);continue}
+                if quarantine_from.is_some_and(|start|t>=start){self.quarantine(t);continue}
                 return Err(format!("conflicting covariates at {t}"))
             }}
             else{self.reports.insert(t,report);}
