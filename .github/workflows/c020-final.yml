@@ -1,0 +1,47 @@
+name: C020 final numerical archive
+on:
+  push:
+    paths:
+      - '.github/workflows/c020-final.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify durable evidence and aggregate
+        run: |
+          set -euo pipefail
+          test "$(find results/C020/verified -name verification.csv | wc -l)" -eq 20
+          test "$(find results/C020/verified -name audit.log -exec grep -h ',pass$' {} + | wc -l)" -eq 100
+          for d in results/C020/verified/*/*; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256)
+          done
+          rustc --edition=2021 -O campaigns/020-multiresolution/summarize.rs -o summarize
+          ./summarize
+          cd results/C020/final
+          sha256sum *.csv > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          test "$(wc -l < metrics.csv)" = 101
+          test "$(wc -l < paired-differences.csv)" = 2901
+          test "$(wc -l < feature-availability.csv)" = 61
+          cd ../../..
+          git add results/C020/final
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive final verified C020 comparative statistics"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c020-final-numerical-archive
+          path: results/C020/final/
+          retention-days: 90
