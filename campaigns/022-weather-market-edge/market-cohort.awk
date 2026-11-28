@@ -1,6 +1,6 @@
 # GNU awk input: normalized observations, unique matched pairs, next-date daily price files.
 # Only market coverage/payout parity, no probability model or scoring.
-BEGIN{FS=OFS=",";cities["LAS"]="las_vegas";cities["LAX"]="los_angeles";cities["MIA"]="miami";cities["LGA"]="new_york_city";cities["SFO"]="san_francisco"}
+BEGIN{FS=OFS=",";cities["LAS"]="las_vegas";cities["LAX"]="los_angeles";cities["MIA"]="miami";cities["LGA"]="new_york_city";cities["SFO"]="san_francisco";quarantine="results/C022/cohort/post-close-pairs.csv";print "pair_id,event_contract,expiration_date,quantity,yes_price,no_price,pair_time" > quarantine}
 function die(s){print "market cohort failure: " FILENAME ":" FNR " " s > "/dev/stderr";fatal=1;exit 1}
 function utc(s,a){if(!match(s,/^2026-11-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.([0-9]{1,9}))?-06:00$/,a))die("timestamp " s); frac=substr(a[6] "000000000",1,9);return mktime("2026 11 " a[1] " " a[2] " " a[3] " " a[4],1)+21600}
 ARGIND==1{if(FNR==1)next;v[$1 SUBSEP $3]=$6+0;next}
@@ -13,7 +13,7 @@ ARGIND==2{
  event=city SUBSEP target
  k=$2;roster[k]=event;strikes[k]=strike;target_time[k]=target
  t=utc($7);f=frac
- if(t>target-60||(t==target-60&&f!="000000000"))die("post-close trade")
+ if(t>target-60||(t==target-60&&f!="000000000")){post_close++;print $0 > quarantine;next}
  if($5!~/^(0|1)\.[0-9]{2}$/||$6!~/^(0|1)\.[0-9]{2}$/||$5<0||$5>1||$6<0||$6>1||$4!~/^[1-9][0-9]*$/||int(100*$5+0.5)+int(100*$6+0.5)!=100)die("pair economics")
  for(i=1;i<=4;i++){
   lead=(i==1?15:i==2?30:i==3?60:120);cut=target-60*lead
@@ -56,6 +56,7 @@ END{
    if(idx in pt){print k,city,target,strikes[k],lead,stamp[idx],yes[idx],no[idx],pid[idx] > marks;n[lead]++;e[lead SUBSEP roster[k]]=1}
   }
  }
+ print "excluded_post_close_pairs," post_close+0
  print "contracts," length(roster)
  print "city_hours," length(events)
  print "payout_verified_contracts," valid+0
