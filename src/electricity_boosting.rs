@@ -107,7 +107,8 @@ fn cli_fit(id:&str,x:&[[f64;D]],y:&[f64],eval:&[[f64;D]],dir:&Path,now:Instant)-
         Ok((read_predictions(&dir.join("pred.txt"),eval.len(),false)?,counts.len(),counts.iter().sum()))
     }else{
         let bin=std::env::var("AEVRAL_CATBOOST").map_err(|_|"use locked boosting shell")?;
-        if std::env::var("AEVRAL_CATBOOST_VERSION").as_deref()!=Ok("1.2.8"){return Err("use pinned CatBoost 1.2.8 boosting shell".into())}
+        // The immutable flake lock supplies the backend; CI records its version.
+        if !bin.starts_with("/nix/store/"){return Err("use locked CatBoost boosting shell".into())}
         let mut cd=String::from("0\tLabel\n");for i in 0..D{cd.push_str(&format!("{}\tNum\n",i+1))}
         std::fs::write(dir.join("train.cd"),cd).map_err(|e|e.to_string())?;
         let cd=(0..D).map(|i|format!("{i}\tNum\n")).collect::<String>();std::fs::write(dir.join("eval.cd"),cd).map_err(|e|e.to_string())?;
