@@ -1,0 +1,2 @@
+recipe,width,residual,epochs,seed,train_origins,parameters,fit_seconds,serialized
+C01,80,false,8,42,50794,3072,12.144391,false
