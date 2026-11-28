@@ -1,0 +1,37 @@
+{
+  "type": "Feature",
+  "id": "NZAA",
+  "properties": {
+    "elevation": 7.0,
+    "sname": "Auckland",
+    "time_domain": "(2000-Now)",
+    "archive_begin": "2000-01-07",
+    "archive_end": null,
+    "state": null,
+    "country": "NF",
+    "climate_site": null,
+    "wfo": null,
+    "tzname": "Pacific/Auckland",
+    "ncdc81": null,
+    "ncei91": null,
+    "ugc_county": null,
+    "ugc_zone": null,
+    "county": null,
+    "sid": "NZAA",
+    "network": "NF__ASOS",
+    "online": true,
+    "synop": 9999,
+    "attributes": {
+      "METAR_RESET_MINUTE": "0",
+      "HAS_PHOUR": "1",
+      "GHCNH_ID": "NZI0000NZAA"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      174.7917,
+      -37.0081
+    ]
+  }
+}
