@@ -1,6 +1,6 @@
 city,icao,provider,network,stratum
 San Diego,KSAN,SAN,CA_ASOS,coastal-marine
-Honolulu,PHNL,HNL,HI_ASOS,tropical-island
+Honolulu,PHNL,PHNL,HI_ASOS,tropical-island
 Lima-Callao,SPJC,SPJC,PE__ASOS,coastal-desert
 Arica,SCAR,SCAR,CL__ASOS,coastal-desert
 Funchal,LPMA,LPMA,PT__ASOS,subtropical-island
