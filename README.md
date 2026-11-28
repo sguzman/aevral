@@ -20,6 +20,10 @@ The first campaign studies neural networks for hourly air-temperature forecastin
 
 [C003–C015: comprehensive fixed-data temperature forecasting](campaigns/TEMPERATURE-PROGRAM.md). Same KSEA archive, broad model families, controlled rolling-origin development folds, bounded optimization and final retrospective ranking. C003–C015 complete. **P13 residual-tree ensemble: 1.29559°C retrospective pooled MAE**, 2.50% below the incumbent on 30,275 matched origins (726,600 targets). All 96 final evaluations measured and independently audited. [Final report](campaigns/015-tournament/REPORT.md) · [Numerical archive](results/C015/final/) · [Rankings](results/C015/final/ranking.csv). The assessment periods were previously exposed; this is not independent prospective confirmation.
 
+## Reusable forecasting deployment
+
+C016–C018 complete. The locally trained P13 ensemble achieved **0.91825°C MAE** on the matched 2025 Los Angeles assessment (177,744 targets), independently verified. The Rust CLI reproduced original Seattle member predictions and P13 distribution values exactly, and issued a real 24-hour KLAX forecast. [Deployment report](campaigns/018-lax/REPORT.md) · [CLI guide](campaigns/018-lax/CLI.md) · [Archived live forecast](results/C018/live/forecast.csv). Live forecast accuracy is not yet measured.
+
 ## Research principles
 
 - Define the forecast origin, target, horizon and information available at issue time.
