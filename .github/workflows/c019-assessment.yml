@@ -1,0 +1,93 @@
+name: C019 frozen global forecasting assessment
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-assessment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {station: KSAN, model: mlp}
+          - {station: PHNL, model: mlp}
+          - {station: LPMA, model: mlp}
+          - {station: WSSS, model: mlp}
+          - {station: KPHX, model: mlp}
+          - {station: SEQM, model: mlp}
+          - {station: KORD, model: mlp}
+          - {station: NZAA, model: mlp}
+          - {station: PHNL, model: p13}
+          - {station: KPHX, model: p13}
+          - {station: KORD, model: p13}
+    env:
+      ICAO: ${{ matrix.station }}
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify locked source artifact and eligibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          row=$(awk -F, -v s="$ICAO" '$1==s{print}' campaigns/019-global-pilot/cohort-lock.csv)
+          IFS=, read -r icao provider artifact digest train matched numeric_mlp numeric_p13 fit_mlp fit_p13 decision <<< "$row"
+          test "$icao" = "$ICAO"
+          test "$decision" = accepted
+          if [[ "$MODEL" == mlp ]]; then test "$fit_mlp" = true; else test "$fit_p13" = true; fi
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          mkdir snapshot
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > source.zip
+          echo "$digest  source.zip" | sha256sum -c -
+          unzip -q source.zip -d snapshot
+          (cd snapshot && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+          cmp snapshot/SHA256SUMS "results/C019/coverage/$ICAO/SHA256SUMS"
+          printf 'MATCHED=%s\n' "$matched" >> "$GITHUB_ENV"
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+        if: matrix.model == 'p13'
+      - name: Native fixed MLP fit
+        if: matrix.model == 'mlp'
+        run: |
+          set -euo pipefail
+          cargo build --locked --release
+          target/release/aevral global-assessment snapshot "$ICAO" assessment "$MODEL" | tee fit.log
+      - name: Pinned fixed P13 fit
+        if: matrix.model == 'p13'
+        run: |
+          set -euo pipefail
+          nix develop .#boosting --no-update-lock-file --command cargo build --locked --release
+          nix develop .#boosting --no-update-lock-file --command target/release/aevral global-assessment snapshot "$ICAO" assessment "$MODEL" | tee fit.log
+          git diff --exit-code -- flake.lock
+      - name: Verify completion and archive output fingerprints
+        run: |
+          set -euo pipefail
+          grep -Fx "global-assessment,$ICAO,$MODEL,$MATCHED,pass" fit.log
+          test "$(wc -l < assessment/predictions.csv)" -eq "$((MATCHED*24+1))"
+          test "$(wc -l < assessment/metrics.csv)" -eq 101
+          test "$(wc -l < assessment/quarter-metrics.csv)" -eq 17
+          test "$(wc -l < assessment/climatology.csv)" -eq 289
+          if [[ "$MODEL" == p13 ]]; then test "$(wc -l < assessment/distribution.csv)" -eq "$((MATCHED*24+1))"; fi
+          cp fit.log assessment/
+          cp snapshot/SHA256SUMS assessment/source.sha256
+          cp campaigns/019-global-pilot/cohort-lock.csv assessment/
+          git rev-parse HEAD > assessment/commit.txt
+          cd assessment
+          sha256sum * > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          grep -E '^(persistence|daily|climatology|mlp|p13),0,' metrics.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-assessment-${{ matrix.station }}-${{ matrix.model }}
+          path: |
+            assessment/
+            fit.log
+          if-no-files-found: warn
+          retention-days: 90
