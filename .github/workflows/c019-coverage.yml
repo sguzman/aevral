@@ -1,0 +1,91 @@
+name: C019 fixed-period coverage audit
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  honolulu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire missing Honolulu years from verified probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p snapshot/PHNL
+          gh api repos/sguzman/aevral/actions/artifacts/15269354633/zip > probe.zip
+          echo '0ccadf5767369890f56a6cf75fee5117365afe4ea8c1e6cfa7504b82e5f2344c  probe.zip' | sha256sum -c -
+          unzip -q probe.zip -d snapshot/PHNL
+          bash scripts/acquire-global-station.sh PHNL HI_ASOS snapshot/PHNL
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-snapshot-PHNL
+          path: snapshot/PHNL/
+          if-no-files-found: error
+          retention-days: 90
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test fixed coverage auditor
+        run: |
+          cargo test --locked
+          cargo build --locked --release
+      - name: Audit ten existing immutable snapshots without fitting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cat > evidence/snapshots.csv <<'EOF'
+          KSAN,SAN,15269057495,fdec9a820df328b7e75ab6877cdb44ac9674bb8e382a2e5e9735856a21cfbc44
+          SPJC,SPJC,15269221983,5edf16d656761f21d156ee31f67d76cc0aa9c9bbeca30f58fc86b244de1966
+          SCAR,SCAR,15269360854,78e1d8137a546be83ffd68b46eeaa7835cf316c915bc161b3a4dfb06a6ae54e4
+          LPMA,LPMA,15270385978,4aa6e58c46d01a1d815bff8493b22b32effaf06fb58cde8ac9f5be0c3bcbf3b0
+          WSSS,WSSS,15268848597,d188f95bfd5dbee70ef6b7de6ea564446675277bd40f6b1a95502450251c2992
+          VRMM,VRMM,15269430249,4916de7c0baf36046a318b033b8d3185ebed9c6cb42dfb05ebd2610566a000c7
+          HKMO,HKMO,15268769111,6ed2a92da9bf49ca8f66a95b5a7432166c4180b075f7bf7ddee807277571fbb7
+          KPHX,PHX,15269043114,24e4a52025447402952fd98dd28ddad651ff890648e74e2def14884f7963d969
+          SEQM,SEQM,15269222659,bc223009a87bc89abe1f9abab9ce7f737487663d3e6b217f3c252f72dbbf3b07
+          KORD,ORD,15268933765,486e57cfbd4442579f672c738887c9260b9df5b72b84562d37d06979dfc2052c
+          EOF
+          failed=0
+          while IFS=, read -r icao provider id digest; do
+            dir="snapshots/$icao"
+            out="evidence/$icao"
+            mkdir -p "$dir" "$out"
+            if (
+              set -euo pipefail
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir/source.zip" || exit 1
+              echo "$digest  $dir/source.zip" | sha256sum -c - || exit 1
+              unzip -q "$dir/source.zip" -d "$dir" || exit 1
+              (cd "$dir" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256) || exit 1
+              cp "$dir"/{SHA256SUMS,probe.sha256,station.json,annual.csv} "$out/" || exit 1
+              for f in "$dir"/*.url "$dir"/*.retrieved; do cp "$f" "$out/" || exit 1; done
+              target/release/aevral global-audit "$dir" "$provider" > "$out/coverage.csv" 2>"$out/error.log" || exit 1
+              grep -E '^(coverage,train,|coverage,2025|eligible,|quarantined,)' "$out/coverage.csv" || exit 1
+            ); then
+              echo "$icao,success" | tee -a evidence/status.csv
+            else
+              echo "$icao,failure" | tee -a evidence/status.csv
+              failed=1
+            fi
+          done < evidence/snapshots.csv
+          cd evidence
+          find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-coverage-ten-stations
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
