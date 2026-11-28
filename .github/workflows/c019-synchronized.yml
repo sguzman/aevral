@@ -1,0 +1,48 @@
+name: C019 synchronized-origin comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-synchronized.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare verified MLP exports without refitting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O campaigns/019-global-pilot/synchronized.rs -o synchronized
+          mkdir -p data results/C019/assessment/synchronized
+          test "$(grep -c ',success$' results/C019/assessment/mlp/status.csv)" = 8
+          while IFS=, read -r icao id digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$icao.zip"
+            echo "$digest  $icao.zip" | sha256sum -c -
+            unzip -q "$icao.zip" -d "$icao"
+            (cd "$icao/assessment" && sha256sum -c SHA256SUMS)
+            cmp "$icao/assessment/SHA256SUMS" "results/C019/assessment/mlp/$icao/SHA256SUMS"
+            mv "$icao/assessment" "data/$icao"
+          done < results/C019/assessment/mlp/assessment-artifacts.csv
+          ./synchronized data | tee results/C019/assessment/synchronized/metrics.csv
+          test "$(wc -l < results/C019/assessment/synchronized/metrics.csv)" = 17
+          cd results/C019/assessment/synchronized
+          sha256sum metrics.csv > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cd ../../../..
+          git add results/C019/assessment/synchronized
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive synchronized UTC cohort and observed temperature quantization"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c019-synchronized-metrics
+          path: results/C019/assessment/synchronized/
+          if-no-files-found: error
