@@ -1,0 +1,100 @@
+name: C020 independent verification
+on:
+  push:
+    paths:
+      - 'campaigns/020-multiresolution/audit-launch.csv'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/lax
+          key: lax-routine-utc-2000-2025-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+      - name: Verify completed groups and archive numerical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O campaigns/020-multiresolution/audit.rs -o audit
+          (cd results/C020/cohort && sha256sum -c EVIDENCE.sha256)
+          echo '291398c77af12f9992aa0cabb1a2c51bfa759e1d438dff0e5290219741012b33  results/C020/cohort/cohorts.csv' | sha256sum -c -
+          download() {
+            [[ "$2" =~ ^[a-f0-9]{64}$ ]] || return 1
+            mkdir -p "$3" || return 1
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$3.zip" || return 1
+            echo "$2  $3.zip" | sha256sum -c - || return 1
+            unzip -q "$3.zip" -d "$3"
+          }
+          failed=0
+          while IFS=, read -r icao year id digest; do
+            [[ "$icao" =~ ^(KSAN|PHNL|LPMA|WSSS|KPHX|SEQM|KORD|NZAA|KLAX|KSEA)$ && "$year" =~ ^(2024|2025)$ ]]
+            out="results/C020/verified/$icao/$year"
+            mkdir -p "$out"
+            if (
+              row=$(awk -F, -v s="$icao" -v y="$year" '$1==s && $2==y{print}' results/C020/cohort/cohorts.csv)
+              IFS=, read -r station y tp tt train ep et matched <<< "$row"
+              test "$station" = "$icao" && test "$y" = "$year" || exit 1
+              case "$icao" in
+                KLAX) provider=LAX; dir=data/raw/lax;;
+                KSEA) provider=SEA; dir=data/raw/ksea;;
+                *)
+                  row=$(awk -F, -v s="$icao" '$1==s{print}' campaigns/019-global-pilot/cohort-lock.csv)
+                  IFS=, read -r station provider source_id source_digest a b c d fit e decision <<< "$row"
+                  test "$station" = "$icao" && test "$fit" = true && test "$decision" = accepted || exit 1
+                  dir="source-$icao"
+                  if [[ ! -d "$dir" ]]; then download "$source_id" "$source_digest" "$dir" || exit 1; fi
+                  (cd "$dir" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256) || exit 1
+                  cmp "$dir/SHA256SUMS" "results/C019/coverage/$icao/SHA256SUMS" || exit 1
+                  ;;
+              esac
+              fit="fit-$icao-$year"
+              download "$id" "$digest" "$fit" || exit 1
+              root="$fit/assessment"
+              (cd "$root" && sha256sum -c SHA256SUMS) || exit 1
+              cmp "$root/cohort-lock.csv" results/C020/cohort/cohorts.csv || exit 1
+              test "$(cat "$root/commit.txt")" = 4fc2d31dffe5846d0179cc81a7e9e6b3a3ade5b1 || exit 1
+              diff <(grep '^source,' "results/C020/cohort/$icao/audit.csv" | cut -d, -f2- | sort) <(tail -n +2 "$root/source.csv" | sort) || exit 1
+              while IFS=, read -r name hash; do
+                [[ "$hash" =~ ^[a-f0-9]{64}$ && "$name" =~ ^[A-Z0-9-]+\.csv$ ]] || exit 1
+                echo "$hash  $dir/$name" | sha256sum -c - || exit 1
+              done < <(tail -n +2 "$root/source.csv")
+              ./audit "$dir" "$provider" "$icao" "$year" "$root" "$train" "$matched" "results/C020/cohort/$icao/audit.csv" > "$out/audit.log" 2>&1 || { cat "$out/audit.log"; exit 1; }
+              cat "$out/audit.log"
+              test "$(grep -c ',pass$' "$out/audit.log")" = 5 || exit 1
+              cp "$root"/{base-scales.csv,extra-scales.csv,source.csv,status.csv,SHA256SUMS,fit.log,commit.txt} "$out/" || exit 1
+              for recipe in base80 wide-control mr14 mr91 mr364; do
+                mkdir -p "$out/$recipe"
+                cp "$root/$recipe"/{metrics.csv,quarter-metrics.csv} "$out/$recipe/" || exit 1
+                grep -E "^($recipe|daily),0," "$out/$recipe/metrics.csv" || exit 1
+              done
+              printf '%s,%s,%s,%s\n' "$icao" "$year" "$id" "$digest" > "$out/artifact.csv"
+              (cd "$out" && find . -type f ! -name EVIDENCE.sha256 ! -name verification.csv -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256) || exit 1
+            ); then echo "$icao,$year,success" | tee "$out/verification.csv"
+            else echo "$icao,$year,failure" | tee "$out/verification.csv"; failed=1
+            fi
+          done < campaigns/020-multiresolution/audit-launch.csv
+          git add results/C020/verified
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive independent C020 verification evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c020-independent-evidence
+          path: results/C020/verified/
+          if-no-files-found: warn
+          retention-days: 90
