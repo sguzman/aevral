@@ -27,3 +27,7 @@ Primary source: IEM routine METAR/ASOS report_type=3, UTC, original temperature,
 5. Independent score audit and report, publish station results and limitations. Stop and ask which campaign next.
 
 The original C018 live forecast remains an archived prospective result awaiting observations; do not modify its frozen output.
+
+## Pre-fit assessment implementation detail (2026-11-28)
+
+Frozen cohort: [cohort-lock.csv](cohort-lock.csv); station continuity decisions: [continuity.md](continuity.md). Eight MLP and three P13 fits. Calendar climatology is the arithmetic mean of available finite hourly temperature bins from 2015–2024, grouped by UTC month and completed-hour endpoint (12 x 24 cells), with no assessment data and no imputation. If a required cell is empty, fail rather than tune or substitute. Persistence repeats the origin temperature; daily persistence repeats the last 24 completed hourly temperatures in order. Quarter metrics group individual targets by UTC completed-hour endpoint, including origins crossing quarter boundaries; the separate coverage audit counts only windows fully within each quarter. Report quarter denominators explicitly. Model scoring uses the locked matched origins and all 24 targets; source artifact SHA and individual CSV hashes must match the archived evidence.
