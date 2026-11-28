@@ -1,0 +1,79 @@
+name: C019 independent MLP verification
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-mlp-verify.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct all eight MLP cohorts and metrics from original bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O campaigns/019-global-pilot/audit.rs -o audit
+          mkdir -p evidence
+          cat > evidence/assessment-artifacts.csv <<'EOF'
+          KSAN,15270522847,20766bba86857acd1c61c944a3a1fe1d39ba589d1bf90892737259f2b6b1f7bb
+          PHNL,15270347476,11876de886eddeda3f9b1416f2f2bf7995e708b38d71f9386fb63c695dd20796
+          LPMA,15270572484,cd062958762124e9b3d8eba07333ce9fda2abdbb563a7300f59827b4def0058a
+          WSSS,15269844673,0385568fd5ecb2146b2d7057cfcf11fb5eb4563aa5ab1dacfbf70d7c5a36d2e5
+          KPHX,15269489071,237abf7fa71fa4e122d093e286a39c79473ea6371b45d40004b8248c95a4b7db
+          SEQM,15270412432,459f4a2ba4daceb63931fb1b880a05871e93abc758473d142e6ea8e384fdbe4a
+          KORD,15270064711,b14f605b729cd636f38c3bc6f93f04bfe94cfb4799c76ab8ddea11a03f32c25f
+          NZAA,15270463517,2a3e08da68ed4c2d02d565ab2630a391cd4d0d801398f23ca788b4265847eb14
+          EOF
+          download() {
+            mkdir -p "$3"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$3.zip"
+            echo "$2  $3.zip" | sha256sum -c -
+            unzip -q "$3.zip" -d "$3"
+          }
+          failed=0
+          while IFS=, read -r icao fit_id fit_digest; do
+            row=$(awk -F, -v s="$icao" '$1==s{print}' campaigns/019-global-pilot/cohort-lock.csv)
+            IFS=, read -r station provider source_id source_digest train matched numerical_mlp numerical_p13 fit_mlp fit_p13 decision <<< "$row"
+            test "$station" = "$icao" && test "$fit_mlp" = true
+            out="evidence/$icao"
+            mkdir -p "$out"
+            if (
+              download "$fit_id" "$fit_digest" "fit-$icao" || exit 1
+              download "$source_id" "$source_digest" "source-$icao" || exit 1
+              dir="fit-$icao/assessment"
+              (cd "$dir" && sha256sum -c SHA256SUMS) || exit 1
+              (cd "source-$icao" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256) || exit 1
+              cmp "$dir/source.sha256" "source-$icao/SHA256SUMS" || exit 1
+              cmp "$dir/cohort-lock.csv" campaigns/019-global-pilot/cohort-lock.csv || exit 1
+              test "$(cat "$dir/commit.txt")" = 8ecb4491d915fe084992e7b18f9beeaa853aee9a || exit 1
+              ./audit "source-$icao" "$provider" "$dir" mlp "$matched" "$train" "results/C019/coverage/$icao/coverage.csv" > "$out/audit.log" 2>&1 || { cat "$out/audit.log"; exit 1; }
+              cat "$out/audit.log"
+              cp "$dir"/{metrics.csv,quarter-metrics.csv,climatology.csv,SHA256SUMS,source.sha256,commit.txt,fit.log} "$out/" || exit 1
+              grep -E '^(mlp|daily|persistence|climatology),0,' "$out/metrics.csv" || exit 1
+            ); then echo "$icao,success" | tee -a evidence/status.csv
+            else echo "$icao,failure" | tee -a evidence/status.csv; failed=1
+            fi
+          done < evidence/assessment-artifacts.csv
+          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          mkdir -p results/C019/assessment/mlp
+          cp -r evidence/. results/C019/assessment/mlp/
+          git add results/C019/assessment/mlp
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive independent MLP verification evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-independent-mlp-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
