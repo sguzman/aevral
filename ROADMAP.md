@@ -31,7 +31,7 @@ Approved 2026-11-28: bounded 12-location pilot before multiresolution research. 
 
 ## C020: Multiresolution forecasting
 
-**Approved 2026-11-28.** [Frozen manifest](campaigns/020-multiresolution/manifest.md). Ten previously modeled stations, 2024 and 2025 retrospective folds, five fixed MLP configurations (72h, width-matched control, 14d, 91d, 364d). Test whether older coarse history reduces errors without increasing the cohort or changing the optimizer. No additional atlas stations or P13 refits.
+**Parked 2026-11-28; archival closeout pending.** [Stopping decision and interim negative results](campaigns/020-multiresolution/PARKED.md) · [Frozen manifest](campaigns/020-multiresolution/manifest.md). Ten previously modeled stations, 2024 and 2025 retrospective folds, five fixed MLP configurations (72h, width-matched control, 14d, 91d, 364d). Test whether older coarse history reduces errors without increasing the cohort or changing the optimizer. No additional atlas stations or P13 refits.
 
 ## Later campaigns
 
