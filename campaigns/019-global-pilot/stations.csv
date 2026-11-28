@@ -1,0 +1,13 @@
+city,icao,provider,network,stratum
+San Diego,KSAN,SAN,CA_ASOS,coastal-marine
+Honolulu,PHNL,HNL,HI_ASOS,tropical-island
+Lima-Callao,SPJC,SPJC,PE__ASOS,coastal-desert
+Arica,SCAR,SCAR,CL__ASOS,coastal-desert
+Funchal,LPMA,LPMA,PT__ASOS,subtropical-island
+Singapore,WSSS,WSSS,SG__ASOS,equatorial-coastal
+Male,VRMM,VRMM,MV__ASOS,tropical-island
+Mombasa,HKMO,HKMO,KE__ASOS,equatorial-coastal
+Phoenix,KPHX,PHX,AZ_ASOS,dry-interior
+Quito,SEQM,SEQM,EC__ASOS,tropical-highland
+Chicago,KORD,ORD,IL_ASOS,continental-control
+Auckland,NZAA,NZAA,NZ__ASOS,maritime-control
