@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
       - name: Verify source probe and examine historical depth without model scoring
         env:
           GH_TOKEN: ${{ github.token }}
@@ -25,7 +26,9 @@ jobs:
           mkdir -p "$out" depth
           cp source/inventory.csv source/SHA256SUMS "$out/"
           cp source/raw/hourly-terms.pdf "$out/"
-          pdftotext -layout source/raw/hourly-terms.pdf "$out/hourly-terms.txt"
+          rev=$(jq -er '.nodes.nixpkgs.locked.rev' flake.lock)
+          nix shell "github:NixOS/nixpkgs/$rev#poppler-utils" --command pdftotext -layout source/raw/hourly-terms.pdf "$out/hourly-terms.txt"
+          test -s "$out/hourly-terms.txt"
           for f in source/raw/*-index.html source/raw/*-20261127.csv; do
             case "$f" in *pairs-*|*prices-*|*summary-*) continue;; esac
             echo "=== $f"; cat "$f"; echo
