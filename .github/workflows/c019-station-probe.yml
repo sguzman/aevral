@@ -1,0 +1,34 @@
+name: C019 global station metadata and source probe
+on:
+  push:
+    paths:
+      - '.github/workflows/c019-station-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        station: [KSAN, PHNL, SPJC, SCAR, LPMA, WSSS, VRMM, HKMO, KPHX, SEQM, KORD, NZAA]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe fixed station registry
+        env:
+          ICAO: ${{ matrix.station }}
+        run: |
+          set -euo pipefail
+          row=$(awk -F, -v s="$ICAO" '$2==s {print $3 "," $4}' campaigns/019-global-pilot/stations.csv)
+          IFS=, read -r provider network <<< "$row"
+          bash scripts/probe-global-station.sh "$ICAO" "$provider" "$network" "probe/$ICAO"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c019-probe-${{ matrix.station }}
+          path: probe/${{ matrix.station }}/
+          if-no-files-found: warn
+          retention-days: 90
