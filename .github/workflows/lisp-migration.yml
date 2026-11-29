@@ -107,3 +107,13 @@ jobs:
           rustc --edition=2021 -O migration/objective-oracle.rs -o "$RUNNER_TEMP/objective-oracle"
           "$RUNNER_TEMP/objective-oracle" > "$RUNNER_TEMP/objective-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/objective-parity.lisp "$RUNNER_TEMP/objective-reference.txt"
+      - name: CPU C010 strategy reference parity
+        run: |
+          set -euo pipefail
+          export AEVRAL_ORACLE_DIR="$RUNNER_TEMP/strategy-oracle-src"
+          mkdir -p "$AEVRAL_ORACLE_DIR"
+          sed -n '/^struct Rng/,/^fn train/{ /^fn train/d; p; }' src/features/tournament/neural.rs > "$AEVRAL_ORACLE_DIR/order.rs"
+          sed -n '/^enum Mode/,/^pub fn run/{ /^pub fn run/d; p; }' src/features/tournament/neural/strategy.rs > "$AEVRAL_ORACLE_DIR/strategy.rs"
+          rustc --edition=2021 -O migration/strategy-oracle.rs -o "$RUNNER_TEMP/strategy-oracle"
+          "$RUNNER_TEMP/strategy-oracle" > "$RUNNER_TEMP/strategy-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/strategy-parity.lisp "$RUNNER_TEMP/strategy-reference.txt"
