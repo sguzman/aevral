@@ -1,0 +1,100 @@
+name: C022 frozen HRRR benchmark
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-score-hrrr.yml'
+      - 'campaigns/022-weather-market-edge/score-hrrr.py'
+      - 'campaigns/022-weather-market-edge/carousel.py'
+      - 'campaigns/022-weather-market-edge/carousel-lock.md'
+      - 'results/C022/source/EVIDENCE.sha256'
+      - 'results/C022/source/hrrr-availability.csv'
+      - 'results/C022/cohort/EVIDENCE.sha256'
+      - 'results/C022/cohort/observations.csv'
+      - 'results/C022/cohort/marks.csv'
+      - 'results/C022/cohort/outcomes.csv'
+      - 'results/C022/guidance/EVIDENCE.sha256'
+      - 'results/C022/guidance/forecast-source-manifest.csv'
+      - 'results/C022/guidance/hrrr-point-forecasts.csv'
+      - 'results/C022/guidance/rtma-grid-parity.csv'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  score:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify frozen source, cohort, and guidance evidence
+        run: |
+          set -euo pipefail
+          (cd results/C022/source && sha256sum -c EVIDENCE.sha256)
+          (cd results/C022/cohort && sha256sum -c EVIDENCE.sha256)
+          (cd results/C022/guidance && sha256sum -c EVIDENCE.sha256)
+      - name: Score the frozen HRRR benchmark
+        run: |
+          set -euo pipefail
+          out=results/C022/guidance/hrrr-score
+          rm -rf "$out"
+          PYTHONDONTWRITEBYTECODE=1 python3 -B campaigns/022-weather-market-edge/score-hrrr.py \
+            --observations results/C022/cohort/observations.csv \
+            --inventory results/C022/source/hrrr-availability.csv \
+            --forecasts results/C022/guidance/hrrr-point-forecasts.csv \
+            --parity results/C022/guidance/rtma-grid-parity.csv \
+            --marks results/C022/cohort/marks.csv \
+            --outcomes results/C022/cohort/outcomes.csv \
+            --out "$out" | tee "$out.run.log"
+          python3 -B - "$out" <<'PY'
+          import csv
+          import pathlib
+          import sys
+
+          root = pathlib.Path(sys.argv[1])
+          expected = {
+              "physical-metrics.csv": 2,
+              "test-predictions.csv": 50,
+              "market-event-scores.csv": 50,
+              "market-metrics.csv": 2,
+              "transaction-price-sensitivity.csv": 2,
+          }
+          for name, count in expected.items():
+              with (root / name).open(newline="") as stream:
+                  rows = list(csv.DictReader(stream))
+              if len(rows) != count:
+                  raise SystemExit(f"{name}: expected {count} rows, found {len(rows)}")
+          with (root / "market-metrics.csv").open(newline="") as stream:
+              rows = list(csv.DictReader(stream))
+          for row in rows:
+              if int(row["city_days"]) != 25 or int(row["contracts"]) != 93:
+                  raise SystemExit(f"unexpected market cohort in {row}")
+          with (root / "transaction-price-sensitivity.csv").open(newline="") as stream:
+              rows = list(csv.DictReader(stream))
+          if any(int(row["executable_positions"]) != 0 for row in rows):
+              raise SystemExit("paper-only invariant violated: executable position count is nonzero")
+          if any(row["source"] != "paired_transaction_proxy_not_quote" for row in rows):
+              raise SystemExit("transaction-price sensitivity must remain explicitly non-executable")
+          print("C022 HRRR output audit passed: 25 test city-days, 93 marks, zero executable positions")
+          PY
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then
+            echo 'C022 HRRR score evidence is unchanged.'
+            exit 0
+          fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Archive frozen C022 HRRR benchmark scores'
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-hrrr-benchmark
+          path: results/C022/guidance/hrrr-score*
+          retention-days: 90
