@@ -1,0 +1,65 @@
+name: C022 all-hour matched market screen
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-hourly-market-screen.yml'
+      - 'campaigns/022-weather-market-edge/hourly-market-screen.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify archived physical screen and frozen source files
+        run: |
+          set -euo pipefail
+          node campaigns/022-weather-market-edge/hourly-screen.mjs results/C022/cohort/observations.csv > "$RUNNER_TEMP/physical.csv"
+          cmp "$RUNNER_TEMP/physical.csv" results/C022/hourly-screen/physical-metrics.csv
+          (cd results/C022/cohort && sha256sum -c EVIDENCE.sha256)
+          mkdir -p "$RUNNER_TEMP/pairs" "$RUNNER_TEMP/prices"
+          for day in 20261122 20261123 20261124 20261125 20261126 20261127; do
+            f="$RUNNER_TEMP/pairs/pairs-$day.csv"
+            digest=$(awk -F, -v d="$day" '$1==d && $2==200 {print $4}' results/C022/source/depth.csv)
+            test "${#digest}" = 64
+            curl --fail --silent --show-error --retry 2 --connect-timeout 8 --max-time 30 --max-filesize 25000000 "https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_$day.csv" -o "$f"
+            echo "$digest  $f" | sha256sum -c -
+          done
+          for day in 20261123 20261124 20261125 20261126; do
+            f="$RUNNER_TEMP/prices/prices-$day.csv"
+            digest=$(awk -F, -v d="$day" '$1==d && $2==200 {print $4}' results/C022/cohort/price-inventory.csv)
+            test "${#digest}" = 64
+            curl --fail --silent --show-error --retry 2 --connect-timeout 8 --max-time 30 --max-filesize 25000000 "https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_$day.csv" -o "$f"
+            echo "$digest  $f" | sha256sum -c -
+          done
+      - name: Score matched markets without executable quote claims
+        run: |
+          set -euo pipefail
+          out=results/C022/hourly-market-screen
+          mkdir -p "$out"
+          python3 -B campaigns/022-weather-market-edge/hourly-market-screen.py \
+            --observations results/C022/cohort/observations.csv \
+            --pairs-dir "$RUNNER_TEMP/pairs" --prices-dir "$RUNNER_TEMP/prices" \
+            --reference-marks results/C022/cohort/marks.csv \
+            --reference-outcomes results/C022/cohort/outcomes.csv \
+            --out "$out" | tee "$out/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist evidence
+        run: |
+          set -euo pipefail
+          git add results/C022/hourly-market-screen
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive C022 matched all-hour market screen"
+          for i in 1 2 3; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-hourly-market-screen
+          path: results/C022/hourly-market-screen/
+          retention-days: 90
