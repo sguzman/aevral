@@ -89,3 +89,9 @@ jobs:
           rustc --edition=2021 -O migration/seq2seq-oracle.rs -o "$RUNNER_TEMP/seq2seq-oracle"
           "$RUNNER_TEMP/seq2seq-oracle" > "$RUNNER_TEMP/seq2seq-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/seq2seq-parity.lisp "$RUNNER_TEMP/seq2seq-reference.txt"
+      - name: CPU state-space and mixture reference parity
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O migration/state-mixture-oracle.rs -o "$RUNNER_TEMP/state-mixture-oracle"
+          "$RUNNER_TEMP/state-mixture-oracle" > "$RUNNER_TEMP/state-mixture-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/state-mixture-parity.lisp "$RUNNER_TEMP/state-mixture-reference.txt"
