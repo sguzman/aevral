@@ -8,7 +8,9 @@ Status: prepared before the first live prospective issue. This lock supplements,
 - Window: 30 consecutive calendar days from that first successful issue date. Missing issue days remain missing; they are never backfilled.
 - Target: 13:00 America/Chicago (19:00 UTC), across the five locked cities.
 - Forecast cutoff: 12:30 CT (18:30 UTC).
+- The issue timestamp and actual target lead are recorded. The recommended 12:15 CT trigger produces roughly a 45-minute forecast horizon; the closing transaction-mark benchmark is captured at 12:30 CT (30 minutes before target). This is deliberately an earlier forecast versus the later closing market, not an equal-time 30-minute comparison. Report actual lead seconds from the committed package.
 - Issue trigger is manual. The same-day 12Z HRRR +7 field must be published; the workflow must start at least five minutes before cutoff and commit the forecast before cutoff.
+- The production data cutoff is the recorded issue timestamp: no target-day observation published later than issuance may enter the forecast. The same-day HRRR field must also have been published before issuance.
 - The forecast package is immutable after issue. Market marks and eventual outcomes are stored in separate subdirectories/workflows.
 
 ## Frozen model set
