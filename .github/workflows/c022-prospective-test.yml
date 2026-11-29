@@ -42,9 +42,11 @@ jobs:
                   return list(csv.DictReader(stream))
           forecasts = rows("forecasts.csv")
           probabilities = rows("contract-probabilities.csv")
+          thresholds = rows("threshold-probabilities.csv")
           signals = rows("proxy-signals.csv")
           metadata = rows("run-metadata.csv")
           assert len(forecasts) == 40, len(forecasts)
+          assert len(thresholds) == 7640, len(thresholds)
           assert len(probabilities) > 0, "no market comparisons were generated"
           assert len(signals) == 80, len(signals)
           assert len(metadata) == 1 and metadata[0]["mode"] == "historical_dry_run_not_a_prospective_forecast"
