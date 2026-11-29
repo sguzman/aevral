@@ -30,3 +30,5 @@
   (unless (= (adam-cursor a) (length (adam-m a)))
     (error 'invalid-data :reason "incomplete optimizer timestep"))
   t)
+
+(defun adam-set-lr (a lr) (setf (adam-lr a) (positive-rate lr)))

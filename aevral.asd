@@ -2,7 +2,7 @@
   :description "CPU-only forecasting laboratory (migration foundation)"
   :version "0.1.0"
   :serial t
-  :components ((:file "lisp/package") (:file "lisp/core") (:file "lisp/numeric") (:file "lisp/adam") (:file "lisp/dense"))
+  :components ((:file "lisp/package") (:file "lisp/core") (:file "lisp/numeric") (:file "lisp/adam") (:file "lisp/dense") (:file "lisp/dense-artifact") (:file "lisp/dense-batch"))
   :in-order-to ((asdf:test-op (asdf:test-op "aevral/tests"))))
 
 (asdf:defsystem "aevral/tests"

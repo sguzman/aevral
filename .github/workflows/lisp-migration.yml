@@ -36,3 +36,13 @@ jobs:
           rustc --edition=2021 -O migration/dense-oracle.rs -o "$RUNNER_TEMP/dense-oracle"
           "$RUNNER_TEMP/dense-oracle" > "$RUNNER_TEMP/dense-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/dense-parity.lisp "$RUNNER_TEMP/dense-reference.txt"
+      - name: CPU batch and artifact interoperability
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/dense-extended"
+          mkdir -p "$dir"
+          rustc --edition=2021 -O migration/dense-extended-oracle.rs -o "$dir/oracle"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/dense-extended-parity.lisp write "$dir"
+          "$dir/oracle" "$dir" > "$dir/extended-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/dense-extended-parity.lisp check "$dir"
+          cmp "$dir/rust-model.bin" "$dir/rust-roundtrip.bin"
