@@ -41,12 +41,13 @@ Market comparison:
 The evaluation is pre-registered in [prospective-lock.md](prospective-lock.md); operating steps are in the [runbook](prospective-runbook.md).
 
 - `prospective.py` builds eight forecast distributions per city (persistence, trend-3, trend-6, HRRR; base and calibrated) plus a 7,640-row strike-probability curve (-50°F to 140°F). It uses frozen train/calibration residuals and does not read target-day settlement outcomes.
-- `acquire-prospective.py` fetches only observations published by cutoff and the same-day HRRR 12Z+7 field. Production issue mode deliberately defers market pairs until after cutoff.
+- `acquire-prospective.py` filters target observations and HRRR publication time to the actual issue timestamp (not merely the 12:30 market cutoff). Production issue mode deliberately defers market pairs until after cutoff. The exact forecast lead is recorded in seconds.
 - `capture-market-marks.py` runs after cutoff, verifies the pairs archive has refreshed through cutoff, and selects the latest paired transaction per contract in the 30-minute window. `evaluate-market-proxies.py` compares those marks with the already-locked probability curve without modifying the forecast package.
 - Forecast engine dry-run: [run 46208014205](https://github.com/sguzman/aevral/actions/runs/46208014205) passed.
 - Acquisition integration: [run 46208014193](https://github.com/sguzman/aevral/actions/runs/46208014193) passed.
 - Post-cutoff market integration: [run 46208014164](https://github.com/sguzman/aevral/actions/runs/46208014164) passed with 24 marks, 384 comparisons, 80 proxy rows, and zero executable positions.
 - Manual issue workflow: `.github/workflows/c022-prospective-issue.yml`; manual post-cutoff market workflow: `.github/workflows/c022-prospective-market.yml`. Both are explicit-trigger only (trigger files or manual dispatch), not scheduled. Neither has been run on a live target.
+- Additional CI checks passed: [production issue-time boundary test](https://github.com/sguzman/aevral/actions/runs/46208191380) verifies 40 distributions and 7,640 threshold probabilities with no post-issue feature leakage; [deferred-market acquisition test](https://github.com/sguzman/aevral/actions/runs/46208193835) verifies no market data enters the pre-cutoff package.
 - The forecast package is committed before cutoff; final transaction marks are captured after cutoff in a separate `market-evaluation/` folder. All proxy signals remain non-executable; executable quotes and positions are zero.
 - There is no scheduled chat continuation or scheduled daily forecast job.
 
