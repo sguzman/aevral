@@ -109,13 +109,7 @@ jobs:
           (root / "target.txt").write_text(str(target))
           PY
           issued=2026-11-29T18:15:00Z
-          python3 -B campaigns/022-weather-market-edge/prospective.py \
-            --history results/C022/cohort/observations.csv \
-            --target-observations "$root/target-observations.csv" \
-            --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv \
-            --target-hrrr "$root/target-hrrr.csv" \
-            --marks "$root/marks.csv" \
-            --target-date 20261129 --issued-at-utc "$issued" --out "$root/scored"
+          python3 -B campaigns/022-weather-market-edge/prospective.py --history results/C022/cohort/observations.csv --target-observations "$root/target-observations.csv" --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv --target-hrrr "$root/target-hrrr.csv" --marks "$root/marks.csv" --target-date 20261129 --issued-at-utc "$issued" --out "$root/scored"
           python3 -B - "$root" <<'PY'
           import csv, pathlib, sys
           root = pathlib.Path(sys.argv[1])
