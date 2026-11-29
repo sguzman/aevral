@@ -349,7 +349,7 @@ def main():
         date_code = f"{day[4:6]}{day[6:8]}{day[2:4]}13"
         ticker_to_city = {v["ticker"]: k for k, v in CITIES.items()}
         best = {}
-        pattern = re.compile(rf"^HRU(LAS|MIA|LAX|LGA|SFO)_{date_code}_(-?\\d+)$")
+        pattern = re.compile(rf"^HRU(LAS|MIA|LAX|LGA|SFO)_{date_code}_(-?\d+)$")
         for row in pair_reader:
             match = pattern.fullmatch(row["event_contract"])
             if not match:
