@@ -128,6 +128,7 @@ def main():
     if args.allow_historical_test:
         mode = "historical_dry_run_not_a_prospective_forecast"
         issued = "NOT_ISSUED"
+        issue_epoch = cutoff
     else:
         mode = "prospective_issue"
         if not args.issued_at_utc:
