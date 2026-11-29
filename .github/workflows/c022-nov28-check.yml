@@ -81,8 +81,25 @@ jobs:
           base="results/C022/nov28-check/scored/"
           old=read("results/C022/hourly-hrrr-score/physical-predictions.csv")
           new=[r for r in read(base+"physical-predictions.csv") if r["partition"]!="fresh"]
-          assert old==new, "prior physical prediction parity failed"
+          def key(r):return (r["city"],r["target_utc_s"],r["model"])
+          a={key(r):r for r in old}
+          b={key(r):r for r in new}
+          assert len(a)==len(old) and len(b)==len(new)
+          missing=set(a)-set(b)
+          changed=[k for k in a if k in b and a[k]!=b[k]]
+          extra=set(b)-set(a)
+          # Nov27 23 CT is Nov28 00 EST. Its two eastern-city labels were
+          # absent from the original archive, now acquired with Nov28 files.
+          import datetime as dt
+          t=str(int(dt.datetime(2026,11,28,5,tzinfo=dt.timezone.utc).timestamp()))
+          allowed={(c,t,m) for c in ("miami","new_york_city") for m in {r["model"] for r in old}}
+          print("Prior rows:",len(a),"recomputed:",len(b),"missing:",len(missing),"changed:",len(changed),"new boundary rows:",len(extra))
+          if changed:print("First changed row:",a[changed[0]],b[changed[0]])
+          assert not missing and not changed, "prior physical prediction parity failed"
+          assert extra<=allowed, ("unexpected new historical rows",extra-allowed)
           assert read("results/C022/hourly-hrrr-score/fit.csv")==read(base+"fit.csv")
+          with open(base+"parity.log","w") as f:
+              print("Prior guidance prediction and fitting parity verified:",len(a),"unchanged rows;",len(extra),"new eastern-city boundary rows",file=f)
           print("Prior guidance prediction and fitting parity verified.")
           PY
           (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
