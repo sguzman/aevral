@@ -127,3 +127,26 @@
             (is (equalp (aref a 1) (aref a 2))) (is (equalp (aref a 2) (aref a 3))))
           (signals aevral:invalid-data (aevral:predict m #(0d0)))))))
   (signals aevral:invalid-data (aevral:make-temporal :tcn 42 :patch 1)))
+
+(test attention-gradients
+  (let* ((x (aevral:double-vector (loop for i below 80 collect (/ (- (mod i 17) 8) 32d0))))
+         (y (make-array 24 :element-type 'double-float :initial-element 0.1d0))
+         (m (aevral:make-attention 42)) (eps 1d-6))
+    (is (= 3168 (aevral:attention-parameters m)))
+    (let ((cache (aevral::attention-forward m x)))
+      (loop for row across (aevral::att-cache-a cache) do
+        (is (< (abs (- (reduce #'+ row) 1d0)) 1d-12))))
+    (multiple-value-bind (loss g p) (aevral:attention-gradients m x y)
+      (declare (ignore loss))
+      (flet ((loss () (aevral::mse-objective (aevral:predict m x) y)))
+        (loop for a in (append (map 'list #'aevral::att-linear-w (aevral::attention-layers m))
+                               (coerce (aevral::attention-pos m) 'list))
+              for grad in (append (coerce g 'list) (coerce p 'list)) do
+          (dolist (i (list 0 (floor (length a) 2) (1- (length a))))
+            (let ((old (aref a i)) plus minus)
+              (setf (aref a i) (+ old eps) plus (loss)
+                    (aref a i) (- old eps) minus (loss)
+                    (aref a i) old)
+              (is (< (abs (- (/ (- plus minus) (* 2d0 eps)) (aref grad i))) 1d-6)))))))
+    (signals aevral:invalid-data (aevral:predict m #(0d0)))
+    (signals aevral:invalid-data (aevral:attention-adam-step m x y (aevral:make-adam 1 0.001d0)))))
