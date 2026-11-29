@@ -92,3 +92,12 @@ This specification does not assert that the candidate city mapping or
 decoded forecast has passed validation. P13 and boosting remain a separate
 compatibility investigation; no hourly fit is authorized by their existing
 daily-temperature scores alone.
+
+
+## Verification addendum — 2026-11-29 (recipe unchanged)
+
+The supplemental HRRR recipe above was executed on the frozen cohort. Its source and output evidence is archived in `results/C022/guidance/hrrr-score/`; GitHub Actions run 46205289292 succeeded. HRRR base predictive-mean MAE was 1.832°F, calibrated MAE 1.836°F; trend-3 calibrated remains better on CRPS/log loss. This is exploratory because the locked test cohort was already inspected.
+
+The candidate grid-point gate now passes 60/60 exact RTMA rounded-resolution comparisons across five cities and twelve dates. Public broker contract-detail pages also reproduce all five candidate grid identifiers/centers; the exchange's own location-list artifact remains unarchived. See `grid-point-corroboration.md`. No candidate failed parity.
+
+The market mark benchmark still outperformed the models overall. No outsized edge is established, and all position counts remain zero because no executable asks were available. Next phase-1 step is a manual, target-blind 30-day prospective 13:00 CT ledger; no scheduled chat continuation or daily workflow is configured.
