@@ -1,0 +1,56 @@
+name: C022 prospective forecast engine test
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-prospective-test.yml'
+      - 'campaigns/022-weather-market-edge/prospective.py'
+      - 'campaigns/022-weather-market-edge/carousel.py'
+      - 'results/C022/cohort/observations.csv'
+      - 'results/C022/cohort/marks.csv'
+      - 'results/C022/guidance/hrrr-point-forecasts.csv'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historical-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run target-blind historical dry-run (never committed)
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/c022-prospective-dry-run"
+          python3 -B campaigns/022-weather-market-edge/prospective.py \
+            --history results/C022/cohort/observations.csv \
+            --target-observations results/C022/cohort/observations.csv \
+            --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv \
+            --target-hrrr results/C022/guidance/hrrr-point-forecasts.csv \
+            --marks results/C022/cohort/marks.csv \
+            --target-date 20261127 \
+            --allow-historical-test \
+            --out "$out"
+          python3 -B - "$out" <<'PY'
+          import csv
+          import pathlib
+          import sys
+
+          root = pathlib.Path(sys.argv[1])
+          def rows(name):
+              with (root / name).open(newline="") as stream:
+                  return list(csv.DictReader(stream))
+          forecasts = rows("forecasts.csv")
+          probabilities = rows("contract-probabilities.csv")
+          signals = rows("proxy-signals.csv")
+          metadata = rows("run-metadata.csv")
+          assert len(forecasts) == 40, len(forecasts)
+          assert len(probabilities) > 0, "no market comparisons were generated"
+          assert len(signals) == 80, len(signals)
+          assert len(metadata) == 1 and metadata[0]["mode"] == "historical_dry_run_not_a_prospective_forecast"
+          assert all(row["executable_positions"] == "0" for row in probabilities + signals)
+          assert all(row["status"] == "transaction_proxy_only_not_executable" for row in probabilities)
+          assert all(row["status"] != "filled" for row in signals)
+          assert all(row["issued_at_utc"] == "NOT_ISSUED" for row in forecasts)
+          print(f"dry-run audit passed: {len(forecasts)} distributions, {len(probabilities)} comparisons, {len(signals)} non-executable signal rows")
+          PY
