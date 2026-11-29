@@ -346,7 +346,10 @@ def main():
         "target_hrrr_sha256": digest(args.target_hrrr),
         "marks_sha256": digest(args.marks),
         "model_variants": 8, "cities": 5, "threshold_min_f": -50,
-        "threshold_max_f": 140, "executable_positions": 0,
+        "threshold_max_f": 140,
+        "prospective_script_sha256": digest(__file__),
+        "carousel_sha256": digest(carousel.__file__),
+        "executable_positions": 0,
     }]
     write_csv(out / "run-metadata.csv", metadata, list(metadata[0]))
     print(f"C022 {mode}: {len(forecast_rows)} forecast distributions, "
