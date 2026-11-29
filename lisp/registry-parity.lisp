@@ -36,5 +36,5 @@
             (row (format nil "~A-adam" name) (vector v (if c 1d0 0d0))))
           (row (format nil "~A-after-adam" name) (aevral:predict m x))))
       (assert (eq :eof (read s nil :eof)))))
-  (assert (= count (+ (* 41 50) (* 6 77))))
+  (assert (= count (+ (* 42 50) (* 6 77))))
   (format t "~&C009/legacy registry parity: ~D values, max delta ~,12E~%" count max-diff))
