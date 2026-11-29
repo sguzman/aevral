@@ -46,3 +46,16 @@ jobs:
           "$dir/oracle" "$dir" > "$dir/extended-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/dense-extended-parity.lisp check "$dir"
           cmp "$dir/rust-model.bin" "$dir/rust-roundtrip.bin"
+      - name: Frozen LAX dense fixture regression
+        run: |
+          set -euo pipefail
+          (cd migration/fixtures/lax-dense && sha256sum -c SHA256SUMS)
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/frozen-dense-parity.lisp migration/fixtures/lax-dense "$RUNNER_TEMP/lax-roundtrip"
+          cmp migration/fixtures/lax-dense/I.bin "$RUNNER_TEMP/lax-roundtrip/I.bin"
+          cmp migration/fixtures/lax-dense/M.bin "$RUNNER_TEMP/lax-roundtrip/M.bin"
+      - name: CPU recurrent reference parity
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O migration/recurrent-oracle.rs -o "$RUNNER_TEMP/recurrent-oracle"
+          "$RUNNER_TEMP/recurrent-oracle" > "$RUNNER_TEMP/recurrent-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/recurrent-parity.lisp "$RUNNER_TEMP/recurrent-reference.txt"
