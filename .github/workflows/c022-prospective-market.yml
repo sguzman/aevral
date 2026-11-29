@@ -1,0 +1,83 @@
+name: C022 manual post-cutoff market evaluation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/C022/prospective/market-trigger.txt'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'Target date YYYYMMDD; forecast package must already be locked'
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve explicit post-cutoff request
+        id: target
+        env:
+          INPUT_TARGET_DATE: ${{ inputs.target_date }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            target_date=$(tr -d '\r\n ' < results/C022/prospective/market-trigger.txt)
+          else
+            target_date="$INPUT_TARGET_DATE"
+          fi
+          [[ "$target_date" =~ ^[0-9]{8}$ ]]
+          echo "target_date=$target_date" >> "$GITHUB_OUTPUT"
+          issue="results/C022/prospective/$target_date"
+          test -f "$issue/EVIDENCE.sha256"
+          test ! -e "$issue/market-evaluation"
+      - name: Capture final transaction marks and evaluate locked probabilities
+        env:
+          TARGET_DATE: ${{ steps.target.outputs.target_date }}
+        run: |
+          set -euo pipefail
+          issue="results/C022/prospective/$TARGET_DATE"
+          python3 -B campaigns/022-weather-market-edge/capture-market-marks.py \
+            --target-date "$TARGET_DATE" --issue-dir "$issue"
+          python3 -B campaigns/022-weather-market-edge/evaluate-market-proxies.py \
+            --forecast-dir "$issue" --market-dir "$issue/market-evaluation"
+          python3 -B - "$issue/market-evaluation" <<'PY'
+          import csv, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          def rows(name):
+              with (root / name).open(newline="") as stream:
+                  return list(csv.DictReader(stream))
+          marks = rows("marks.csv")
+          comparisons = rows("contract-probabilities.csv")
+          signals = rows("proxy-signals.csv")
+          metadata = rows("evaluation-metadata.csv")
+          assert len(comparisons) == len(marks) * 16
+          assert len(signals) == 80
+          assert len(metadata) == 1
+          assert all(r["executable_positions"] == "0" for r in comparisons + signals)
+          assert all(r["status"] == "transaction_proxy_only_not_executable" for r in comparisons)
+          print(f"market audit passed: {len(marks)} fresh marks, {len(comparisons)} comparisons, 80 proxy rows, zero executable positions")
+          PY
+      - name: Seal and commit market-only evidence
+        env:
+          TARGET_DATE: ${{ steps.target.outputs.target_date }}
+        run: |
+          set -euo pipefail
+          out="results/C022/prospective/$TARGET_DATE/market-evaluation"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive C022 post-cutoff market marks for $TARGET_DATE"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-market-evaluation-${{ steps.target.outputs.target_date }}
+          path: results/C022/prospective/${{ steps.target.outputs.target_date }}/market-evaluation/
+          retention-days: 90
