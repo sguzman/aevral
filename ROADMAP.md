@@ -39,17 +39,20 @@ Approved 2026-11-28: bounded 12-location pilot before multiresolution research. 
 
 ## C022: Weather prediction market edge discovery (paper only)
 
-**Approved 2026-11-28.** [Manifest](campaigns/022-weather-market-edge/manifest.md) · [Initial contract snapshot](campaigns/022-weather-market-edge/snapshot.csv). Ordered phases: fixed-hour temperature (active), daily high, daily low, daily rain, monthly rain, monthly snow. Source/settlement and market history probe first; no actual orders or money. Test calibrated predictive skill and cost-adjusted hypothetical positions; preserve timestamped predictions and outcomes. No proven edge yet.
+**Approved 2026-11-28; phase 1 active.** [Manifest](campaigns/022-weather-market-edge/manifest.md) · [Current status and results](campaigns/022-weather-market-edge/STATUS.md) · [Grid-point corroboration](campaigns/022-weather-market-edge/grid-point-corroboration.md) · [Frozen cohort rules](campaigns/022-weather-market-edge/cohort-lock.md). Ordered phases: fixed-hour temperature (active), daily high, daily low, daily rain, monthly rain, monthly snow. No actual orders or money.
 
-Current C022 checkpoint: event-day payout joins now verify 111/111 test contracts with zero mismatches; 93 valid 30-minute transaction marks cover all 25 test city-days. The frozen 20/15/25 physical carousel completed as an exploratory local evaluation. Model results and fee-sensitive transaction-price scenarios are in `results/C022/cohort/carousel/`; no executable asks were verified, so actual hypothetical positions remain zero. The official CFTC Nov 19 filing with RTMA terms and NOAA HRRR archive availability for each frozen target date are now recorded. A decoded Nov 23 RTMA analysis matched all five official rounded resolution values at the published/candidate grid points; the other four locations still need multi-date parity. HRRR decoding works for one date but is not scored. Exact first trading date, multi-date grid validation, HRRR/NBM evaluation, broader probabilistic model families, executable asks, prospective ledger, and the first GitHub Actions run of the revised workflow remain outstanding.
+Historical phase-1 evidence is now archived: 111/111 payout joins verified, zero mismatches, two post-close prints quarantined, and 93 fresh lead-30 transaction marks across 25 test city-days. The five RTMA points passed 60/60 exact rounded-value parity checks across twelve dates. HRRR 12Z+7 was decoded for all five cities and scored on the frozen train/calibration/test partitions. HRRR base predictive-mean MAE was 1.832°F, narrowly ahead of trend-3 calibrated MAE 1.858°F, but trend-3 remains better on CRPS/log loss. The transaction-mark benchmark materially outperformed model probabilities overall; no outsized edge is demonstrated. Transaction marks are not executable asks, so executable positions remain zero.
 
+The Nov 19 CFTC filing contains the RTMA hourly terms; Nov 23 remains the conservative observed market-regime boundary, but an explicit official effective-date notice and ForecastEx's own five-city location-list artifact have not yet been archived. Four non-NYC points are corroborated by broker contract-detail pages and exact multi-date parity. The locked test cohort has already been inspected, so all retrospective model comparisons are exploratory.
+
+The target-blind prospective forecast engine and manual acquisition path are being validated in GitHub Actions. Next: finish integration tests, add a manual-only issue workflow, and begin the 30-calendar-day 13:00 CT prospective ledger on the next eligible date. No scheduled chat continuation or daily forecast job is configured.
 ## Deferred candidate: Unemployment claims
 
 Deferred by the user in favor of C022; no specific protocol or acquisition approved.
 
 ## Later campaigns
 
-Cross-station transfer; spatial weather inputs; prospective forecast ledger; climate, economics, finance, energy and culture. Other domains remain deferred.
+Cross-station transfer; spatial weather inputs; climate, economics, finance, energy and culture. Other domains remain deferred.
 
 ## Completion criteria for C001 initial milestone
 
