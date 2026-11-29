@@ -11,8 +11,8 @@ Reference standard: [Common Lisp software philosophy](https://github.com/sguzman
 | M00 | Pause, inventory, frozen reference and roadmap | Implemented; review inventory completeness |
 | M01 | SBCL/ASDF/FiveAM and pinned Nix, clean CI | Verified initial clean CI (46290602480) |
 | M02 | Numerical primitives, deterministic RNG, dense/MLP, Adam/SGD, artifacts | Verified (154 synthetic + 48 actual trained values exact; byte-identical artifacts) |
-| M03 | RNN/GRU/LSTM, CNN/TCN, attention, all neural variants | All core architectures and C010 strategies verified (19046 M03 exact values); C012 model-local trainer and C009/legacy registry implemented, both parity pending |
-| M04 | Statistical model zoo, feature engineering, P13 and CPU native-library adapters | Independent foundation started: Cholesky, streamed QR, OLS/ridge, calendar and AR/ARX/VAR/VARX implemented; verification pending; M03 still open |
+| M03 | RNN/GRU/LSTM, CNN/TCN, attention, all neural variants | Verified model-level gate: 22,868 comparisons within tolerance (19,046 exact core, 1,260 optimization, 2,562 registry); CI 46314958111 |
+| M04 | Statistical model zoo, feature engineering, P13 and CPU native-library adapters | In progress: Cholesky, streamed QR, OLS/ridge, calendar and AR/ARX/VAR/VARX verified (14,654 comparisons); remaining zoo pending |
 | M05 | Data/metadata, validation, acquisition, provenance, point-in-time safety | Pending |
 | M06 | Campaign orchestration, scoring, market paper replay and report parity | Pending |
 | M07 | Deployment CLI, artifact compatibility, native executable and performance | Pending |
