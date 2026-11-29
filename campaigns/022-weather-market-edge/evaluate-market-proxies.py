@@ -52,14 +52,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--forecast-dir", required=True)
     parser.add_argument("--market-dir", required=True)
+    parser.add_argument("--historical-test", action="store_true",
+                        help="accept only explicitly non-prospective CI dry-run packages")
     args = parser.parse_args()
 
     forecast_dir, market_dir = Path(args.forecast_dir), Path(args.market_dir)
     thresholds = read_csv(forecast_dir / "threshold-probabilities.csv")
     marks = read_csv(market_dir / "marks.csv")
     issue = read_csv(forecast_dir / "run-metadata.csv")
-    if len(issue) != 1 or issue[0]["mode"] != "prospective_issue":
-        raise ValueError("missing immutable prospective forecast metadata")
+    expected_mode = ("historical_dry_run_not_a_prospective_forecast"
+                     if args.historical_test else "prospective_issue")
+    if len(issue) != 1 or issue[0]["mode"] != expected_mode:
+        raise ValueError("forecast package mode does not match market-evaluation mode")
     target = int(issue[0]["target_utc_s"])
     cutoff = int(issue[0]["issue_cutoff_utc_s"])
     lookup = {}
