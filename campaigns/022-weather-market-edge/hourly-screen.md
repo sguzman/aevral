@@ -41,3 +41,21 @@ SF first as a research candidate, retain the other cities as controls. Inventory
 [CI run 46212650149](https://github.com/sguzman/aevral/actions/runs/46212650149) succeeded, including byte-for-byte physical CSV replay and exact 13CT reference parity (112 marks across lead buckets, 86 outcomes). [First numerical archive](../../results/C022/hourly-market-screen/) persisted: 1,334 observed contracts; 975 payout-verified; 359 missing payouts; zero payout mismatches; two late prints quarantined. 817 matched lead-30 contracts / 247 city-hour-date events, 451 lead-15 marks; no lead-60/120 marks. Six standalone variants + 18 pools + market. All tested variants worse than market globally (market Brier .11287253 / log loss .37940510; best non-market Brier .11412002). SF market .11625639 / .38340472, best pool .11691374 / .38715832, best standalone .16906370 / .56584665 (146 contracts, 52 events); no citywide SF edge. Small post-hoc SF hour-specific leads at 01, 04, 05, 13, 14 CT. Las Vegas 10% calibrated persistence blend Brier .12068010 vs market .12203445; Miami 10% trend3 base blend .13290591 vs .13311742; both exploratory.
 
 All 359 missing payouts occur at 16–23 CT, with complete payout parity at 00–15 CT. Suspect exchange business-date rollover, not established. V2 tests exact expiry-day or following-day payout archive with matching record business date, retains archive provenance, and still enforces both sides, label parity and reference parity. [V2 script](hourly-market-screen-v2.py) commit 5763fedeb98d159ef96670d947a130caa86b318a; [workflow](../../.github/workflows/c022-hourly-market-screen.yml) commit fc9a198b0edcb54c76dacee622988b6f18f8f528; [CI run 46212752112](https://github.com/sguzman/aevral/actions/runs/46212752112). V2 uses separate output directory to retain V1. Check run before claiming evening coverage. No live forecasts or trades. Full zoo remains pending.
+
+### V2 evening recovery — verified, supersedes V1 for scoring
+
+[CI run 46212752112](https://github.com/sguzman/aevral/actions/runs/46212752112) succeeded; [numerical archive](../../results/C022/hourly-market-screen-v2/) persisted. Recovered 271 additional verified payouts and 180 additional lead-30 marks at 16–23 CT. Now 1,246/1,334 payout verified, zero mismatches, 88 missing payouts (16:00 CT: 88), two late prints quarantined. 997 lead-30 matched contracts / 336 city-hour-date events; 595 lead-15 marks / 318 events; none at 60/120. Original 13CT parity retained.
+
+Overall event-mean Brier/log loss: market .12463945/.40973495; best non-market (10% calibrated persistence pool) .12745178/.41629836; best standalone calibrated persistence .24657845/1.28706238. No overall edge.
+
+| City | Matched contracts | Market Brier | Best non-market Brier |
+|---|---:|---:|---:|
+| SF | 179 | .13558803 | .13755637 |
+| NYC | 236 | .09319281 | .09367665 |
+| Miami | 188 | .13802166 | .13809062 |
+| LA | 188 | .12388607 | .13087488 |
+| Las Vegas | 206 | .13402219 | .13330231 |
+
+Only Las Vegas marginally beats both market scores with a retrospectively selected 10% calibrated persistence blend; not validated. SF physical lead remains promising, but SF market is stronger than any single recipe tested across hours. SF illustrative post-hoc candidates: 13CT trend6 base .03977778 vs market .05717250 (4 dates/13 contracts); 14CT persistence base .04396296 vs .08978333 (4 dates/14 contracts); 18CT trend6 calibrated .09111111 vs .24747500 (2 dates/4 contracts). At 20CT market wins. Too few dates for selection or profitability claims. No executable quotes or positions.
+
+Next: investigate remaining missing payout hour, extend historical physical corpus with confirmed RTMA point and point-in-time vintages, then evaluate actual P13/other zoo models on a separate chronology; no mandatory prospective wait. Preserve V1/V2 as exposed screens. No new model training or live forecast yet.
