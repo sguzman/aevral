@@ -1,0 +1,78 @@
+name: C022 daily extrema market discovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-daily-extrema-discovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify historical inputs and acquire daily resolution records
+        run: |
+          set -euo pipefail
+          (cd results/C022/nov28-check && sha256sum -c EVIDENCE.sha256)
+          out=results/C022/daily-extrema-discovery
+          mkdir -p "$out/daily" "$RUNNER_TEMP/pairs" "$RUNNER_TEMP/prices"
+          printf 'kind,date,status,sha256,bytes,source_url\n' > "$out/source-inventory.csv"
+          for kind in pairs prices; do
+            if [[ "$kind" == pairs ]]; then days="20261122 20261123 20261124 20261125 20261126 20261127 20261128 20261129"; else days="20261123 20261124 20261125 20261126 20261127 20261128 20261129"; fi
+            for day in $days; do
+              if [[ "$kind" == pairs ]]; then name="pairs_$day.csv"; else name="daily_prices_$day.csv"; fi
+              f="$RUNNER_TEMP/$kind/$kind-$day.csv"
+              url="https://forecastex-public-data.s3.amazonaws.com/$kind/$name"
+              status=$(curl -sS --retry 2 --max-time 90 --max-filesize 25000000 -w '%{http_code}' "$url" -o "$f")
+              digest=$(sha256sum "$f" | cut -d' ' -f1)
+              echo "$kind,$day,$status,$digest,$(wc -c < "$f"),$url" >> "$out/source-inventory.csv"
+              if [[ "$status" != 200 ]]; then
+                if [[ "$day" == 20261129 && ( "$status" == 403 || "$status" == 404 ) ]]; then rm "$f"; continue; fi
+                exit 1
+              fi
+              if [[ "$day" != 20261129 ]]; then
+                if [[ "$kind" == pairs ]]; then
+                  expected=$(awk -F, -v d="$day" '$1=="pairs" && $2==d && $3==200 {print $4}' results/C022/nov28-check/source-inventory.csv)
+                else
+                  expected=$(awk -F, -v d="$day" '$1==d && $2==200 {print $4}' results/C022/cohort/price-inventory.csv)
+                fi
+                test "$digest" = "$expected"
+              fi
+            done
+          done
+          for city in las_vegas los_angeles miami new_york_city san_francisco; do
+            for day in $(seq 16 28); do
+              date="202611$day"
+              f="$out/daily/$city-$date.csv"
+              url="https://data.forecastex.com/supplemental_data/weather/$city/fex_daily_temperatures_${city}_$date.csv"
+              status=$(curl -sS --retry 2 --max-time 30 --max-filesize 1000000 -w '%{http_code}' "$url" -o "$f")
+              digest=$(sha256sum "$f" | cut -d' ' -f1)
+              echo "daily-$city,$date,$status,$digest,$(wc -c < "$f"),$url" >> "$out/source-inventory.csv"
+              if [[ "$status" != 200 ]]; then
+                if [[ "$status" == 403 || "$status" == 404 ]]; then rm "$f"; continue; fi
+                exit 1
+              fi
+            done
+          done
+      - name: Inventory product codes and compare diagnostic payouts
+        run: |
+          set -euo pipefail
+          out=results/C022/daily-extrema-discovery
+          python3 -B campaigns/022-weather-market-edge/discover-daily-extrema.py "$RUNNER_TEMP/pairs" "$RUNNER_TEMP/prices" "$out" | tee "$out/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive daily extrema market roster and resolution discovery"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-daily-extrema-discovery
+          path: results/C022/daily-extrema-discovery/
+          retention-days: 90
