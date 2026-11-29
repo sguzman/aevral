@@ -1,0 +1,125 @@
+name: C022 manual prospective issue
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/C022/prospective/issue-trigger.txt'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'Target date YYYYMMDD; must be today in America/Chicago'
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  issue:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve the explicit one-day issue request
+        id: target
+        env:
+          INPUT_TARGET_DATE: ${{ inputs.target_date }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            target_date=$(tr -d '\r\n ' < results/C022/prospective/issue-trigger.txt)
+          else
+            target_date="$INPUT_TARGET_DATE"
+          fi
+          [[ "$target_date" =~ ^[0-9]{8}$ ]]
+          echo "target_date=$target_date" >> "$GITHUB_OUTPUT"
+          out="results/C022/prospective/$target_date"
+          if [[ -e "$out" ]]; then
+            echo "Refusing to overwrite an existing prospective record: $out"
+            exit 1
+          fi
+      - name: Install pinned ecCodes binding
+        run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+      - name: Acquire only pre-cutoff observations, HRRR and paired trades
+        env:
+          TARGET_DATE: ${{ steps.target.outputs.target_date }}
+        run: |
+          set -euo pipefail
+          out="results/C022/prospective/$TARGET_DATE"
+          python3 -B campaigns/022-weather-market-edge/acquire-prospective.py \
+            --target-date "$TARGET_DATE" \
+            --points campaigns/022-weather-market-edge/candidate-grid-points.csv \
+            --out "$out"
+      - name: Build target-blind distributions and transaction-mark comparisons
+        env:
+          TARGET_DATE: ${{ steps.target.outputs.target_date }}
+        run: |
+          set -euo pipefail
+          out="results/C022/prospective/$TARGET_DATE"
+          issued=$(python3 - "$out/issue-metadata.csv" <<'PY'
+          import csv, sys
+          with open(sys.argv[1], newline="") as stream:
+              print(next(csv.DictReader(stream))["issued_at_utc"])
+          PY
+          )
+          python3 -B campaigns/022-weather-market-edge/prospective.py \
+            --history results/C022/cohort/observations.csv \
+            --target-observations "$out/target-observations.csv" \
+            --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv \
+            --target-hrrr "$out/target-hrrr.csv" \
+            --marks "$out/marks.csv" \
+            --target-date "$TARGET_DATE" \
+            --issued-at-utc "$issued" \
+            --out "$out"
+          python3 -B - "$out" <<'PY'
+          import csv, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          def rows(name):
+              with (root / name).open(newline="") as stream:
+                  return list(csv.DictReader(stream))
+          forecasts = rows("forecasts.csv")
+          probabilities = rows("contract-probabilities.csv")
+          signals = rows("proxy-signals.csv")
+          metadata = rows("run-metadata.csv")
+          assert len(forecasts) == 40
+          assert len(signals) == 80
+          assert len(metadata) == 1 and metadata[0]["mode"] == "prospective_issue"
+          assert all(row["executable_positions"] == "0" for row in probabilities + signals)
+          assert all(row["status"] == "transaction_proxy_only_not_executable" for row in probabilities)
+          print(f"issue audit passed: {len(forecasts)} forecasts, {len(probabilities)} mark comparisons, {len(signals)} proxy rows, zero executable positions")
+          PY
+      - name: Seal evidence and commit before the cutoff
+        env:
+          TARGET_DATE: ${{ steps.target.outputs.target_date }}
+        run: |
+          set -euo pipefail
+          out="results/C022/prospective/$TARGET_DATE"
+          cutoff=$(python3 - "$TARGET_DATE" <<'PY'
+          import datetime as dt, sys
+          day = dt.datetime.strptime(sys.argv[1], "%Y%m%d").date()
+          target = dt.datetime.combine(day, dt.time(19), dt.timezone.utc)
+          print(int((target - dt.timedelta(minutes=30)).timestamp()))
+          PY
+          )
+          now=$(date -u +%s)
+          if (( now > cutoff - 60 )); then
+            echo "Too close to cutoff to publish a prospective record; refusing to push."
+            exit 1
+          fi
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Lock C022 prospective forecast for $TARGET_DATE"
+          commit_time=$(git show -s --format=%ct HEAD)
+          if (( commit_time > cutoff - 60 )); then
+            echo "Commit timestamp missed the required pre-cutoff margin; refusing to push."
+            exit 1
+          fi
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-prospective-${{ steps.target.outputs.target_date }}
+          path: results/C022/prospective/${{ steps.target.outputs.target_date }}/
+          retention-days: 90
