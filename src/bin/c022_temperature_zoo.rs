@@ -1,0 +1,169 @@
+//! C022 temperature-only adaptations, frozen short-horizon benchmark.
+use aevral::{Mlp,dense::Dense,adam::Adam};
+use std::{collections::{BTreeMap,BTreeSet},fs,io::{BufWriter,Write},path::Path};
+const START:i64=1792368000;
+const TRAIN:i64=1792627200;
+const CAL:i64=1793836800;
+const TEST:i64=1794268800;
+const END:i64=1794787200;
+const DST_END:i64=1793516400;
+const LEAD:i64=1800;
+const NAMES:[&str;9]=["persistence","daily","trend3","trend6","ridge8","ridge24","ridge72","mlp24","dense72"];
+#[derive(Clone,Copy,Debug)]
+struct Obs{pubtime:i64,temp:f64,label:f64}
+type Series=BTreeMap<i64,Obs>;
+type Data=BTreeMap<String,Series>;
+#[derive(Clone,Debug)]
+struct Case{t:i64,origin:i64,latest_pub:i64,target_pub:i64,history:Vec<f64>,daily:f64,actual:f64}
+fn load(path:&Path,data:&mut Data,official:bool){
+    let text=fs::read_to_string(path).unwrap();
+    let mut lines=text.lines();
+    let header:Vec<_>=lines.next().unwrap().split(',').collect();
+    let ix=|s:&str|header.iter().position(|x|*x==s).unwrap();
+    let (ci,ti,pi,ki,yi)=(ix("city"),ix("valid_utc_s"),ix(if official{"published_utc_s"}else{"available_no_earlier_than_utc_s"}),ix(if official{"kelvin_cent"}else{"kelvin"}),ix("F_rounded"));
+    for l in lines{
+        let r:Vec<_>=l.split(',').collect();
+        let t:i64=r[ti].parse().unwrap();let pubtime:i64=r[pi].parse().unwrap();
+        let k:f64=r[ki].parse::<f64>().unwrap()/if official{100.}else{1.};
+        let temp=(k-273.15)*1.8+32.;
+        let label:f64=r[yi].parse().unwrap();
+        assert!(pubtime>=t && temp.is_finite() && (temp.round()-label).abs()<1e-9);
+        assert!(data.entry(r[ci].into()).or_default().insert(t,Obs{pubtime,temp,label}).is_none());
+    }
+}
+fn case(s:&Series,t:i64)->Option<Case>{
+    let y=s.get(&t)?;
+    let cutoff=t-LEAD;
+    let (&origin,_)=s.range(..t).rev().find(|(_,v)|v.pubtime<=cutoff)?;
+    let mut h=Vec::new();let mut latest_pub=i64::MIN;
+    for lag in (0..72).rev(){
+        let v=s.get(&(origin-lag*3600))?;
+        if v.pubtime>cutoff{return None}
+        latest_pub=latest_pub.max(v.pubtime);h.push(v.temp);
+    }
+    let d=s.get(&(t-86400))?;
+    if d.pubtime>cutoff{return None}
+    latest_pub=latest_pub.max(d.pubtime);
+    Some(Case{t,origin,latest_pub,target_pub:y.pubtime,history:h,daily:d.temp,actual:y.label})
+}
+fn features(c:&Case,n:usize)->Vec<f64>{
+    let last=*c.history.last().unwrap();
+    let mut x:Vec<_>=c.history[72-n..].iter().map(|v|(v-last)/10.).collect();
+    let off=if c.t<DST_END{5*3600}else{6*3600};
+    let phase=std::f64::consts::TAU*((c.t-off).rem_euclid(86400) as f64)/86400.;
+    x.extend([last/100.,phase.sin(),phase.cos(),(c.t-c.origin) as f64/3600.,1.]);
+    x
+}
+fn trend(c:&Case,n:usize)->f64{
+    let h=&c.history[72-n..];let mean=h.iter().sum::<f64>()/n as f64;
+    let mid=(n-1) as f64/2.;
+    let slope=h.iter().enumerate().map(|(i,y)|(i as f64-mid)*(y-mean)).sum::<f64>()/(0..n).map(|i|(i as f64-mid).powi(2)).sum::<f64>();
+    mean+slope*(mid+(c.t-c.origin) as f64/3600.)
+}
+fn ridge(train:&[Case],n:usize)->Vec<f64>{
+    let k=n+5;let mut a=vec![vec![0.;k+1];k];
+    for c in train{
+        let x=features(c,n);let y=(c.actual-c.history[71])/10.;
+        for i in 0..k{for j in 0..k{a[i][j]+=x[i]*x[j];}a[i][k]+=x[i]*y;}
+    }
+    for i in 0..k-1{a[i][i]+=5.;}
+    for i in 0..k{
+        let p=(i..k).max_by(|&u,&v|a[u][i].abs().total_cmp(&a[v][i].abs())).unwrap();a.swap(i,p);
+        let pivot=a[i][i];assert!(pivot.abs()>1e-12);
+        for j in i..=k{a[i][j]/=pivot;}
+        for row in 0..k{if row!=i{let f=a[row][i];for j in i..=k{let v=a[i][j];a[row][j]-=f*v;}}}
+    }
+    a.iter().map(|v|v[k]).collect()
+}
+enum Model{Baseline(usize),Ridge(usize,Vec<f64>),Mlp(Mlp),Dense(Dense)}
+impl Model{
+ fn predict(&self,c:&Case)->f64{
+    let last=c.history[71];
+    match self{
+      Self::Baseline(0)=>last,Self::Baseline(1)=>c.daily,Self::Baseline(2)=>trend(c,3),Self::Baseline(3)=>trend(c,6),
+      Self::Baseline(_)=>unreachable!(),
+      Self::Ridge(n,w)=>last+10.*features(c,*n).iter().zip(w).map(|(x,w)|x*w).sum::<f64>(),
+      Self::Mlp(m)=>last+10.*m.predict(&features(c,24))[0],
+      Self::Dense(m)=>last+10.*m.predict(&features(c,72))[0],
+    }
+ }
+}
+fn models(train:&[Case])->Vec<Model>{
+    let mut v:Vec<_>=(0..4).map(Model::Baseline).collect();
+    for n in [8,24,72]{v.push(Model::Ridge(n,ridge(train,n)));}
+    let mut m=Mlp::new(29,16,1,42);
+    let mut d=Dense::new(&[77,24,12,1],42);let mut opt=Adam::new(d.parameters(),0.001);
+    for _ in 0..40{
+        for c in train{
+            let y=[(c.actual-c.history[71])/10.];
+            assert!(m.train_step(&features(c,24),&y,0.005).is_finite());
+            assert!(d.adam_step(&features(c,72),&y,&mut opt).0.is_finite());
+        }
+    }
+    v.push(Model::Mlp(m));v.push(Model::Dense(d));v
+}
+fn mean(x:&[f64])->f64{x.iter().sum::<f64>()/x.len() as f64}
+fn quant(x:&[f64],p:f64)->f64{x[((p*x.len() as f64).ceil() as usize).saturating_sub(1).min(x.len()-1)]}
+fn draws(m:&Model,c:&Case,res:&[f64])->Vec<f64>{
+    let p=m.predict(c);assert!(p.is_finite());
+    let mut a:Vec<_>=res.iter().map(|r|(p+r).round()).collect();a.sort_by(f64::total_cmp);a
+}
+fn main(){
+    let args:Vec<_>=std::env::args().collect();assert_eq!(args.len(),5,"history-dir official.csv matched-marks.csv out");
+    let mut data=Data::new();
+    for shard in ["oct19-25","oct26-nov01","nov02-08","nov09-15"]{load(&Path::new(&args[1]).join(shard).join("observations.csv"),&mut data,false);}
+    assert_eq!(data.len(),5);for s in data.values(){assert_eq!(s.len(),672);assert_eq!(s.keys().copied().collect::<Vec<_>>(),(START..END).step_by(3600).collect::<Vec<_>>());}
+    let mut official=Data::new();load(Path::new(&args[2]),&mut official,true);
+    let marks=fs::read_to_string(&args[3]).unwrap();let mut lines=marks.lines();
+    let header:Vec<_>=lines.next().unwrap().split(',').collect();let ix=|s:&str|header.iter().position(|x|*x==s).unwrap();
+    let idx=(ix("contract"),ix("city"),ix("target_utc_s"),ix("strike_f"),ix("lead_minutes"),ix("yes_mark"),ix("yes_outcome"));
+    let marks:Vec<_>=lines.map(|l|l.split(',').collect::<Vec<_>>()).filter(|r|r[idx.4]=="30").collect();
+    let out=Path::new(&args[4]);fs::create_dir_all(out).unwrap();
+    let mut scores=BufWriter::new(fs::File::create(out.join("physical-predictions.csv")).unwrap());
+    let mut probs=BufWriter::new(fs::File::create(out.join("market-probabilities.csv")).unwrap());
+    let mut coverage=BufWriter::new(fs::File::create(out.join("cohort.csv")).unwrap());
+    let mut residuals=BufWriter::new(fs::File::create(out.join("calibration-residuals.csv")).unwrap());
+    writeln!(scores,"city,target_utc_s,origin_utc_s,latest_feature_pub,model,actual_f,point_f,mae_f,crps_f,covered80").unwrap();
+    writeln!(probs,"city,target_utc_s,origin_utc_s,latest_feature_pub,contract,model,yes_probability,market_yes,outcome").unwrap();
+    writeln!(coverage,"city,train,calibration,test,market_contracts,market_events").unwrap();
+    writeln!(residuals,"city,model,target_utc_s,residual_f").unwrap();
+    for (city,s) in &data{
+        let train:Vec<_>=(TRAIN..CAL).step_by(3600).filter_map(|t|case(s,t)).filter(|c|c.target_pub<=CAL-LEAD).collect();
+        let cal:Vec<_>=(CAL..TEST).step_by(3600).filter_map(|t|case(s,t)).filter(|c|c.target_pub<=TEST-LEAD).collect();
+        let test:Vec<_>=(TEST..END).step_by(3600).filter_map(|t|case(s,t)).collect();
+        assert!(train.len()>=330 && cal.len()>=115 && test.len()>=140);
+        let zoo=models(&train);
+        let mut mk=0;let mut events=BTreeSet::new();
+        for (name,m) in NAMES.iter().zip(zoo.iter()){
+            let res:Vec<_>=cal.iter().map(|c|c.actual-m.predict(c)).collect();
+            for (c,r) in cal.iter().zip(&res){writeln!(residuals,"{city},{name},{},{:.10}",c.t,r).unwrap();}
+            for c in &test{
+                let a=draws(m,c,&res);let point=mean(&a);
+                let crps=mean(&a.iter().map(|x|(x-c.actual).abs()).collect::<Vec<_>>())-
+                    a.iter().enumerate().map(|(i,x)|(2.*i as f64-a.len() as f64+1.)*x).sum::<f64>()/(a.len()*a.len()) as f64;
+                let covered=c.actual>=quant(&a,0.1)&&c.actual<=quant(&a,0.9);
+                writeln!(scores,"{city},{},{},{},{name},{},{point:.8},{:.8},{crps:.8},{}",c.t,c.origin,c.latest_pub,c.actual,(point-c.actual).abs(),u8::from(covered)).unwrap();
+            }
+            for r in marks.iter().filter(|r|r[idx.1]==city){
+                let t:i64=r[idx.2].parse().unwrap();let strike:f64=r[idx.3].parse().unwrap();let y:f64=r[idx.6].parse().unwrap();
+                let Some(c)=case(&official[city],t) else{continue};
+                assert_eq!(y,if c.actual>strike{1.}else{0.});
+                let a=draws(m,&c,&res);let p=a.iter().filter(|&&v|v>strike).count() as f64/a.len() as f64;
+                if *name==NAMES[0]{mk+=1;events.insert(t);}
+                writeln!(probs,"{city},{t},{},{},{},{name},{p:.10},{},{}",c.origin,c.latest_pub,r[idx.0],r[idx.5],r[idx.6]).unwrap();
+            }
+        }
+        writeln!(coverage,"{city},{},{},{},{mk},{}",train.len(),cal.len(),test.len(),events.len()).unwrap();
+    }
+}
+#[cfg(test)]
+mod tests{
+ use super::*;
+ #[test]fn cutoff_and_gap(){
+    let t=START+100*3600;let mut s=Series::new();
+    for i in 0..=100{let v=START+i*3600;s.insert(v,Obs{pubtime:v+2700,temp:60.,label:60.});}
+    let c=case(&s,t).unwrap();assert_eq!(c.origin,t-7200);assert!(c.latest_pub<=t-LEAD);
+    s.remove(&(t-10*3600));assert!(case(&s,t).is_none());
+ }
+ #[test]fn trend_exact(){let c=Case{t:7200,origin:0,latest_pub:0,target_pub:9000,history:(0..72).map(|x|x as f64).collect(),daily:0.,actual:73.};assert!((trend(&c,6)-73.).abs()<1e-10);}
+}
