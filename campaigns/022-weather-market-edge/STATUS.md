@@ -48,11 +48,11 @@ Market comparison:
 
 ## Next actions
 
-1. Finish and verify the historical acquisition integration test and target-blind forecast test.
-2. Add a manual-only GitHub Actions issue workflow. It must refuse to run outside the same-day window (after the 12Z HRRR +7 object is published and at least five minutes before 12:30 CT), refuse overwrites, and commit the locked forecast package before cutoff.
-3. Start the 30-calendar-day prospective ledger on the next eligible date. Do not backdate Nov 28. Preserve every model variant; do not select a winner from the retrospective test.
-4. Record settlement only after the official result is published. Compare model probabilities with transaction marks; without independent executable asks, keep all positions at zero.
-5. Do not begin daily-high, daily-low, rain, or snow phases until phase 1 has an audited report or is documented insufficient.
+1. On Nov 29, if explicitly requested, issue the first forecast around 12:15 CT using `issue-trigger.txt`; do not backdate Nov 28.
+2. After 12:30 CT, trigger `market-trigger.txt` once the pairs archive's Last-Modified is at or after cutoff. This captures the final 30-minute transaction window separately from the locked forecast.
+3. After the official result is published, add a separate settlement/evaluation step. Preserve every model variant for the 30-calendar-day prospective ledger; do not select a winner from the retrospective test.
+4. Without independent executable asks, keep all positions at zero. Transaction marks remain proxy comparisons only.
+5. Do not begin daily-high, daily-low, rain, or snow phases until phase 1 has an audited prospective report or is documented insufficient.
 
 ## Durable evidence
 
