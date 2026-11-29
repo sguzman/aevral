@@ -46,7 +46,7 @@ jobs:
           python3 -B campaigns/022-weather-market-edge/capture-market-marks.py \
             --target-date 20261127 --issue-dir "$issue" --historical-test
           python3 -B campaigns/022-weather-market-edge/evaluate-market-proxies.py \
-            --forecast-dir "$issue" --market-dir "$issue/market-evaluation"
+            --forecast-dir "$issue" --market-dir "$issue/market-evaluation" --historical-test
           python3 -B - "$issue" <<'PY'
           import csv, pathlib, sys
           root = pathlib.Path(sys.argv[1])
