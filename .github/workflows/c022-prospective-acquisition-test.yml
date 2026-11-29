@@ -1,0 +1,96 @@
+name: C022 prospective acquisition integration test
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-prospective-acquisition-test.yml'
+      - 'campaigns/022-weather-market-edge/acquire-prospective.py'
+      - 'campaigns/022-weather-market-edge/prospective.py'
+      - 'campaigns/022-weather-market-edge/carousel.py'
+      - 'campaigns/022-weather-market-edge/candidate-grid-points.csv'
+      - 'results/C022/cohort/observations.csv'
+      - 'results/C022/cohort/marks.csv'
+      - 'results/C022/guidance/hrrr-point-forecasts.csv'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historical-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned ecCodes binding
+        run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+      - name: Acquire a historical point-in-time package without committing it
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/c022-acquisition-20261127"
+          python3 -B campaigns/022-weather-market-edge/acquire-prospective.py \
+            --target-date 20261127 \
+            --points campaigns/022-weather-market-edge/candidate-grid-points.csv \
+            --historical-test \
+            --out "$out"
+          python3 -B - "$out" <<'PY'
+          import csv
+          import datetime as dt
+          import pathlib
+          import sys
+
+          root = pathlib.Path(sys.argv[1])
+          def rows(name):
+              with (root / name).open(newline="") as stream:
+                  return list(csv.DictReader(stream))
+          observations = rows("target-observations.csv")
+          forecasts = rows("target-hrrr.csv")
+          marks = rows("marks.csv")
+          metadata = rows("issue-metadata.csv")
+          assert len(forecasts) == 5
+          assert len({r["city"] for r in forecasts}) == 5
+          assert len(observations) >= 30
+          assert metadata[0]["mode"] == "historical_dry_run_not_a_prospective_forecast"
+          assert metadata[0]["issued_at_utc"] == "NOT_ISSUED"
+          assert metadata[0]["executable_quotes"] == "0"
+          assert metadata[0]["executable_positions"] == "0"
+          cutoff = int(metadata[0]["issue_cutoff_utc_s"])
+          for row in marks:
+              stamp = dt.datetime.fromisoformat(row["mark_time"]).timestamp()
+              age = cutoff - stamp
+              assert 0 <= age <= 1800, (row["contract"], age)
+              assert int(row["lead_minutes"]) == 30
+              assert abs(float(row["yes_mark"]) + float(row["no_mark"]) - 1.0) < 1e-9
+          print(f"acquisition audit passed: {len(observations)} eligible observations, {len(forecasts)} HRRR points, {len(marks)} fresh transaction marks")
+          PY
+      - name: Run target-blind prediction engine on the acquired package
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/c022-acquisition-20261127"
+          scored="$RUNNER_TEMP/c022-acquisition-score-20261127"
+          python3 -B campaigns/022-weather-market-edge/prospective.py \
+            --history results/C022/cohort/observations.csv \
+            --target-observations "$out/target-observations.csv" \
+            --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv \
+            --target-hrrr "$out/target-hrrr.csv" \
+            --marks "$out/marks.csv" \
+            --target-date 20261127 \
+            --allow-historical-test \
+            --out "$scored"
+          python3 -B - "$scored" <<'PY'
+          import csv
+          import pathlib
+          import sys
+
+          root = pathlib.Path(sys.argv[1])
+          def rows(name):
+              with (root / name).open(newline="") as stream:
+                  return list(csv.DictReader(stream))
+          forecasts = rows("forecasts.csv")
+          probabilities = rows("contract-probabilities.csv")
+          signals = rows("proxy-signals.csv")
+          assert len(forecasts) == 40
+          assert len(probabilities) > 0
+          assert len(signals) == 80
+          assert all(r["executable_positions"] == "0" for r in probabilities + signals)
+          assert all(r["status"] == "transaction_proxy_only_not_executable" for r in probabilities)
+          print(f"end-to-end dry-run passed: {len(forecasts)} distributions, {len(probabilities)} comparisons, {len(signals)} proxy-only rows")
+          PY
