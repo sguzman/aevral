@@ -139,6 +139,8 @@ def main():
             raise ValueError("the same-day 12Z HRRR +7 forecast is not yet eligible")
         issued = issue_dt.isoformat().replace("+00:00", "Z")
 
+    data_cutoff = int(issue_dt.timestamp()) if mode == "prospective_issue" else cutoff
+
     history_rows = read_csv(args.history)
     residual_cases = historical_cases(history_rows, TRAIN | CAL)
     train = [c for c in residual_cases if c["date"] in TRAIN]
@@ -177,7 +179,7 @@ def main():
         row = dict(r)
         for key in ("valid_utc_s", "published_utc_s", "F_rounded"):
             row[key] = int(row[key])
-        if row["valid_utc_s"] < target and row["published_utc_s"] <= cutoff:
+        if row["valid_utc_s"] < target and row["published_utc_s"] <= data_cutoff:
             by_city[row["city"]].append(row)
 
     points = {}
@@ -228,7 +230,8 @@ def main():
                 distributions[(city, model, variant)] = draws
                 forecast_rows.append({
                     "city": city, "local_date": day, "target_utc_s": target,
-                    "issue_cutoff_utc_s": cutoff, "issued_at_utc": issued,
+                    "issue_cutoff_utc_s": cutoff, "data_cutoff_utc_s": data_cutoff,
+                    "issue_lead_seconds": target - data_cutoff, "issued_at_utc": issued,
                     "model": model, "variant": variant,
                     "raw_point_f": f"{point:.8f}",
                     "distribution_mean_f": f"{sum(draws)/len(draws):.8f}",
@@ -262,6 +265,7 @@ def main():
         for strike in range(-50, 141):
             threshold_rows.append({
                 "city": city, "local_date": day, "target_utc_s": target,
+                "data_cutoff_utc_s": data_cutoff, "issue_lead_seconds": target - data_cutoff,
                 "model": model, "variant": variant, "strike_f": strike,
                 "model_yes_probability": f"{carousel.market_probability(draws, strike):.8f}",
             })
@@ -321,8 +325,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "forecasts.csv", forecast_rows, list(forecast_rows[0]))
     write_csv(out / "threshold-probabilities.csv", threshold_rows, [
-        "city", "local_date", "target_utc_s", "model", "variant", "strike_f",
-        "model_yes_probability",
+        "city", "local_date", "target_utc_s", "data_cutoff_utc_s",
+        "issue_lead_seconds", "model", "variant", "strike_f", "model_yes_probability",
     ])
     probability_fields = [
         "city", "local_date", "model", "variant", "contract", "strike_f",
@@ -339,7 +343,8 @@ def main():
     write_csv(out / "proxy-signals.csv", signal_rows, signal_fields)
     metadata = [{
         "mode": mode, "target_date": day, "target_utc_s": target,
-        "issue_cutoff_utc_s": cutoff, "issued_at_utc": issued,
+        "issue_cutoff_utc_s": cutoff, "data_cutoff_utc_s": data_cutoff,
+        "issue_lead_seconds": target - data_cutoff, "issued_at_utc": issued,
         "history_sha256": digest(args.history),
         "target_observations_sha256": digest(args.target_observations),
         "historical_hrrr_sha256": digest(args.historical_hrrr),
