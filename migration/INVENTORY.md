@@ -19,3 +19,5 @@ Frozen reference commit: [474352f76abd](https://github.com/sguzman/aevral/commit
 | Existing workflows and locked artifacts | .github/workflows/, results/, campaigns/ | M06/M08 |
 
 Before final acceptance expand to per-file and per-public-interface disposition, tests and evidence. Keep historical scripts runnable at their pinned commit; no bulk deletion. Existing workflows may serve as reference regression tests, not authorization for fresh research.
+
+Neural per-source audit: [NEURAL-COVERAGE.md](NEURAL-COVERAGE.md). M03 remains open until strategy/config/registry verification.
