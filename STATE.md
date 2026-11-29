@@ -14,17 +14,17 @@ C022 fixed-hour temperature prediction-market research remains active and paper-
 - C022 guidance, normalization, and HRRR scoring CI passed (runs 46206734292, 46206734290, 46206734316).
 
 ## Prospective ledger — two-stage, manual only
-- `prospective.py` generates 40 forecast distributions and 7,640 threshold probabilities from frozen train/calibration residuals, without target-day settlement outcomes.
-- `acquire-prospective.py` acquires only pre-cutoff observations and same-day HRRR 12Z+7. Production issue mode defers market pairs until after cutoff.
+- `prospective.py` generates 40 forecast distributions and 7,640 threshold probabilities from frozen train/calibration residuals, without target-day settlement outcomes. It enforces the recorded issue timestamp as the feature-data cutoff and records the actual issue lead.
+- `acquire-prospective.py` filters target observations and HRRR publication metadata to the issue timestamp; post-issue observations are excluded even if they arrive before the 12:30 CT market cutoff. Production issue mode defers market pairs until after cutoff.
 - `capture-market-marks.py` runs after cutoff and selects the latest paired transaction per contract in the 30-minute window. `evaluate-market-proxies.py` compares those marks with the already-locked curve without modifying the forecast package.
-- Forecast engine dry-run passed ([run 46208014205](https://github.com/sguzman/aevral/actions/runs/46208014205)); acquisition integration passed ([run 46208014193](https://github.com/sguzman/aevral/actions/runs/46208014193)); post-cutoff market integration passed ([run 46208014164](https://github.com/sguzman/aevral/actions/runs/46208014164)): 24 marks, 384 comparisons, 80 proxy rows, zero executable positions.
+- Forecast engine and issue-time poison-row audit passed ([run 46208563161](https://github.com/sguzman/aevral/actions/runs/46208563161)); deferred-market acquisition passed ([run 46208563086](https://github.com/sguzman/aevral/actions/runs/46208563086)); post-cutoff market integration passed ([run 46208563102](https://github.com/sguzman/aevral/actions/runs/46208563102)): 24 marks, 384 comparisons, 80 proxy rows, zero executable positions.
 - Manual issue workflow: `.github/workflows/c022-prospective-issue.yml`, triggered only by explicit `issue-trigger.txt` update or workflow dispatch.
 - Manual post-cutoff market workflow: `.github/workflows/c022-prospective-market.yml`, triggered only by explicit `market-trigger.txt` update or workflow dispatch.
 - Evaluation criteria are frozen in `campaigns/022-weather-market-edge/prospective-lock.md`: 30 calendar days, all eight variants, minimum 20 issue dates / 100 matched contracts / 15 dates per city for a conclusion; otherwise report insufficient.
 - No scheduled job, no chat auto-continuation, and no live prospective forecast has been issued. Transaction marks are not executable asks; all positions remain zero.
 
 ## Next action
-For a Nov 29 target, if explicitly requested, trigger the issue stage around **12:15 CT on Nov 29**. After 12:30 CT, trigger market capture once the pairs archive's Last-Modified is at or after cutoff (otherwise retry manually later). If the issue cutoff is missed, do not backdate; use the next date. After the official resolution is published, archive outcomes separately and evaluate the locked forecast. Do not begin daily-high/low or precipitation phases until phase 1 has an audited prospective assessment.
+For a Nov 29 target, if explicitly requested, trigger the issue stage around **12:15 CT on Nov 29** (approximately a 45-minute forecast lead; the actual seconds are recorded). After 12:30 CT, trigger market capture once the pairs archive's Last-Modified is at or after cutoff (otherwise retry manually later). If the issue cutoff is missed, do not backdate; use the next date. After the official resolution is published, archive outcomes separately and evaluate the locked forecast. Do not begin daily-high/low or precipitation phases until phase 1 has an audited prospective assessment.
 
 # Aevral continuation — C022 weather market edge active
 
