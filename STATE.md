@@ -1,3 +1,30 @@
+# Latest continuation checkpoint — Aevral C022 (2026-11-29)
+
+**Canonical current state:** [C022 STATUS](campaigns/022-weather-market-edge/STATUS.md) · [prospective runbook](campaigns/022-weather-market-edge/prospective-runbook.md) · [grid-point corroboration](campaigns/022-weather-market-edge/grid-point-corroboration.md).
+
+## Current campaign
+C022 fixed-hour temperature prediction-market research remains active and paper-only. Target is 13:00 America/Chicago (19:00 UTC), with the primary transaction-mark cutoff at 12:30 CT. The Nov 28 market snapshot has an unverified timestamp and no model forecast was issued; do not backfill it.
+
+## Verified since the previous checkpoint
+- Payout join: 111/111, zero mismatches; two post-close prints quarantined.
+- Locked test: 25 city-days, 93 valid lead-30 paired transaction marks.
+- RTMA point parity: 60/60 exact rounded-value matches across five cities and twelve dates.
+- HRRR: 12/12 same-day 12Z+7 objects available before cutoff; benchmark scoring archived.
+- HRRR base predictive-mean MAE 1.832°F; calibrated 1.836°F. Trend-3 calibrated remains better on CRPS/log loss. No outsized edge demonstrated; the transaction-mark benchmark outperformed model probabilities overall.
+- C022 HRRR score workflow run 46206734316 succeeded; RTMA/HRRR verification run 46206734292 succeeded; timestamp normalization and payout parity run 46206734290 succeeded.
+
+## Prospective ledger
+- Added target-blind forecast engine `campaigns/022-weather-market-edge/prospective.py`.
+- Added point-in-time acquisition `campaigns/022-weather-market-edge/acquire-prospective.py`; it enforces same-day 12Z+7 availability, publication cutoffs, exact nanosecond market timestamps, and a five-minute pre-cutoff issue margin.
+- Historical engine test run 46206558468 succeeded.
+- End-to-end historical acquisition + forecast test run 46206560828 succeeded: 40 forecast distributions, 384 transaction-mark comparisons, 80 proxy signal rows, zero executable positions.
+- Manual-only issue workflow: `.github/workflows/c022-prospective-issue.yml`; runbook: `campaigns/022-weather-market-edge/prospective-runbook.md`. It is triggered only by an explicit update to `results/C022/prospective/issue-trigger.txt` or manual workflow dispatch. **No schedule, no auto-continuation, and no live prospective forecast has been issued yet.**
+
+## Next action
+For a Nov 29 target, trigger the issue workflow manually around **12:15 CT on Nov 29**, before the 12:30 CT cutoff. I can create/update the trigger file when explicitly asked. If the cutoff is missed, do not backdate; use the next date. After the first live issue, archive settlement outcomes separately once officially published and evaluate the locked forecasts. Do not start daily-high/low or precipitation phases until phase 1 has its 30-day prospective assessment.
+
+---
+
 # Aevral continuation — C022 weather market edge active
 
 ## C022 checkpoint — payout archive correction and initial probabilistic carousel (2026-11-28)
