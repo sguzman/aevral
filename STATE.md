@@ -1,6 +1,6 @@
 # Latest continuation checkpoint — Aevral C022 (2026-11-29)
 
-**Canonical state:** [C022 STATUS](campaigns/022-weather-market-edge/STATUS.md) · [prospective runbook](campaigns/022-weather-market-edge/prospective-runbook.md) · [grid-point corroboration](campaigns/022-weather-market-edge/grid-point-corroboration.md).
+**Canonical state:** [prospective evaluation lock](campaigns/022-weather-market-edge/prospective-lock.md) · [C022 STATUS](campaigns/022-weather-market-edge/STATUS.md) · [prospective runbook](campaigns/022-weather-market-edge/prospective-runbook.md) · [grid-point corroboration](campaigns/022-weather-market-edge/grid-point-corroboration.md).
 
 ## Current campaign
 C022 fixed-hour temperature prediction-market research remains active and paper-only. Target: 13:00 America/Chicago (19:00 UTC); forecast cutoff: 12:30 CT. The Nov 28 item is a user-captured market display with an unverified timestamp; no model forecast was issued for it, so do not backfill.
@@ -20,6 +20,7 @@ C022 fixed-hour temperature prediction-market research remains active and paper-
 - Forecast engine dry-run passed (run 46207474515); acquisition integration passed (run 46207250016); post-cutoff market integration passed (run 46207570535): 24 marks, 384 comparisons, 80 proxy rows, zero executable positions.
 - Manual issue workflow: `.github/workflows/c022-prospective-issue.yml`, triggered only by explicit `issue-trigger.txt` update or workflow dispatch.
 - Manual post-cutoff market workflow: `.github/workflows/c022-prospective-market.yml`, triggered only by explicit `market-trigger.txt` update or workflow dispatch.
+- Evaluation criteria are frozen in `campaigns/022-weather-market-edge/prospective-lock.md`: 30 calendar days, all eight variants, minimum 20 issue dates / 100 matched contracts / 15 dates per city for a conclusion; otherwise report insufficient.
 - No scheduled job, no chat auto-continuation, and no live prospective forecast has been issued. Transaction marks are not executable asks; all positions remain zero.
 
 ## Next action
