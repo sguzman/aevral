@@ -1,0 +1,44 @@
+name: C022 score fixed-cycle daily HRRR trajectories
+on:
+  workflow_run:
+    workflows: ["C022 daily fixed-cycle HRRR trajectory acquisition"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  evaluate:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify input evidence
+        run: |
+          set -euo pipefail
+          for d in results/C022/daily-hrrr/*/ results/C022/nov28-check results/C022/daily-extrema-verified; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+      - name: Reproduce previous baseline and evaluate daily trajectories
+        run: |
+          set -euo pipefail
+          node campaigns/022-weather-market-edge/daily-extrema-baseline.mjs "$RUNNER_TEMP/daily-baseline"
+          for name in physical market physicalMetrics marketMetrics; do cmp "$RUNNER_TEMP/daily-baseline/$name.csv" "results/C022/daily-extrema-baseline/$name.csv"; done
+          out=results/C022/daily-hrrr-score
+          mkdir -p "$out"
+          node campaigns/022-weather-market-edge/score-daily-hrrr.mjs "$out" | tee "$out/run.log"
+          (cd "$out" && sha256sum *.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive common-cohort daily HRRR trajectory evaluation"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-daily-hrrr-score
+          path: results/C022/daily-hrrr-score/
+          retention-days: 90
