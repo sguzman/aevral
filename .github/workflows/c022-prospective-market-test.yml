@@ -1,0 +1,73 @@
+name: C022 post-cutoff market mark integration test
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-prospective-market-test.yml'
+      - 'campaigns/022-weather-market-edge/acquire-prospective.py'
+      - 'campaigns/022-weather-market-edge/prospective.py'
+      - 'campaigns/022-weather-market-edge/capture-market-marks.py'
+      - 'campaigns/022-weather-market-edge/evaluate-market-proxies.py'
+      - 'campaigns/022-weather-market-edge/carousel.py'
+      - 'campaigns/022-weather-market-edge/candidate-grid-points.csv'
+      - 'results/C022/cohort/observations.csv'
+      - 'results/C022/guidance/hrrr-point-forecasts.csv'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historical-post-cutoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned ecCodes binding
+        run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+      - name: Create an explicitly non-prospective locked forecast package
+        run: |
+          set -euo pipefail
+          issue="$RUNNER_TEMP/c022-issue-20261127"
+          python3 -B campaigns/022-weather-market-edge/acquire-prospective.py \
+            --target-date 20261127 \
+            --points campaigns/022-weather-market-edge/candidate-grid-points.csv \
+            --historical-test --skip-market --out "$issue"
+          python3 -B campaigns/022-weather-market-edge/prospective.py \
+            --history results/C022/cohort/observations.csv \
+            --target-observations "$issue/target-observations.csv" \
+            --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv \
+            --target-hrrr "$issue/target-hrrr.csv" \
+            --marks "$issue/marks.csv" \
+            --target-date 20261127 --allow-historical-test --out "$issue"
+          (cd "$issue" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Capture the final pre-cutoff marks from the post-cutoff archive
+        run: |
+          set -euo pipefail
+          issue="$RUNNER_TEMP/c022-issue-20261127"
+          python3 -B campaigns/022-weather-market-edge/capture-market-marks.py \
+            --target-date 20261127 --issue-dir "$issue" --historical-test
+          python3 -B campaigns/022-weather-market-edge/evaluate-market-proxies.py \
+            --forecast-dir "$issue" --market-dir "$issue/market-evaluation"
+          python3 -B - "$issue" <<'PY'
+          import csv, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          market = root / "market-evaluation"
+          def rows(path):
+              with path.open(newline="") as stream:
+                  return list(csv.DictReader(stream))
+          forecasts = rows(root / "forecasts.csv")
+          thresholds = rows(root / "threshold-probabilities.csv")
+          marks = rows(market / "marks.csv")
+          comparisons = rows(market / "contract-probabilities.csv")
+          signals = rows(market / "proxy-signals.csv")
+          metadata = rows(market / "evaluation-metadata.csv")
+          assert len(forecasts) == 40
+          assert len(thresholds) == 7640
+          assert len(marks) > 0
+          assert len(comparisons) == len(marks) * 16, (len(marks), len(comparisons))
+          assert len(signals) == 80
+          assert len(metadata) == 1
+          assert all(r["executable_positions"] == "0" for r in comparisons + signals)
+          assert all(r["status"] == "transaction_proxy_only_not_executable" for r in comparisons)
+          assert all(0 <= int(r["mark_age_seconds"]) <= 1800 for r in marks)
+          print(f"post-cutoff market audit passed: {len(marks)} marks, {len(comparisons)} comparisons, {len(signals)} proxy rows, zero executable positions")
+          PY
