@@ -17,9 +17,15 @@ jobs:
       - name: Verify frozen inputs and run isolated synthetic settlement test
         run: |
           set -euo pipefail
-          for d in results/C022/nov28-check results/C022/daily-extrema-discovery results/C022/daily-extrema-verified results/C022/daily-extrema-baseline results/C022/daily-hrrr/*/ results/C022/daily-hrrr-score; do
+          for d in results/C022/nov28-check results/C022/daily-extrema-discovery results/C022/daily-extrema-verified results/C022/daily-hrrr/*/ results/C022/daily-hrrr-score; do
             (cd "$d" && sha256sum -c EVIDENCE.sha256)
           done
+          # Earlier baseline archive predates SHA256 manifests; verify the four Git blobs.
+          base=results/C022/daily-extrema-baseline
+          test "$(git hash-object "$base/market.csv")" = 3e3c745dc00afddd14d153b52f1b79c12dac9c5c
+          test "$(git hash-object "$base/marketMetrics.csv")" = 0712e6119d82ce55e964cf7df1a3321a0cd223a7
+          test "$(git hash-object "$base/physical.csv")" = c65b257130f9fb9b0be5f29523b7a1fef78643f0
+          test "$(git hash-object "$base/physicalMetrics.csv")" = 7d26604deb965e4f856b1bf77ee978ccc81a5f13
           python3 -B campaigns/022-weather-market-edge/replay-nov28-daily.py fixture - "$RUNNER_TEMP/fixture"
       - name: Probe settlement availability and replay only genuine verified payouts
         run: |
