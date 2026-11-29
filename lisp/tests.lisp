@@ -358,8 +358,8 @@
   (signals aevral:invalid-data (aevral:optimization-train "O01-01" nil 42)))
 
 (test neural-registry
-  (is (= 41 (length aevral::+c009-recipes+)))
-  (is (= 41 (length (remove-duplicates aevral::+c009-recipes+ :test #'string=))))
+  (is (= 42 (length aevral::+c009-recipes+)))
+  (is (= 42 (length (remove-duplicates aevral::+c009-recipes+ :test #'string=))))
   (loop for label in aevral::+legacy-recipes+ for n in '(3384 6744 4440 968 3072 3168) do
     (let ((m (aevral:make-neural-model label 42 :legacy t)))
       (is (= n (aevral:neural-parameters m)))
