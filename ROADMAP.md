@@ -1,5 +1,7 @@
 # Roadmap
 
+**Current sole active objective:** [CPU-only Common Lisp migration](migration/ROADMAP.md). All research campaigns below are paused; historical GPU suggestions are superseded and not authorized.
+
 ## C001: Weather / neural fundamentals
 
 Initial milestone (steps 1–7) **complete**. [Final report](campaigns/001-neural-weather/REPORT.md). Step 8 architecture comparisons were completed separately in C002; probabilistic predictions and GPU acceleration remain future research. The 2023–2025 test set is now exposed.

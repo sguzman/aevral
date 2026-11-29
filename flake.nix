@@ -5,6 +5,9 @@
     devShells.x86_64-linux = let
       pkgs = import nixpkgs { system = "x86_64-linux"; };
     in {
+      lisp = pkgs.mkShell {
+        packages = [ (pkgs.sbcl.withPackages (ps: [ ps.fiveam ps.cffi ])) pkgs.curl pkgs.coreutils ];
+      };
       default = pkgs.mkShell {
         packages = with pkgs; [ rustc cargo rustfmt clippy curl coreutils ];
       };
@@ -23,5 +26,15 @@
         AEVRAL_CATBOOST = "${pkgs.catboost}/bin/catboost";
       };
     };
+    checks.x86_64-linux.lisp = let
+      pkgs = import nixpkgs { system = "x86_64-linux"; };
+      lisp = pkgs.sbcl.withPackages (ps: [ ps.fiveam ps.cffi ]);
+    in pkgs.runCommand "aevral-lisp-tests" { nativeBuildInputs = [ lisp ]; } ''
+      export HOME="$TMPDIR/home"
+      mkdir -p "$HOME"
+      cd ${self}
+      sbcl --no-userinit --no-sysinit --script lisp/test.lisp
+      touch "$out"
+    '';
   };
 }

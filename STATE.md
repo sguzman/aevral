@@ -1,3 +1,9 @@
+# Current priority — Common Lisp migration (2026-11-29)
+
+**All forecasting research paused by user. CPU-only Lisp migration is the sole active objective.** See [migration state](migration/STATE.md), [roadmap](migration/ROADMAP.md), and [inventory](migration/INVENTORY.md). The following is historical research state, not active instructions.
+
+---
+
 # Latest continuation checkpoint — Aevral C022 (2026-11-29)
 
 **Canonical state:** [prospective evaluation lock](campaigns/022-weather-market-edge/prospective-lock.md) · [C022 STATUS](campaigns/022-weather-market-edge/STATUS.md) · [prospective runbook](campaigns/022-weather-market-edge/prospective-runbook.md) · [grid-point corroboration](campaigns/022-weather-market-edge/grid-point-corroboration.md).

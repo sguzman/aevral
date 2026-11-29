@@ -48,7 +48,16 @@ C019 complete. Twelve airport stations screened, eight local MLPs and three P13 
 
 ## Development
 
-Rust is the primary language. The educational neural-network core is dependency-free; Burn and GPU backends are later comparisons. A verified, locked Nix development shell is provided.
+**CPU-only Common Lisp migration is now the sole active development objective.** Research campaigns are paused. See [migration roadmap](migration/ROADMAP.md), [inventory](migration/INVENTORY.md) and [state](migration/STATE.md). GPU acceleration is out of scope. The existing dependency-free Rust implementation is retained as a reference until parity. The original Nix shell remains available during migration.
+
+Lisp foundation (execution verification pending):
+
+```sh
+nix develop .#lisp -c sbcl --no-userinit --no-sysinit --script lisp/test.lisp
+nix flake check
+```
+
+Legacy reference commands:
 
 ```sh
 nix develop

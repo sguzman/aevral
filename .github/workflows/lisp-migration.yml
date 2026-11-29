@@ -1,0 +1,32 @@
+name: Common Lisp migration
+on:
+  push:
+    paths:
+      - 'lisp/**'
+      - 'aevral.asd'
+      - 'migration/**'
+      - 'flake.nix'
+      - 'flake.lock'
+      - '.github/workflows/lisp-migration.yml'
+  pull_request:
+    paths:
+      - 'lisp/**'
+      - 'aevral.asd'
+      - 'migration/**'
+      - 'flake.nix'
+      - 'flake.lock'
+      - '.github/workflows/lisp-migration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+      - name: Clean pinned SBCL and FiveAM checks
+        run: |
+          nix flake check --no-update-lock-file
+          git diff --exit-code -- flake.lock

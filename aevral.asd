@@ -1,0 +1,14 @@
+(asdf:defsystem "aevral"
+  :description "CPU-only forecasting laboratory (migration foundation)"
+  :version "0.1.0"
+  :serial t
+  :components ((:file "lisp/package") (:file "lisp/core"))
+  :in-order-to ((asdf:test-op (asdf:test-op "aevral/tests"))))
+
+(asdf:defsystem "aevral/tests"
+  :depends-on ("aevral" "fiveam")
+  :serial t
+  :components ((:file "lisp/tests"))
+  :perform (asdf:test-op (op system)
+             (declare (ignore op system))
+             (uiop:symbol-call :aevral/tests :run-tests)))
