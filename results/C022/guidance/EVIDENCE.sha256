@@ -1,3 +1,8 @@
 7ed507fc2fc3844b064bf40b5629216bb1eebb35d466ccfb5fce9b5fad6ce5b3  ./forecast-source-manifest.csv
 9e1bcf2dd8bcfa3a341c2adf4667e5304ffdc94b0d80f16a7cb54bf6b93581fb  ./hrrr-point-forecasts.csv
+ace408d4e26dbaf38f470a1b27197a3a09532ec59a3ee2a410632614a20fb83f  ./hrrr-score/market-event-scores.csv
+7107348923f321e2a3df2a567c645518d63fb5762cfede375d571a9f89366e6b  ./hrrr-score/market-metrics.csv
+3e08c71ab595421e6fc91d2b5b02e64c403185d3c5d004b6006238e4057fb23a  ./hrrr-score/physical-metrics.csv
+c0002090f9f5127f6c4af4095dd2b147e73b50dad2ad3d6428dc80a796693ec5  ./hrrr-score/test-predictions.csv
+a1ca87bd3547ad50910203a35082d6f582797549719ad5702ea74ef6f1ecfe32  ./hrrr-score/transaction-price-sensitivity.csv
 0836131a7f98badf1ccae79461d17c5af5cf1f2b204eab0d31fe11c53e4a816b  ./rtma-grid-parity.csv
