@@ -134,6 +134,20 @@ def download_range(url, start, end, path):
     return sha256_file(path)
 
 
+def iso_epoch_ns(value):
+    match = re.fullmatch(
+        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d+))?(Z|[+-]\\d{2}:\\d{2})",
+        value,
+    )
+    if not match:
+        raise ValueError(f"invalid ISO timestamp: {value!r}")
+    base = dt.datetime.fromisoformat(match.group(1) + match.group(3)).astimezone(UTC)
+    epoch = dt.datetime(1970, 1, 1, tzinfo=UTC)
+    seconds = int((base - epoch).total_seconds())
+    fraction = int(((match.group(2) or "") + "000000000")[:9])
+    return seconds * 1_000_000_000 + fraction
+
+
 def parse_clock(value, expected_zone):
     match = re.fullmatch(r"(\d{1,2}):(\d{2})(?::(\d{2}))? (AM|PM) (PST|EST)", value.strip())
     if not match or match.group(5) != expected_zone:
@@ -157,7 +171,8 @@ def parse_hourly_csv(body, city, day, target, cutoff):
     rows = []
     seen = set()
     for row in csv.DictReader(lines[3:]):
-        if not row.get("Local Time") or not row.get("Raw Value (Kelvin)") or not row.get("Publication time"):
+        if (not row.get("Local Time") or not row.get("Resolution Value (F)")
+                or not row.get("Raw Value (Kelvin)") or not row.get("Publication time")):
             continue
         valid_clock = parse_clock(row["Local Time"], zone_abbr)
         published_clock = parse_clock(row["Publication time"], zone_abbr)
@@ -330,9 +345,9 @@ def main():
         expiry = dt.datetime.fromisoformat(row["expiration_date"]).astimezone(UTC)
         if int(expiry.timestamp()) != target:
             raise ValueError(f"wrong expiry for {row['event_contract']}")
-        pair_time = dt.datetime.fromisoformat(row["pair_time"]).astimezone(UTC)
-        age = cutoff - pair_time.timestamp()
-        if age < 0 or age > 1800:
+        pair_time_ns = iso_epoch_ns(row["pair_time"])
+        age_ns = cutoff * 1_000_000_000 - pair_time_ns
+        if age_ns < 0 or age_ns > 1800 * 1_000_000_000:
             continue
         yes, no = Decimal(row["yes_price"]), Decimal(row["no_price"])
         if yes + no != Decimal("1.00") or not (0 < yes < 1 and 0 < no < 1):
@@ -340,7 +355,7 @@ def main():
         if int(row["quantity"]) < 1:
             raise ValueError(f"invalid pair quantity for {row['event_contract']}")
         key = row["event_contract"]
-        candidate = (pair_time.timestamp(), row["pair_id"], row, city, match.group(2))
+        candidate = (pair_time_ns, row["pair_id"], row, city, match.group(2))
         if key not in best or candidate[:2] > best[key][:2]:
             best[key] = candidate
     marks = []
