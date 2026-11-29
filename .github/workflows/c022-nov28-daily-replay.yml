@@ -1,0 +1,62 @@
+name: C022 isolated Nov28 daily replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-nov28-daily-replay.yml'
+      - 'campaigns/022-weather-market-edge/replay-nov28-daily.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify frozen inputs and run isolated synthetic settlement test
+        run: |
+          set -euo pipefail
+          for d in results/C022/nov28-check results/C022/daily-extrema-discovery results/C022/daily-extrema-verified results/C022/daily-extrema-baseline results/C022/daily-hrrr/*/ results/C022/daily-hrrr-score; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256)
+          done
+          python3 -B campaigns/022-weather-market-edge/replay-nov28-daily.py fixture - "$RUNNER_TEMP/fixture"
+      - name: Probe settlement availability and replay only genuine verified payouts
+        run: |
+          set -euo pipefail
+          out=results/C022/nov28-daily-replay
+          mkdir -p "$out"
+          url=https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_20261129.csv
+          file="$RUNNER_TEMP/prices.csv"
+          status=$(curl -sS --retry 2 --max-time 60 --max-filesize 25000000 -w '%{http_code}' "$url" -o "$file")
+          printf 'checked_utc,status,bytes,sha256,url\n%s,%s,%s,%s,%s\n' "$(date -u +%FT%TZ)" "$status" "$(wc -c < "$file")" "$(sha256sum "$file" | cut -d' ' -f1)" "$url" > "$out/source.csv"
+          if [[ "$status" == 200 ]]; then
+            # New results are first staged outside the tracked directory; never mix evidence.
+            stage="$RUNNER_TEMP/live"
+            python3 -B campaigns/022-weather-market-edge/replay-nov28-daily.py live "$file" "$stage"
+            if [[ -f "$out/market.csv" ]]; then
+              # Never silently replace a prior replay if the exchange changes its archive.
+              diff -qr --exclude=source.csv --exclude=EVIDENCE.sha256 "$stage" "$out"
+            else
+              cp -r "$stage"/. "$out"/
+            fi
+          elif [[ "$status" == 403 || "$status" == 404 ]]; then
+            test ! -f "$out/market.csv"
+            printf 'mode,roster,binary_verified,marks,early_marks\nlive,73,0,0,0\n' > "$out/coverage.csv"
+          else
+            exit 1
+          fi
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cat "$out/source.csv" "$out/coverage.csv"
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive genuine Nov28 daily replay availability and verified evidence"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-nov28-daily-replay
+          path: results/C022/nov28-daily-replay/
