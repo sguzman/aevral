@@ -1,0 +1,84 @@
+name: C022 hourly short-range HRRR acquisition
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-hourly-hrrr.yml'
+      - 'campaigns/022-weather-market-edge/acquire-hourly-hrrr.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: train
+            days: "17 18 19"
+          - shard: calibration
+            days: "20 21 22"
+          - shard: assessment-a
+            days: "23 24 25"
+          - shard: assessment-b
+            days: "26 27"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned decoder
+        run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+      - name: Acquire fixed three-hour guidance
+        env:
+          SHARD: ${{ matrix.shard }}
+          DAYS: ${{ matrix.days }}
+        run: |
+          set -euo pipefail
+          out="results/C022/hourly-hrrr/$SHARD"
+          mkdir -p "$out"
+          read -ra days <<< "$DAYS"
+          python3 -B campaigns/022-weather-market-edge/acquire-hourly-hrrr.py \
+            --points campaigns/022-weather-market-edge/candidate-grid-points.csv \
+            --days "${days[@]}" --out "$out" | tee "$out/run.log"
+          test "$(wc -l < "$out/forecasts.csv")" = "$((120*${#days[@]}+1))"
+          (cd "$out" && sha256sum forecasts.csv source-manifest.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive hourly HRRR $SHARD"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-hrrr-${{ matrix.shard }}
+          path: results/C022/hourly-hrrr/${{ matrix.shard }}/
+          retention-days: 90
+  verify:
+    needs: acquire
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify union
+        run: |
+          set -euo pipefail
+          for d in results/C022/hourly-hrrr/*/; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          python3 -B - <<'PY'
+          import csv,datetime as dt,pathlib
+          root=pathlib.Path("results/C022/hourly-hrrr")
+          rows=[r for f in sorted(root.glob("*/forecasts.csv")) for r in csv.DictReader(f.open())]
+          manifest=[r for f in sorted(root.glob("*/source-manifest.csv")) for r in csv.DictReader(f.open())]
+          start=int(dt.datetime(2026,11,17,6,tzinfo=dt.timezone.utc).timestamp())
+          times=set(range(start,start+11*86400,3600))
+          cities={"san_francisco","los_angeles","las_vegas","miami","new_york_city"}
+          assert len(manifest)==264 and {int(r["target_utc_s"]) for r in manifest}==times
+          assert len(rows)==1320 and {(r["city"],int(r["target_utc_s"])) for r in rows}=={(c,t) for c in cities for t in times}
+          for r in rows:
+              t=int(r["target_utc_s"]);p=int(r["archive_published_utc_s"]);c=int(r["cycle_utc_s"])
+              assert t-c==10800 and p>=c and int(r["available_at_cutoff"])==int(p<=t-1800)
+          print("Verified all 264 fields and 1320 forecasts; available:",sum(int(r["available_at_cutoff"]) for r in rows))
+          PY
