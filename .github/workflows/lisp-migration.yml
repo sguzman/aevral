@@ -59,3 +59,9 @@ jobs:
           rustc --edition=2021 -O migration/recurrent-oracle.rs -o "$RUNNER_TEMP/recurrent-oracle"
           "$RUNNER_TEMP/recurrent-oracle" > "$RUNNER_TEMP/recurrent-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/recurrent-parity.lisp "$RUNNER_TEMP/recurrent-reference.txt"
+      - name: CPU convolution reference parity
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O migration/temporal-oracle.rs -o "$RUNNER_TEMP/temporal-oracle"
+          "$RUNNER_TEMP/temporal-oracle" > "$RUNNER_TEMP/temporal-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/temporal-parity.lisp "$RUNNER_TEMP/temporal-reference.txt"
