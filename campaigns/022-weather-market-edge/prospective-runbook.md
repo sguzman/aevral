@@ -21,8 +21,8 @@ Recommended trigger time: **12:15 CT**. The exact `issued_at_utc`, data cutoff, 
 1. The target date is today in America/Chicago.
 2. The same-day 12Z HRRR +7 object is available.
 3. The run starts at least five minutes before the 12:30 CT cutoff.
-4. All five cities have six or more observations published before cutoff.
-5. The HRRR field identity and last-modified timestamp are valid.
+4. All five cities have six or more observations published by the recorded issue timestamp.
+5. The HRRR field identity and last-modified timestamp are valid, and the HRRR object was published before the recorded issue timestamp.
 
 The issue workflow deliberately does **not** fetch market pairs. It filters observations and HRRR publication metadata to the actual issue timestamp, then commits the 40 forecast distributions and the full -50°F to 140°F strike-probability curve before cutoff. The recorded issue lead is preserved in every forecast and threshold-probability row. It refuses to overwrite an existing target date and refuses to push if the forecast commit misses the pre-cutoff margin. If the cutoff is missed, do not backdate; wait for the next target date.
 
