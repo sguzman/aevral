@@ -1,0 +1,10 @@
+kind,date,sha256,bytes,source_url
+pairs,20261122,b171a8e7f01b9491ffdac7530459e3d281cfc7cf9e91a401f4d436ac0faf7544,747061,https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_20261122.csv
+pairs,20261123,d06cd13c7bb68b305a215a931500005194be72c821a8cad8f02589bafca513f8,1153135,https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_20261123.csv
+pairs,20261124,312306632eab1b9035d3c7e4bfae87b9a40541e9297522de1762d9fe73985e07,1331205,https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_20261124.csv
+pairs,20261125,c32f3d0c34dbaa01f777763451967d9be24b9899bc0ea255b71dabcb40acda7d,1221501,https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_20261125.csv
+pairs,20261126,7150534fac39416d1642c19056256ec1619d7de68cfb459110b20d797aa3efcb,912851,https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_20261126.csv
+pairs,20261127,f72c868dcf1daba49d971faf6de5c481ab8497ad5d869454bc59b64273a11320,1020173,https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_20261127.csv
+pairs,20261128,05e070fe79e3fc15e538c56ea2aadf9578c7e8ed676968664ca78075f0d4eb58,865828,https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_20261128.csv
+prices,20261127,e16913fe5921165e33ef38f841c73d98147971517caf9d43c5b074fb3216ff64,2348545,https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_20261127.csv
+prices,20261128,0a84d32df6b9f3051262da990ad84ec4fb0ad9f5098e26b7fb641efb209f1d7a,2337384,https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_20261128.csv
