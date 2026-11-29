@@ -107,3 +107,31 @@ Calibration shard of [46218167631](https://github.com/sguzman/aevral/actions/run
 [Scoring implementation](score-hourly-hrrr.py), commit 8817e5fcb7f26ac5eff3d3f2903c464c13863441, freezes eight recipes before viewing scores: persistence, prior-day, 3-observation trend, raw HRRR with centered empirical calibration residuals, training city-bias HRRR with centered calibration residuals, half/full latest observed HRRR error correction, and regularized residual ridge (fixed penalty 5, intercept unpenalized). Ridge features: recent HRRR error, latest/trend/daily minus current forecast, CT hour sin/cos, fixed temperature scaling. Fit Nov17–19 CT with labels published by first calibration cutoff, calibrate Nov20–22 with labels published by first assessment cutoff; require minimum 48 rows per city per split. Same common causal predictor/label cohort across guidance recipes; missing or late data explicitly excluded. Score Nov23–26 and Nov27 separately, excluding already examined Nov27 13CT from market comparisons. The physical assessment includes all available Nov27 hours (not restricted to market subset). Join archived 16-model V3 market forecasts for Nov23–26 and original nine V1 forecasts for Nov27; no assumption of V3 Nov27 forecasts. Compare standalone and fixed 10/25/50% pools against identical market marks, report event-weighted Brier/logloss, plus contemporaneous max-feature-publication and 15-minute mark age subsets. No profit/execution claim.
 
 [Dependent scoring workflow](../../.github/workflows/c022-score-hourly-hrrr.yml), commit 0a57ba5f35d540b3cb5b20f45dd9b331772d954f, runs only after successful completion of the specific acquisition workflow (or manual dispatch). Checks all persisted input manifests and stores outputs in results/C022/hourly-hrrr-score. Newly written scorer has not yet executed; next verify acquisition and score run, then assess the guidance results. No recurring workflow schedule; no live orders.
+
+## 2026-11-29 morning — hourly HRRR acquisition and evaluation verified
+
+[Acquisition 46218167631](https://github.com/sguzman/aevral/actions/runs/46218167631): four shards and union verification all passed, 264 fields / 1,320 forecasts. [Scoring 46222794100](https://github.com/sguzman/aevral/actions/runs/46222794100) all steps passed (input evidence verification, evaluation, persisted outputs). [Original archive](../../results/C022/hourly-hrrr-score/). 4,784 physical prediction rows = 598 common targets times eight guidance recipes. Each city 69 training and 71 calibration targets. Assessment Nov23–26 all 480 targets; Nov27 118 targets (two missing eastern-city labels). All 997 exposed +350 additional market contracts matched; zero features published after historical marks; no executable positions. Original market metrics/scores exceed the repository reader's size limit (5.65/18.48 MB).
+
+Independent JS reproduction from the ten source CSVs: [script](reproduce-hourly-hrrr.mjs) commit 777c997c364f200873387cc0256e9dbf5c6f0dab; [compact aggregate metrics](../../results/C022/hourly-hrrr-compact/market.csv) dbdce7fa5712199015cd0aa45d7122933b84c517; [date blocks](../../results/C022/hourly-hrrr-compact/date-blocks.csv) ec85ce8647908ef0273d7196f05d8575d6d75f01. All three read back exactly. Numerical core executed and reproduced ALL 4,784 archived point means and CRPS values exactly (maximum difference zero); original latest feature pub and actual label identities match. Standalone CLI wrapper not separately executed. Compact reproduction evaluates eight new recipes and their pools, market, and previously selected V1 per-city blends; not all V3 recipes (original full CI archive includes them). Reuses prior fixed candidates; numerical scoring is event-weighted. Fee 2c, min 5c net modeled EV, one mark-price hypothetical unit per city-hour; no execution claim.
+
+| City | Best Nov23–26 physical | MAE F | Best Nov27 physical | MAE F |
+|---|---|---:|---|---:|
+| SF | HRRR ridge | .74383803 | HRRR full recent error | .58333333 |
+| LA | HRRR ridge | .86619718 | HRRR half recent error | 1.37441315 |
+| Vegas | HRRR ridge | 1.06059272 | HRRR half recent error | 1.06396714 |
+| Miami | HRRR ridge | 1.18427230 | HRRR full recent error | 1.87385181 |
+| NYC | trend3 | 1.19967723 | persistence | 1.08756889 |
+
+Different physical periods vs V1–V3; no directly paired improvement claim across those periods. NYC raw guidance training bias +6.12346 F warrants grid representativeness investigation if pursuing NYC.
+
+Market: overall new best HRRR ridge 10% blend .12503308/.41078248 vs market .12463945/.40973495; on Nov27 .13644744/.43615162 vs .13720097/.43893512, but negative hypothetical proxy net both periods. City-level selection on exposed Nov23–26 and transfer unchanged to additional Nov27 (already exposed to earlier zoo, not independent future evidence):
+
+| City | Exposed best new recipe | Market Brier | Candidate Brier | Nov27 market | Nov27 same candidate |
+|---|---|---:|---:|---:|---:|
+| Vegas | daily 25% (official-cohort residuals, not HRRR) | .13402219 | .12371229 | .12065731 | .10745953 |
+| LA | HRRR half error 25% | .12388607 | .11606705 | .19094269 | .20008247 |
+| Miami | trend3 10% | .13802166 | .13750000 | .14065185 | .13958047 |
+| NYC | trend3 10% | .09319281 | .09347386 | .13336458 | .13396973 |
+| SF | HRRR bias 25% | .13558803 | .13210069 | .10324251 | .10209722 |
+
+SF bias blend improves Brier and log loss on both periods; 4/5 date wins on Brier; hypothetical mark-based net +.61 (37 signals) and +.72 (10), exposed/additional. On fresh15 subset exposed Brier .16889572 vs market .16721400 (worse), additional .14416139 vs .15637500 (better, only 11 contracts), net +.78/+ .99, 24/2 signals. Keep as exploratory secondary candidate. Vegas prior frozen daily50 remains stronger than new daily25 on all-mark Brier both periods; new daily25 wins 4/5 dates but is a retrospective selection, and loses on Nov27 fresh15 (only seven contracts). No validated edge. Next obtain fresh historical Nov28 (and subsequent eligible dates) exact-settlement/matched-mark evidence if available, evaluate frozen SF HRRR-bias25 and prior Vegas daily50 without retuning, and avoid endless optimization on exposed Nov23–27. Then proceed with daily high/low candidate campaign per opportunity queue. All paper-only, no actual orders; no mandatory 30-day wait.
