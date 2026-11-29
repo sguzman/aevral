@@ -27,7 +27,9 @@ fn load(path:&Path,data:&mut Data,official:bool){
         let k:f64=r[ki].parse::<f64>().unwrap()/if official{100.}else{1.};
         let temp=(k-273.15)*1.8+32.;
         let label:f64=r[yi].parse().unwrap();
-        assert!(pubtime>=t && temp.is_finite() && (temp.round()-label).abs()<1e-9);
+        let num=9*((k*100.).round() as i64-27315)+16000;
+        let rounded=num.signum()*((num.abs()+250)/500);
+        assert!(pubtime>=t && temp.is_finite() && rounded as f64==label);
         assert!(data.entry(r[ci].into()).or_default().insert(t,Obs{pubtime,temp,label}).is_none());
     }
 }
