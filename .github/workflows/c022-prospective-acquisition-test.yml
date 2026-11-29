@@ -99,10 +99,7 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/c022-acquisition-skip-market-20261127"
-          python3 -B campaigns/022-weather-market-edge/acquire-prospective.py \
-            --target-date 20261127 \
-            --points campaigns/022-weather-market-edge/candidate-grid-points.csv \
-            --historical-test --skip-market --out "$out"
+          python3 -B campaigns/022-weather-market-edge/acquire-prospective.py --target-date 20261127 --points campaigns/022-weather-market-edge/candidate-grid-points.csv --historical-test --skip-market --out "$out"
           python3 -B - "$out" <<'PY'
           import csv, pathlib, sys
           root = pathlib.Path(sys.argv[1])
