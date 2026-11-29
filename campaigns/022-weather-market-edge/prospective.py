@@ -257,6 +257,15 @@ def main():
             raise ValueError(f"invalid paired transaction mark for {row['contract']}")
         marks.append({**row, "mark_age_seconds": int(age)})
 
+    threshold_rows = []
+    for (city, model, variant), draws in distributions.items():
+        for strike in range(-50, 141):
+            threshold_rows.append({
+                "city": city, "local_date": day, "target_utc_s": target,
+                "model": model, "variant": variant, "strike_f": strike,
+                "model_yes_probability": f"{carousel.market_probability(draws, strike):.8f}",
+            })
+
     probability_rows = []
     for mark in marks:
         strike = int(mark["strike_f"])
@@ -311,6 +320,10 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "forecasts.csv", forecast_rows, list(forecast_rows[0]))
+    write_csv(out / "threshold-probabilities.csv", threshold_rows, [
+        "city", "local_date", "target_utc_s", "model", "variant", "strike_f",
+        "model_yes_probability",
+    ])
     probability_fields = [
         "city", "local_date", "model", "variant", "contract", "strike_f",
         "model_yes_probability", "transaction_yes_mark", "transaction_no_mark",
@@ -332,10 +345,12 @@ def main():
         "historical_hrrr_sha256": digest(args.historical_hrrr),
         "target_hrrr_sha256": digest(args.target_hrrr),
         "marks_sha256": digest(args.marks),
-        "model_variants": 8, "cities": 5, "executable_positions": 0,
+        "model_variants": 8, "cities": 5, "threshold_min_f": -50,
+        "threshold_max_f": 140, "executable_positions": 0,
     }]
     write_csv(out / "run-metadata.csv", metadata, list(metadata[0]))
     print(f"C022 {mode}: {len(forecast_rows)} forecast distributions, "
+          f"{len(threshold_rows)} locked strike probabilities, "
           f"{len(probability_rows)} transaction-mark comparisons, "
           f"{len(signal_rows)} proxy signal rows; executable positions=0")
 
