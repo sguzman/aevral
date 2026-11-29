@@ -1,0 +1,5 @@
+ace408d4e26dbaf38f470a1b27197a3a09532ec59a3ee2a410632614a20fb83f  ./market-event-scores.csv
+7107348923f321e2a3df2a567c645518d63fb5762cfede375d571a9f89366e6b  ./market-metrics.csv
+3e08c71ab595421e6fc91d2b5b02e64c403185d3c5d004b6006238e4057fb23a  ./physical-metrics.csv
+c0002090f9f5127f6c4af4095dd2b147e73b50dad2ad3d6428dc80a796693ec5  ./test-predictions.csv
+a1ca87bd3547ad50910203a35082d6f582797549719ad5702ea74ef6f1ecfe32  ./transaction-price-sensitivity.csv

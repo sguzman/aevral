@@ -1,0 +1,3 @@
+model,source,city_days,contracts,event_mean_brier,event_mean_log_loss
+HRRR_12z_f07,calibrated_model,25,93,0.20580452,0.59885132
+HRRR_12z_f07,transaction_mark,25,93,0.07865114,0.29675283
