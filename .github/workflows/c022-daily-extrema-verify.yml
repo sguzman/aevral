@@ -1,0 +1,38 @@
+name: C022 verify daily extrema labels
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-daily-extrema-verify.yml'
+      - 'campaigns/022-weather-market-edge/verify-daily-extrema.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source evidence and strict settlements
+        run: |
+          set -euo pipefail
+          (cd results/C022/nov28-check && sha256sum -c EVIDENCE.sha256)
+          (cd results/C022/daily-extrema-discovery && sha256sum -c EVIDENCE.sha256)
+          out=results/C022/daily-extrema-verified
+          mkdir -p "$out"
+          python3 -B campaigns/022-weather-market-edge/verify-daily-extrema.py results/C022/daily-extrema-discovery "$out" | tee "$out/run.log"
+          (cd "$out" && sha256sum *.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive verified daily extrema and strict binary payouts"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-daily-extrema-verified
+          path: results/C022/daily-extrema-verified/
+          retention-days: 90
