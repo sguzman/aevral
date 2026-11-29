@@ -70,6 +70,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target-date", required=True, help="YYYYMMDD")
     parser.add_argument("--issue-dir", required=True)
+    parser.add_argument("--historical-test", action="store_true",
+                        help="historical CI only; never label the result prospective")
     args = parser.parse_args()
 
     day = args.target_date
@@ -79,7 +81,7 @@ def main():
     cutoff_dt = target_dt - dt.timedelta(minutes=30)
     target, cutoff = int(target_dt.timestamp()), int(cutoff_dt.timestamp())
     now = dt.datetime.now(UTC)
-    if now.timestamp() < cutoff:
+    if not args.historical_test and now.timestamp() < cutoff:
         raise ValueError("market marks can only be captured after the 12:30 CT cutoff")
 
     issue_dir = Path(args.issue_dir)
@@ -90,13 +92,20 @@ def main():
     subprocess.run(["sha256sum", "-c", "EVIDENCE.sha256"], cwd=issue_dir, check=True)
     issue = read_one(issue_dir / "issue-metadata.csv")
     forecast = read_one(issue_dir / "run-metadata.csv")
-    if issue["mode"] != "prospective_issue" or issue["market_capture_mode"] != "deferred_until_after_cutoff":
-        raise ValueError("forecast package was not issued with the deferred-market protocol")
-    if forecast["mode"] != "prospective_issue" or int(issue["target_utc_s"]) != target:
-        raise ValueError("forecast package target/mode mismatch")
-    issued = dt.datetime.fromisoformat(issue["issued_at_utc"].replace("Z", "+00:00")).astimezone(UTC)
-    if issued.timestamp() > cutoff - 300:
-        raise ValueError("forecast was not locked at least five minutes before cutoff")
+    if args.historical_test:
+        expected_mode = "historical_dry_run_not_a_prospective_forecast"
+        if issue["mode"] != expected_mode or forecast["mode"] != expected_mode:
+            raise ValueError("historical market-capture test requires a non-prospective dry-run package")
+    else:
+        if issue["mode"] != "prospective_issue" or issue["market_capture_mode"] != "deferred_until_after_cutoff":
+            raise ValueError("forecast package was not issued with the deferred-market protocol")
+        if forecast["mode"] != "prospective_issue":
+            raise ValueError("forecast package is not a prospective issue")
+        issued = dt.datetime.fromisoformat(issue["issued_at_utc"].replace("Z", "+00:00")).astimezone(UTC)
+        if issued.timestamp() > cutoff - 300:
+            raise ValueError("forecast was not locked at least five minutes before cutoff")
+    if int(issue["target_utc_s"]) != target:
+        raise ValueError("forecast package target mismatch")
 
     out = issue_dir / "market-evaluation"
     if out.exists() and any(out.iterdir()):
