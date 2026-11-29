@@ -94,3 +94,30 @@ jobs:
           assert all(r["status"] == "transaction_proxy_only_not_executable" for r in probabilities)
           print(f"end-to-end dry-run passed: {len(forecasts)} distributions, {len(probabilities)} comparisons, {len(signals)} proxy-only rows")
           PY
+
+      - name: Verify deferred-market issue package metadata
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/c022-acquisition-skip-market-20261127"
+          python3 -B campaigns/022-weather-market-edge/acquire-prospective.py \\
+            --target-date 20261127 \\
+            --points campaigns/022-weather-market-edge/candidate-grid-points.csv \\
+            --historical-test --skip-market --out "$out"
+          python3 -B - "$out" <<'PY'
+          import csv, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          def rows(name):
+              with (root / name).open(newline="") as stream:
+                  return list(csv.DictReader(stream))
+          issue = rows("issue-metadata.csv")
+          marks = rows("marks.csv")
+          coverage = rows("market-coverage.csv")
+          assert len(issue) == 1
+          assert issue[0]["market_capture_mode"] == "deferred_until_after_cutoff"
+          assert issue[0]["executable_quotes"] == "0"
+          assert issue[0]["executable_positions"] == "0"
+          assert len(marks) == 0
+          assert len(coverage) == 5
+          assert all(r["status"] == "deferred_until_after_cutoff_capture" for r in coverage)
+          print("deferred-market issue package audit passed: five cities, no pre-cutoff market data, zero executable positions")
+          PY
