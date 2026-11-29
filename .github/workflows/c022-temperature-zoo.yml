@@ -1,0 +1,49 @@
+name: C022 RTMA temperature-only model zoo
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-temperature-zoo.yml'
+      - 'src/bin/c022_temperature_zoo.rs'
+      - 'campaigns/022-weather-market-edge/score-temperature-zoo.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify input evidence and test Rust adapter
+        run: |
+          set -euo pipefail
+          for d in results/C022/rtma-history/*/; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          (cd results/C022/cohort && sha256sum -c EVIDENCE.sha256)
+          (cd results/C022/hourly-market-screen-v2 && sha256sum -c EVIDENCE.sha256)
+          cargo test --locked --bin c022_temperature_zoo
+          cargo build --locked --release --bin c022_temperature_zoo
+      - name: Fit frozen recipes and evaluate historical targets
+        run: |
+          set -euo pipefail
+          out=results/C022/temperature-zoo
+          mkdir -p "$out"
+          target/release/c022_temperature_zoo results/C022/rtma-history results/C022/cohort/observations.csv results/C022/hourly-market-screen-v2/matched-marks.csv "$out"
+          python3 -B campaigns/022-weather-market-edge/score-temperature-zoo.py "$out" | tee "$out/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist evidence
+        run: |
+          set -euo pipefail
+          git add results/C022/temperature-zoo
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive frozen C022 temperature model zoo results"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-temperature-zoo
+          path: results/C022/temperature-zoo/
+          retention-days: 90
