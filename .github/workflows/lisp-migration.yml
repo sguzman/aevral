@@ -126,7 +126,7 @@ jobs:
           sed -n '/^struct Rng/,/^fn train/{ /^fn train/d; p; }' src/features/tournament/neural.rs > "$AEVRAL_ORACLE_DIR/order.rs"
           { echo 'use std::collections::BTreeSet;'; sed -n '/^const GRID:/,/^pub fn request/{ /^pub fn request/d; p; }' src/features/tournament/optimization.rs | sed 's|../../../campaigns/012-optimization/candidate-grid.csv|candidate-grid.csv|'; } > "$AEVRAL_ORACLE_DIR/candidate.rs"
           sed -n '/^pub fn early_split/,/^\/\/\/ Only/{ /^\/\/\/ Only/d; p; }' src/features/tournament/optimization.rs > "$AEVRAL_ORACLE_DIR/split.rs"
-          sed -n '/^#\[derive(Clone,Copy,Debug,PartialEq)\]/,/^\/\/\/ Reusable/{ /^\/\/\/ Reusable/d; p; }' src/features/tournament/neural/optimization.rs > "$AEVRAL_ORACLE_DIR/optimization.rs"
+          sed -n '/^#\[derive(Clone,Copy,Debug,PartialEq)\]/,/^\/\/\/ Reusable/{ /^\/\/\/ Reusable/d; p; }' src/features/tournament/neural/optimization.rs | sed 's/pub(super)/pub(crate)/g' > "$AEVRAL_ORACLE_DIR/optimization.rs"
           rustc --edition=2021 -O migration/optimization-oracle.rs -o "$RUNNER_TEMP/optimization-oracle"
           "$RUNNER_TEMP/optimization-oracle" > "$RUNNER_TEMP/optimization-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/optimization-parity.lisp "$RUNNER_TEMP/optimization-reference.txt"
