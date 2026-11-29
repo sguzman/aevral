@@ -8,10 +8,9 @@ Status: prepared before the first live prospective issue. This lock supplements,
 - Window: 30 consecutive calendar days from that first successful issue date. Missing issue days remain missing; they are never backfilled.
 - Target: 13:00 America/Chicago (19:00 UTC), across the five locked cities.
 - Forecast cutoff: 12:30 CT (18:30 UTC).
-- The issue timestamp and actual target lead are recorded. The recommended 12:15 CT trigger produces roughly a 45-minute forecast horizon; the closing transaction-mark benchmark is captured at 12:30 CT (30 minutes before target). This is deliberately an earlier forecast versus the later closing market, not an equal-time 30-minute comparison. Report actual lead seconds from the committed package.
-- Issue trigger is manual. The same-day 12Z HRRR +7 field must be published; the workflow must start at least five minutes before cutoff and commit the forecast before cutoff.
-- Feature data is frozen as of the recorded `issued_at_utc` timestamp, not merely the later 12:30 CT market cutoff. Any observation published after issue time is excluded even if it arrives before cutoff. The 12:15 CT recommended issue gives a 45-minute forecast lead.
-- The production data cutoff is the recorded issue timestamp: no target-day observation published later than issuance may enter the forecast. The same-day HRRR field must also have been published before issuance.
+- The exact `issued_at_utc`, `data_cutoff_utc_s`, and `issue_lead_seconds` are recorded. All target-day features must have been published no later than the recorded issue timestamp; later observations are excluded even if they arrive before the 12:30 CT market cutoff. The same-day HRRR 12Z+7 field must also have been published before issuance.
+- The issue trigger is manual. The workflow must start at least five minutes before the 12:30 CT cutoff and commit the forecast before cutoff.
+- The recommended 12:15 CT trigger gives roughly a 45-minute model horizon to the 13:00 target; the closing transaction-mark benchmark is captured at 12:30 CT (30 minutes before target). This is deliberately an earlier forecast versus the later closing market, not an equal-time 30-minute comparison. Report the actual lead seconds from the committed package.
 - The forecast package is immutable after issue. Market marks and eventual outcomes are stored in separate subdirectories/workflows.
 
 ## Frozen model set
