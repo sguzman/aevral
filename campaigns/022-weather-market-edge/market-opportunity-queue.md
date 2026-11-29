@@ -71,3 +71,8 @@ No evening HRRR, P13, other neural zoo, market scores or new live forecasts were
 3. Daily high/low: inventory Honolulu archives, current Robinhood Phoenix/LA/Seattle/Chicago and other already-trained locations; Singapore cross-venue candidate. Use target-specific models, exact settlement definitions and matched data. Keep Honolulu historical-only until listing verified.
 4. Non-weather queue remains ERCOT peak demand, TSA screenings, gasoline, initial/continuing jobless claims, then CPI/PCE and macro. Verify series/settlement/vintages and market-price history before training.
 5. Durable deliverables: registry of venue/series/city/target/rule version, per-hour/lead model scores, matched market benchmarks and ranked evidence-backed research leads; reject unpromising candidates quickly. User approval for expanding execution beyond current scope; roadmap itself is planning authorization only.
+
+
+### All-hour physical screening checkpoint
+
+[All-hour exploratory report](hourly-screen.md) and [720-row metrics](../../results/C022/hourly-screen/physical-metrics.csv) archived. SF leads all-hour mean MAE (1.092361 F), with 19/24 hourly post-hoc minima below 1 F. Prioritize SF research; retain other cities as controls. Four exposed test dates only; no all-hour market comparison or proof of edge yet. Next: expand market/settlement coverage and applicable model zoo, with chronological holdout and matched price benchmarks.
