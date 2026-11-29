@@ -95,3 +95,9 @@ jobs:
           rustc --edition=2021 -O migration/state-mixture-oracle.rs -o "$RUNNER_TEMP/state-mixture-oracle"
           "$RUNNER_TEMP/state-mixture-oracle" > "$RUNNER_TEMP/state-mixture-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/state-mixture-parity.lisp "$RUNNER_TEMP/state-mixture-reference.txt"
+      - name: CPU structured network reference parity
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O migration/structured-oracle.rs -o "$RUNNER_TEMP/structured-oracle"
+          "$RUNNER_TEMP/structured-oracle" > "$RUNNER_TEMP/structured-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/structured-parity.lisp "$RUNNER_TEMP/structured-reference.txt"
