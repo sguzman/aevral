@@ -182,6 +182,13 @@ def main():
         "target_utc_s": target, "cutoff_utc_s": cutoff,
         "published_after_cutoff": True,
         "quotes_available": False, "executable_positions": 0,
+    }, {
+        "source": "market-capture-script", "url": "campaigns/022-weather-market-edge/capture-market-marks.py",
+        "http_status": "", "bytes": Path(__file__).stat().st_size,
+        "sha256": sha256(Path(__file__).read_bytes()),
+        "last_modified_utc": "", "fetched_at_utc": now.isoformat().replace("+00:00", "Z"),
+        "target_utc_s": target, "cutoff_utc_s": cutoff,
+        "published_after_cutoff": "", "quotes_available": False, "executable_positions": 0,
     }]
     write_csv(out / "marks.csv", marks, [
         "contract", "city", "target_utc_s", "strike_f", "lead_minutes",
