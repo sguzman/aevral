@@ -1,0 +1,6 @@
+city,latitude,longitude,ndfd_i,ndfd_j,point_status,source_url
+las_vegas,36.1686,-115.1568,564,650,third_party_candidate,https://www.wethr.net/rtma/las-vegas
+miami,25.7619,-80.2126,1870,169,third_party_candidate,https://www.wethr.net/rtma/miami
+los_angeles,34.0532,-118.2459,438,575,third_party_candidate,https://www.wethr.net/rtma/losangeles
+new_york_city,40.7141,-74.0129,2010,857,official_cftc_terms,https://www.cftc.gov/filings/ptc/ptc11192656037.pdf
+san_francisco,37.7723,-122.4095,321,766,third_party_candidate,https://www.wethr.net/rtma/sanfrancisco

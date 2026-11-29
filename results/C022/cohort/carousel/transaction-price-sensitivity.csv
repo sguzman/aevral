@@ -1,0 +1,7 @@
+model,fee_per_contract,threshold_edge,source,candidate_city_days,candidate_contracts,sum_expected_value,realized_pnl_sensitivity,max_drawdown_sensitivity,executable_positions
+persistence,0.00,0.05,paired_transaction_proxy_not_quote,25,25,11.630000,1.430000,1.170000,0
+persistence,0.02,0.05,paired_transaction_proxy_not_quote,25,25,11.130000,0.930000,1.450000,0
+trend3,0.00,0.05,paired_transaction_proxy_not_quote,24,24,9.590000,-1.060000,1.320000,0
+trend3,0.02,0.05,paired_transaction_proxy_not_quote,24,24,9.110000,-1.540000,1.540000,0
+trend6,0.00,0.05,paired_transaction_proxy_not_quote,24,24,11.690000,2.140000,0.820000,0
+trend6,0.02,0.05,paired_transaction_proxy_not_quote,22,22,11.120000,1.920000,0.920000,0

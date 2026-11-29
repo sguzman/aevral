@@ -1,0 +1,54 @@
+name: C022 verify point-in-time HRRR and RTMA grid points
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-guidance.yml'
+      - 'campaigns/022-weather-market-edge/acquire-verify-guidance.py'
+      - 'campaigns/022-weather-market-edge/candidate-grid-points.csv'
+      - 'campaigns/022-weather-market-edge/carousel-lock.md'
+      - 'campaigns/022-weather-market-edge/validate_hrrr_inventory.py'
+      - 'results/C022/source/hrrr-availability.csv'
+      - 'results/C022/cohort/observations.csv'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  guidance:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned ecCodes Python binding
+        run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+      - name: Acquire indexed HRRR fields and verify exact RTMA points
+        run: |
+          set -euo pipefail
+          python3 -B campaigns/022-weather-market-edge/validate_hrrr_inventory.py \
+            results/C022/source/hrrr-availability.csv
+          out=results/C022/guidance
+          mkdir -p "$out"
+          python3 -B campaigns/022-weather-market-edge/acquire-verify-guidance.py \
+            --inventory results/C022/source/hrrr-availability.csv \
+            --points campaigns/022-weather-market-edge/candidate-grid-points.csv \
+            --observations results/C022/cohort/observations.csv \
+            --cache-dir "$RUNNER_TEMP/c022-grib-cache" \
+            --out "$out" --verify-remote
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then
+            echo 'C022 guidance evidence is unchanged.'
+            exit 0
+          fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Preserve C022 HRRR guidance and RTMA point verification'
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-guidance-verification
+          path: results/C022/guidance/
+          retention-days: 90

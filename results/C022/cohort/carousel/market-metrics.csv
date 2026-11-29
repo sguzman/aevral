@@ -1,0 +1,7 @@
+model,source,city_days,contracts,event_mean_brier,event_mean_log_loss
+persistence,model,25,93,0.17965571,1.00035152
+persistence,transaction_mark,25,93,0.07865114,0.29675283
+trend3,model,25,93,0.23176238,0.69377532
+trend3,transaction_mark,25,93,0.07865114,0.29675283
+trend6,model,25,93,0.17925595,1.07385169
+trend6,transaction_mark,25,93,0.07865114,0.29675283

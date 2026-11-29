@@ -5,35 +5,18 @@ on:
       - '.github/workflows/c022-depth-probe.yml'
 permissions:
   contents: write
-  actions: read
 jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
-      - name: Verify source probe and examine historical depth without model scoring
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify durable source evidence and examine historical depth without model scoring
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15276267715/zip" > source.zip
-          echo '5f707c3efb5de127012004bbfe36ce0993d944974d7bc7caa9ca470327ebea06  source.zip' | sha256sum -c -
-          unzip -q source.zip -d source
-          (cd source && sha256sum -c SHA256SUMS)
           out=results/C022/source
-          mkdir -p "$out" depth
-          cp source/inventory.csv source/SHA256SUMS "$out/"
-          cp source/raw/hourly-terms.pdf "$out/"
-          rev=$(jq -er '.nodes.nixpkgs.locked.rev' flake.lock)
-          nix shell "github:NixOS/nixpkgs/$rev#poppler-utils" --command pdftotext -layout source/raw/hourly-terms.pdf "$out/hourly-terms.txt"
-          test -s "$out/hourly-terms.txt"
-          for f in source/raw/*-index.html source/raw/*-20261127.csv; do
-            case "$f" in *pairs-*|*prices-*|*summary-*) continue;; esac
-            echo "=== $f"; cat "$f"; echo
-          done > "$out/settlement-schema.txt"
-          cp source/raw/{rtma-index.txt,hrrr-index.txt} "$out/"
+          (cd "$out" && sha256sum -c EVIDENCE.sha256)
+          mkdir -p depth
           printf 'date,http_status,bytes,sha256,matching_pairs,13ct_pairs,13ct_contracts,13ct_city_hours\n' > "$out/depth.csv"
           for day in $(seq 0 60); do
             d=$(date -u -d "2026-11-27 -$day days" +%Y%m%d)
@@ -47,10 +30,20 @@ jobs:
             echo "$d,$code,$bytes,$digest,$counts" | tee -a "$out/depth.csv"
           done
           # Preserve a narrow sample of the paired transaction schema, not daily end prices as pre-cutoff predictors.
-          { head -n 1 source/raw/pairs-20261127.csv; grep -E ',HRU(LAS|MIA|LAX|LGA|SFO)_[0-9]{6}13_' source/raw/pairs-20261127.csv | head -n 20 || true; } > "$out/pair-sample.csv"
-          { head -n 1 source/raw/prices-20261127.csv; grep -E '^HRU(LAS|MIA|LAX|LGA|SFO)_[0-9]{6}13_' source/raw/prices-20261127.csv | head -n 20 || true; } > "$out/price-sample.csv"
+          curl -LsS --connect-timeout 8 --max-time 25 --max-filesize 25000000 -o depth/pairs-20261127.csv https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_20261127.csv
+          curl -LsS --connect-timeout 8 --max-time 25 --max-filesize 25000000 -o depth/prices-20261127.csv https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_20261127.csv
+          expected=$(awk -F, '$1=="pairs-20261127.csv"{print $5}' "$out/inventory.csv")
+          echo "$expected  depth/pairs-20261127.csv" | sha256sum -c -
+          expected=$(awk -F, '$1=="prices-20261127.csv"{print $5}' "$out/inventory.csv")
+          echo "$expected  depth/prices-20261127.csv" | sha256sum -c -
+          { head -n 1 depth/pairs-20261127.csv; grep -E ',HRU(LAS|MIA|LAX|LGA|SFO)_[0-9]{6}13_' depth/pairs-20261127.csv | head -n 20 || true; } > "$out/pair-sample.csv"
+          { head -n 1 depth/prices-20261127.csv; grep -E '^HRU(LAS|MIA|LAX|LGA|SFO)_[0-9]{6}13_' depth/prices-20261127.csv | head -n 20 || true; } > "$out/price-sample.csv"
           (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
           git add "$out"
+          if git diff --cached --quiet; then
+            echo 'No new C022 source-depth evidence to commit.'
+            exit 0
+          fi
           git config user.name aevral-ci
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Preserve C022 settlement terms schema and market history depth"

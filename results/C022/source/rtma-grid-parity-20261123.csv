@@ -1,0 +1,6 @@
+city,local_date,point_status,i,j,k,analysis_kelvin,analysis_f,rounded_resolution_f,official_resolution_f,parity
+las_vegas,20261123,third_party_candidate,564,650,1524814,288.26000000,59.19800000,59,59,match
+miami,20261123,third_party_candidate,1870,169,398175,298.98000000,78.49400000,78,78,match
+los_angeles,20261123,third_party_candidate,438,575,1348813,291.12000000,64.34600000,64,64,match
+new_york_city,20261123,official_cftc_terms,2010,857,2011675,291.68000000,65.35400000,65,65,match
+san_francisco,20261123,third_party_candidate,321,766,1796591,284.71000000,52.80800000,53,53,match

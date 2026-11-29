@@ -16,3 +16,16 @@ jobs:
         run: cargo run --locked --release -- smoke
       - name: Acquisition script syntax
         run: bash -n scripts/fetch-ksea.sh
+      - name: C022 source evidence and carousel reproducibility
+        run: |
+          set -euo pipefail
+          (cd results/C022/cohort && sha256sum -c EVIDENCE.sha256)
+          python3 -B campaigns/022-weather-market-edge/validate_hrrr_inventory.py \
+            results/C022/source/hrrr-availability.csv
+          mkdir -p /tmp/c022-carousel-ci
+          PYTHONDONTWRITEBYTECODE=1 python3 -B campaigns/022-weather-market-edge/carousel.py \
+            --observations results/C022/cohort/observations.csv \
+            --marks results/C022/cohort/marks.csv \
+            --outcomes results/C022/cohort/outcomes.csv \
+            --out /tmp/c022-carousel-ci | tee /tmp/c022-carousel-ci/run.log
+          diff -r /tmp/c022-carousel-ci results/C022/cohort/carousel

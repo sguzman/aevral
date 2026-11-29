@@ -29,8 +29,9 @@ ARGIND>=3{
  if(FNR==1){if($0!="event_contract,subtype,expiration_date,date,start_price,high_price,low_price,end_price,settlement_price,pair_quantity,open_interest,vwap")die("price header");next}
  if(!($1 in roster))next
  if(!match(FILENAME,/prices-(202611[0-9]{2})\.csv$/,b))die("price filename")
- # Require a subsequent reporting date, not the expiry-day closing mark.
- day=strftime("%Y%m%d",target_time[$1],1)+1
+ # The daily archive records settlement_price on the contract's local expiry
+ # date. It is used only as payout evidence, never as a pre-cutoff predictor.
+ day=strftime("%Y%m%d",target_time[$1],1)
  if(b[1]+0!=day)next
  if(utc($3)!=target_time[$1])die("price expiry")
  if($2!="YES"&&$2!="NO")die("side")

@@ -5,9 +5,10 @@ on:
       - '.github/workflows/c022-normalize.yml'
       - 'campaigns/022-weather-market-edge/normalize.awk'
       - 'campaigns/022-weather-market-edge/market-cohort.awk'
+      - 'campaigns/022-weather-market-edge/carousel.py'
+      - 'campaigns/022-weather-market-edge/carousel-lock.md'
 permissions:
   contents: write
-  actions: read
 jobs:
   normalize:
     runs-on: ubuntu-latest
@@ -15,20 +16,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify and normalize frozen source observations and market marks
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15276468867/zip" > cohort.zip
-          echo '676a1ae3989a536d0e3de48f8338cf4f024052a5b20dda3762fff16b9486328f  cohort.zip' | sha256sum -c -
-          unzip -q cohort.zip -d archive
           (cd results/C022/cohort-probe && sha256sum -c EVIDENCE.sha256)
           out=results/C022/cohort
-          mkdir -p "$out" prices
+          mkdir -p "$out" prices settlement
           files=()
           while IFS=, read -r city day code bytes digest; do
             [[ "$city" == city || "$code" != 200 ]] && continue
-            f="archive/settlement/$city-$day.csv"
+            f="settlement/$city-$day.csv"
+            url="https://data.forecastex.com/supplemental_data/weather/$city/fex_hourly_temperatures_${city}_$day.csv"
+            fetched=$(curl -LsS --connect-timeout 6 --max-time 15 --max-filesize 100000 -o "$f" -w '%{http_code}' "$url")
+            test "$fetched" = 200
+            actual_bytes=$(wc -c < "$f")
+            test "$((actual_bytes))" = "$bytes"
             echo "$digest  $f" | sha256sum -c -
             files+=("$f")
           done < results/C022/cohort-probe/settlement-inventory.csv
@@ -36,7 +37,7 @@ jobs:
           gawk -f campaigns/022-weather-market-edge/normalize.awk "${files[@]}" > "$out/observations.csv"
           printf 'date,status,bytes,sha256\n' > "$out/price-inventory.csv"
           pricefiles=()
-          for d in 20261124 20261125 20261126 20261127 20261128; do
+          for d in 20261123 20261124 20261125 20261126 20261127 20261128; do
             f="prices/prices-$d.csv"
             code=$(curl -LsS --connect-timeout 8 --max-time 30 --max-filesize 25000000 -o "$f" -w '%{http_code}' "https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_$d.csv") || code=transport_error
             bytes=0; digest=missing
@@ -44,15 +45,24 @@ jobs:
             echo "$d,$code,$bytes,$digest" | tee -a "$out/price-inventory.csv"
             if [[ "$code" == 200 ]]; then pricefiles+=("$f"); fi
           done
-          test "${#pricefiles[@]}" -ge 1
           gawk -v marks="$out/marks.csv" -v outcomes="$out/outcomes.csv" -f campaigns/022-weather-market-edge/market-cohort.awk "$out/observations.csv" results/C022/cohort-probe/marks.csv "${pricefiles[@]}" | tee "$out/coverage.log"
           for f in "$out/marks.csv" "$out/outcomes.csv"; do
             { head -n 1 "$f"; tail -n +2 "$f" | LC_ALL=C sort; } > "$f.sorted"
             mv "$f.sorted" "$f"
           done
           echo "normalized_hours,$(($(wc -l < "$out/observations.csv")-1))" | tee -a "$out/coverage.log"
+          mkdir -p "$out/carousel"
+          PYTHONDONTWRITEBYTECODE=1 python3 campaigns/022-weather-market-edge/carousel.py \
+            --observations "$out/observations.csv" \
+            --marks "$out/marks.csv" \
+            --outcomes "$out/outcomes.csv" \
+            --out "$out/carousel" | tee "$out/carousel/run.log"
           (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
           git add "$out"
+          if git diff --cached --quiet; then
+            echo 'No new C022 cohort or evaluation evidence to commit.'
+            exit 0
+          fi
           git config user.name aevral-ci
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Preserve timestamp-normalized settlement observations and verified market cohort"

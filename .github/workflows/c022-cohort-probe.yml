@@ -5,7 +5,6 @@ on:
       - '.github/workflows/c022-cohort-probe.yml'
 permissions:
   contents: write
-  actions: read
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -13,20 +12,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify market archive and discover settlement files
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15276617967/zip" > depth.zip
-          echo '66d74eeb040e8980625cf01bcb0c7f5bedf7c343f9455d3fc2798fd5f40286ca  depth.zip' | sha256sum -c -
-          unzip -q depth.zip -d archive
           out=results/C022/cohort-probe
-          mkdir -p "$out" settlement
+          mkdir -p "$out" settlement archive/depth
           (cd results/C022/source && sha256sum -c EVIDENCE.sha256)
           while IFS=, read -r day code bytes digest rest; do
             [[ "$day" == date ]] && continue
             test "$code" = 200
-            echo "$digest  archive/depth/pairs-$day.csv" | sha256sum -c -
+            f="archive/depth/pairs-$day.csv"
+            fetched=$(curl -LsS --connect-timeout 8 --max-time 25 --max-filesize 25000000 -o "$f" -w '%{http_code}' "https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_$day.csv")
+            test "$fetched" = 200
+            actual_bytes=$(wc -c < "$f")
+            test "$((actual_bytes))" = "$bytes"
+            echo "$digest  $f" | sha256sum -c -
           done < results/C022/source/depth.csv
           # Retain only canonical five-city fixed-hour marks. No prices are executable asks.
           gawk -F, 'FNR==1{if($0!="pair_id,event_contract,expiration_date,quantity,yes_price,no_price,pair_time")exit 1;next} $2~/^HRU(LAS|MIA|LAX|LGA|SFO)_[0-9]{6}13_/{if($1 in seen){if(seen[$1]!=$0)exit 1;next}seen[$1]=$0; print}' archive/depth/pairs-*.csv > marks.unsorted
@@ -47,6 +46,10 @@ jobs:
           awk -F, 'NR>1{n++;c[$2]=1;split($2,a,"_");h[a[1] "_" a[2]]=1}END{print "unique_pairs," n;print "unique_contracts," length(c);print "unique_city_hours," length(h)}' "$out/marks.csv" | tee "$out/market-counts.csv"
           (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
           git add "$out"
+          if git diff --cached --quiet; then
+            echo 'No new C022 cohort-probe evidence to commit.'
+            exit 0
+          fi
           git config user.name aevral-ci
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Archive unique fixed-hour transaction marks and settlement availability inventory"
