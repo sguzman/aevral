@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/c022-hourly-market-screen.yml'
-      - 'campaigns/022-weather-market-edge/hourly-market-screen.py'
+      - 'campaigns/022-weather-market-edge/hourly-market-screen-v2.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,7 +28,7 @@ jobs:
             curl --fail --silent --show-error --retry 2 --connect-timeout 8 --max-time 30 --max-filesize 25000000 "https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_$day.csv" -o "$f"
             echo "$digest  $f" | sha256sum -c -
           done
-          for day in 20261123 20261124 20261125 20261126; do
+          for day in 20261123 20261124 20261125 20261126 20261127; do
             f="$RUNNER_TEMP/prices/prices-$day.csv"
             digest=$(awk -F, -v d="$day" '$1==d && $2==200 {print $4}' results/C022/cohort/price-inventory.csv)
             test "${#digest}" = 64
@@ -38,9 +38,9 @@ jobs:
       - name: Score matched markets without executable quote claims
         run: |
           set -euo pipefail
-          out=results/C022/hourly-market-screen
+          out=results/C022/hourly-market-screen-v2
           mkdir -p "$out"
-          python3 -B campaigns/022-weather-market-edge/hourly-market-screen.py \
+          python3 -B campaigns/022-weather-market-edge/hourly-market-screen-v2.py \
             --observations results/C022/cohort/observations.csv \
             --pairs-dir "$RUNNER_TEMP/pairs" --prices-dir "$RUNNER_TEMP/prices" \
             --reference-marks results/C022/cohort/marks.csv \
@@ -50,7 +50,7 @@ jobs:
       - name: Persist evidence
         run: |
           set -euo pipefail
-          git add results/C022/hourly-market-screen
+          git add results/C022/hourly-market-screen-v2
           if git diff --cached --quiet; then exit 0; fi
           git config user.name aevral-ci
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -60,6 +60,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: c022-hourly-market-screen
-          path: results/C022/hourly-market-screen/
+          name: c022-hourly-market-screen-v2
+          path: results/C022/hourly-market-screen-v2/
           retention-days: 90
