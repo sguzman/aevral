@@ -1,0 +1,76 @@
+name: C022 additional November 27 market-date check
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-nov27-check.yml'
+      - 'campaigns/022-weather-market-edge/match-nov27.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify inputs and retrieve market archives
+        run: |
+          set -euo pipefail
+          for d in results/C022/rtma-history/*/; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          (cd results/C022/cohort && sha256sum -c EVIDENCE.sha256)
+          (cd results/C022/temperature-zoo && sha256sum -c EVIDENCE.sha256)
+          out=results/C022/nov27-check
+          mkdir -p "$out/matching" "$out/scored" "$RUNNER_TEMP/pairs" "$RUNNER_TEMP/prices"
+          printf 'kind,date,sha256,bytes,source_url\n' > "$out/source-inventory.csv"
+          for day in 20261122 20261123 20261124 20261125 20261126 20261127 20261128; do
+            f="$RUNNER_TEMP/pairs/pairs-$day.csv"
+            url="https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_$day.csv"
+            curl -fsS --retry 2 --connect-timeout 8 --max-time 40 --max-filesize 25000000 "$url" -o "$f"
+            digest=$(sha256sum "$f" | cut -d' ' -f1)
+            if [[ "$day" != 20261128 ]]; then
+              expected=$(awk -F, -v d="$day" '$1==d && $2==200 {print $4}' results/C022/source/depth.csv)
+              test "$digest" = "$expected"
+            fi
+            echo "pairs,$day,$digest,$(wc -c < "$f"),$url" >> "$out/source-inventory.csv"
+          done
+          for day in 20261127 20261128; do
+            f="$RUNNER_TEMP/prices/prices-$day.csv"
+            url="https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_$day.csv"
+            digest=$(awk -F, -v d="$day" '$1==d && $2==200 {print $4}' results/C022/cohort/price-inventory.csv)
+            test "${#digest}" = 64
+            curl -fsS --retry 2 --connect-timeout 8 --max-time 40 --max-filesize 25000000 "$url" -o "$f"
+            echo "$digest  $f" | sha256sum -c -
+            echo "prices,$day,$digest,$(wc -c < "$f"),$url" >> "$out/source-inventory.csv"
+          done
+          python3 -B campaigns/022-weather-market-edge/match-nov27.py \
+            --observations results/C022/cohort/observations.csv \
+            --pairs-dir "$RUNNER_TEMP/pairs" --prices-dir "$RUNNER_TEMP/prices" \
+            --reference-marks results/C022/cohort/marks.csv \
+            --reference-outcomes results/C022/cohort/outcomes.csv \
+            --out "$out/matching" | tee "$out/matching/run.log"
+      - name: Evaluate unchanged V1 recipes on additional date
+        run: |
+          set -euo pipefail
+          out=results/C022/nov27-check
+          # Exclude 13 CT because those contracts were examined in the original C022 test.
+          awk -F, 'NR==1 || $4!=13' "$out/matching/matched-marks.csv" > "$out/matching/non13-marks.csv"
+          cargo build --locked --release --bin c022_temperature_zoo
+          target/release/c022_temperature_zoo results/C022/rtma-history results/C022/cohort/observations.csv "$out/matching/non13-marks.csv" "$out/scored"
+          cmp "$out/scored/physical-predictions.csv" results/C022/temperature-zoo/physical-predictions.csv
+          cmp "$out/scored/calibration-residuals.csv" results/C022/temperature-zoo/calibration-residuals.csv
+          python3 -B campaigns/022-weather-market-edge/score-temperature-zoo.py "$out/scored" | tee "$out/scored/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive additional November 27 hourly market evaluation"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-nov27-check
+          path: results/C022/nov27-check/
+          retention-days: 90
