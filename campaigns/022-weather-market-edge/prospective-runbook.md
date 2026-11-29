@@ -1,5 +1,7 @@
 # C022 prospective issue runbook
 
+The pre-registered evaluation criteria are in [prospective-lock.md](prospective-lock.md).
+
 ## Fixed protocol
 
 - Target: 13:00 America/Chicago (19:00 UTC).
