@@ -1,0 +1,101 @@
+name: C022 frozen candidates November 28 check
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-nov28-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify existing evidence and acquire fresh settlement archives
+        run: |
+          set -euo pipefail
+          for d in results/C022/rtma-history/*/ results/C022/hourly-hrrr/*/ results/C022/cohort results/C022/temperature-zoo results/C022/nov27-check results/C022/hourly-hrrr-score; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          out=results/C022/nov28-check
+          mkdir -p "$out/official" "$out/matching" "$out/zoo" "$out/guidance" "$out/scored" "$RUNNER_TEMP/pairs" "$RUNNER_TEMP/prices"
+          printf 'kind,date,status,sha256,bytes,source_url\n' > "$out/source-inventory.csv"
+          for kind in pairs prices; do
+            if [[ "$kind" == pairs ]]; then days="20261122 20261123 20261124 20261125 20261126 20261127 20261128 20261129"; else days="20261128 20261129"; fi
+            for day in $days; do
+              f="$RUNNER_TEMP/$kind/$kind-$day.csv"
+              if [[ "$kind" == pairs ]]; then name="pairs_$day.csv"; else name="daily_prices_$day.csv"; fi
+              url="https://forecastex-public-data.s3.amazonaws.com/$kind/$name"
+              status=$(curl -sS --retry 2 --connect-timeout 10 --max-time 90 --max-filesize 25000000 -w '%{http_code}' "$url" -o "$f")
+              digest=$(sha256sum "$f" | cut -d' ' -f1)
+              echo "$kind,$day,$status,$digest,$(wc -c < "$f"),$url" >> "$out/source-inventory.csv"
+              if [[ "$status" != 200 ]]; then
+                if [[ "$day" == 20261129 && ( "$status" == 403 || "$status" == 404 ) ]]; then rm "$f"; continue; fi
+                exit 1
+              fi
+              if [[ "$day" != 20261129 ]]; then
+                expected=$(awk -F, -v k="$kind" -v d="$day" '$1==k && $2==d {print $3}' results/C022/nov27-check/source-inventory.csv)
+                test "$digest" = "$expected"
+              fi
+            done
+          done
+          for city in las_vegas los_angeles miami new_york_city san_francisco; do
+            for day in 20261128 20261129; do
+              f="$out/official/$city-$day.csv"
+              url="https://data.forecastex.com/supplemental_data/weather/$city/fex_hourly_temperatures_${city}_$day.csv"
+              status=$(curl -sS --retry 2 --connect-timeout 10 --max-time 60 --max-filesize 1000000 -w '%{http_code}' "$url" -o "$f")
+              digest=$(sha256sum "$f" | cut -d' ' -f1)
+              echo "settlement-$city,$day,$status,$digest,$(wc -c < "$f"),$url" >> "$out/source-inventory.csv"
+              if [[ "$status" != 200 ]]; then
+                if [[ "$day" == 20261129 && ( "$status" == 403 || "$status" == 404 ) ]]; then rm "$f"; continue; fi
+                exit 1
+              fi
+            done
+          done
+          gawk -f campaigns/022-weather-market-edge/normalize-nov28.awk "$out"/official/*.csv > "$out/new-observations.csv"
+          cat results/C022/cohort/observations.csv > "$out/observations.csv"
+          tail -n +2 "$out/new-observations.csv" >> "$out/observations.csv"
+          python3 -B campaigns/022-weather-market-edge/match-nov28.py --observations "$out/observations.csv" --pairs-dir "$RUNNER_TEMP/pairs" --prices-dir "$RUNNER_TEMP/prices" --out "$out/matching" | tee "$out/matching/run.log"
+      - name: Acquire fixed three-hour guidance for November 28
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+          out=results/C022/nov28-check
+          python3 -B campaigns/022-weather-market-edge/acquire-nov28-hrrr.py --points campaigns/022-weather-market-edge/candidate-grid-points.csv --days 28 --out "$out/guidance" | tee "$out/guidance/run.log"
+      - name: Score frozen candidates and verify unchanged previous outputs
+        run: |
+          set -euo pipefail
+          out=results/C022/nov28-check
+          cargo build --locked --release --bin c022_temperature_zoo
+          target/release/c022_temperature_zoo results/C022/rtma-history "$out/observations.csv" "$out/matching/matched-marks.csv" "$out/zoo"
+          cmp "$out/zoo/physical-predictions.csv" results/C022/temperature-zoo/physical-predictions.csv
+          cmp "$out/zoo/calibration-residuals.csv" results/C022/temperature-zoo/calibration-residuals.csv
+          mkdir -p "$RUNNER_TEMP/guidance"
+          cp -r results/C022/hourly-hrrr/* "$RUNNER_TEMP/guidance/"
+          cp -r "$out/guidance" "$RUNNER_TEMP/guidance/fresh"
+          python3 -B campaigns/022-weather-market-edge/score-nov28.py "$RUNNER_TEMP/guidance" "$out/scored" | tee "$out/scored/run.log"
+          python3 -B - <<'PY'
+          import csv
+          def read(p):
+              with open(p) as f:return list(csv.DictReader(f))
+          base="results/C022/nov28-check/scored/"
+          old=read("results/C022/hourly-hrrr-score/physical-predictions.csv")
+          new=[r for r in read(base+"physical-predictions.csv") if r["partition"]!="fresh"]
+          assert old==new, "prior physical prediction parity failed"
+          assert read("results/C022/hourly-hrrr-score/fit.csv")==read(base+"fit.csv")
+          print("Prior guidance prediction and fitting parity verified.")
+          PY
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive frozen November 28 candidate evaluation"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-nov28-check
+          path: results/C022/nov28-check/
+          retention-days: 90
