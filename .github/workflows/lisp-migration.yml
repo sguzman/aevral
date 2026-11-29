@@ -130,3 +130,12 @@ jobs:
           rustc --edition=2021 -O migration/optimization-oracle.rs -o "$RUNNER_TEMP/optimization-oracle"
           "$RUNNER_TEMP/optimization-oracle" > "$RUNNER_TEMP/optimization-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/optimization-parity.lisp "$RUNNER_TEMP/optimization-reference.txt"
+      - name: CPU C009 and legacy registry reference parity
+        run: |
+          set -euo pipefail
+          export AEVRAL_ORACLE_DIR="$RUNNER_TEMP/registry-oracle-src"
+          mkdir -p "$AEVRAL_ORACLE_DIR"
+          sed -n '/^enum Model/,/^pub fn run/{ /^pub fn run/d; p; }' src/features/tournament/neural.rs > "$AEVRAL_ORACLE_DIR/registry.rs"
+          rustc --edition=2021 -O migration/registry-oracle.rs -o "$RUNNER_TEMP/registry-oracle"
+          "$RUNNER_TEMP/registry-oracle" > "$RUNNER_TEMP/registry-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/registry-parity.lisp "$RUNNER_TEMP/registry-reference.txt"

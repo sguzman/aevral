@@ -356,3 +356,14 @@
   (signals aevral:invalid-data (aevral:early-split (make-list 20 :initial-element 1)))
   (signals aevral:invalid-data (aevral:optimization-config "O04-01"))
   (signals aevral:invalid-data (aevral:optimization-train "O01-01" nil 42)))
+
+(test neural-registry
+  (is (= 41 (length aevral::+c009-recipes+)))
+  (is (= 41 (length (remove-duplicates aevral::+c009-recipes+ :test #'string=))))
+  (loop for label in aevral::+legacy-recipes+ for n in '(3384 6744 4440 968 3072 3168) do
+    (let ((m (aevral:make-neural-model label 42 :legacy t)))
+      (is (= n (aevral:neural-parameters m)))
+      (is (aevral:neural-finite-p m))))
+  (signals aevral:invalid-data (aevral:make-neural-model "rnn" 42))
+  (signals aevral:invalid-data (aevral:make-neural-model "rnn-p6-h16" 42 :legacy t))
+  (signals aevral:invalid-data (aevral:neural-train (aevral:make-neural-model "mlp-w128" 42) nil 1 42)))
