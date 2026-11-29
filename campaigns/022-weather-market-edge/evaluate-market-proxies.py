@@ -147,6 +147,7 @@ def main():
         "forecast_evidence_sha256": sha256(forecast_dir / "EVIDENCE.sha256"),
         "market_marks_sha256": sha256(market_dir / "marks.csv"),
         "contract_comparisons": len(probability_rows),
+        "evaluator_script_sha256": sha256(__file__),
         "executable_quotes": 0, "executable_positions": 0,
     }]
     write_csv(market_dir / "evaluation-metadata.csv", metadata, list(metadata[0]))
