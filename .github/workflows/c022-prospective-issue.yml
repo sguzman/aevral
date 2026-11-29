@@ -40,7 +40,7 @@ jobs:
           fi
       - name: Install pinned ecCodes binding
         run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
-      - name: Acquire only pre-cutoff observations, HRRR and paired trades
+      - name: Acquire only pre-cutoff observations and HRRR; defer market marks until after cutoff
         env:
           TARGET_DATE: ${{ steps.target.outputs.target_date }}
         run: |
@@ -49,6 +49,7 @@ jobs:
           python3 -B campaigns/022-weather-market-edge/acquire-prospective.py \
             --target-date "$TARGET_DATE" \
             --points campaigns/022-weather-market-edge/candidate-grid-points.csv \
+            --skip-market \
             --out "$out"
       - name: Build target-blind distributions and transaction-mark comparisons
         env:
@@ -79,13 +80,18 @@ jobs:
                   return list(csv.DictReader(stream))
           forecasts = rows("forecasts.csv")
           probabilities = rows("contract-probabilities.csv")
+          thresholds = rows("threshold-probabilities.csv")
           signals = rows("proxy-signals.csv")
           metadata = rows("run-metadata.csv")
+          issue = rows("issue-metadata.csv")
           assert len(forecasts) == 40
+          assert len(thresholds) == 7640
+          assert len(probabilities) == 0, "market marks must be captured only after cutoff"
           assert len(signals) == 80
           assert len(metadata) == 1 and metadata[0]["mode"] == "prospective_issue"
+          assert len(issue) == 1 and issue[0]["market_capture_mode"] == "deferred_until_after_cutoff"
+          assert all(row["status"] == "abstain_no_qualifying_proxy_edge" for row in signals)
           assert all(row["executable_positions"] == "0" for row in probabilities + signals)
-          assert all(row["status"] == "transaction_proxy_only_not_executable" for row in probabilities)
           print(f"issue audit passed: {len(forecasts)} forecasts, {len(probabilities)} mark comparisons, {len(signals)} proxy rows, zero executable positions")
           PY
       - name: Seal evidence and commit before the cutoff
