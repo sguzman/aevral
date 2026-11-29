@@ -159,7 +159,7 @@ def parse_clock(value, expected_zone):
     return dt.time(hour, minute, second)
 
 
-def parse_hourly_csv(body, city, day, target, cutoff):
+def parse_hourly_csv(body, city, day, target, data_cutoff):
     text = body.decode("utf-8-sig")
     lines = text.splitlines()
     expected_header = "Local Time,Resolution Value (F),Raw Value (Kelvin),Publication time"
@@ -190,7 +190,7 @@ def parse_hourly_csv(body, city, day, target, cutoff):
             raise ValueError(f"{city} {row['Local Time']}: ForecastEx Fahrenheit rounding mismatch")
         if published_utc - valid_utc > 5400:
             continue
-        if valid_utc >= target or published_utc > cutoff:
+        if valid_utc >= target or published_utc > data_cutoff:
             continue
         if valid_utc in seen:
             raise ValueError(f"{city}: duplicate valid-hour observation")
@@ -256,7 +256,7 @@ def main():
             raise ValueError(f"{city}: hourly settlement CSV returned HTTP {status}")
         raw_path = raw / f"settlement-{city}-{day}.csv"
         raw_path.write_bytes(body)
-        parsed = parse_hourly_csv(body, city, day, target, cutoff)
+        parsed = parse_hourly_csv(body, city, day, target, int(issued_dt.timestamp()) if mode == "prospective_issue" else cutoff)
         observation_rows.extend(parsed)
         manifest_rows.append({
             "source": "forecast-ex-hourly-observations", "city": city, "url": url,
@@ -268,7 +268,8 @@ def main():
 
     hrrr_url = f"{HRRR_BASE}/hrrr.{day}/conus/hrrr.t12z.wrfsfcf07.grib2"
     hrrr_published, hrrr_size = head_metadata(hrrr_url)
-    if hrrr_published.timestamp() > cutoff:
+    data_cutoff = int(issued_dt.timestamp()) if mode == "prospective_issue" else cutoff
+    if hrrr_published.timestamp() > data_cutoff:
         raise ValueError("HRRR 12Z+7 field was not published by the locked cutoff")
     index_url = hrrr_url + ".idx"
     index_body, _, _ = request_bytes(index_url, timeout=60, max_bytes=5_000_000)
@@ -434,14 +435,17 @@ def main():
     write("source-manifest.csv", manifest_rows, manifest_fields)
     write("issue-metadata.csv", [{
         "mode": mode, "target_date": day, "target_utc_s": target,
-        "issue_cutoff_utc_s": cutoff, "issued_at_utc": issued,
+        "issue_cutoff_utc_s": cutoff, "data_cutoff_utc_s": data_cutoff,
+        "issue_lead_seconds": target - data_cutoff, "issued_at_utc": issued,
+        "market_capture_mode": market_capture_mode,
         "hrrr_last_modified_utc": hrrr_published.isoformat().replace("+00:00", "Z"),
-        "hrrr_cutoff_margin_seconds": int(cutoff - hrrr_published.timestamp()),
+        "hrrr_cutoff_margin_seconds": int(data_cutoff - hrrr_published.timestamp()),
         "city_count": len(CITIES), "fresh_mark_contracts": len(marks),
         "executable_quotes": 0, "executable_positions": 0,
-    }], ["mode", "target_date", "target_utc_s", "issue_cutoff_utc_s", "issued_at_utc",
+    }], ["mode", "target_date", "target_utc_s", "issue_cutoff_utc_s",
+          "data_cutoff_utc_s", "issue_lead_seconds", "issued_at_utc", "market_capture_mode",
           "hrrr_last_modified_utc", "hrrr_cutoff_margin_seconds", "city_count",
-          "fresh_mark_contracts", "market_capture_mode", "executable_quotes", "executable_positions"])
+          "fresh_mark_contracts", "executable_quotes", "executable_positions"])
     print(f"C022 {mode}: {len(observation_rows)} point-in-time observations, "
           f"{len(hrrr_rows)} HRRR forecasts, {len(marks)} transaction marks; "
           f"executable quotes=0, positions=0")
