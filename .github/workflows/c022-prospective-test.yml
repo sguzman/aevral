@@ -56,3 +56,82 @@ jobs:
           assert all(row["issued_at_utc"] == "NOT_ISSUED" for row in forecasts)
           print(f"dry-run audit passed: {len(forecasts)} distributions, {len(probabilities)} comparisons, {len(signals)} non-executable signal rows")
           PY
+
+      - name: Verify production issue-time filtering with a future-published poison row
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/c022-production-mode"
+          mkdir -p "$root"
+          python3 -B - "$root" <<'PY'
+          import csv, datetime as dt, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          utc = dt.timezone.utc
+          shift = 2 * 86400
+          target = int(dt.datetime(2026, 11, 29, 19, tzinfo=utc).timestamp())
+          issue = int(dt.datetime(2026, 11, 29, 18, 15, tzinfo=utc).timestamp())
+          with open("results/C022/cohort/observations.csv", newline="") as stream:
+              source = list(csv.DictReader(stream))
+          rows = []
+          for row in source:
+              if row["local_date"] != "20261127":
+                  continue
+              item = dict(row)
+              item["local_date"] = "20261129"
+              item["valid_utc_s"] = str(int(item["valid_utc_s"]) + shift)
+              item["published_utc_s"] = str(int(item["published_utc_s"]) + shift)
+              rows.append(item)
+          for city in ("las_vegas", "miami", "los_angeles", "new_york_city", "san_francisco"):
+              city_rows = [r for r in rows if r["city"] == city]
+              latest = max(city_rows, key=lambda r: int(r["valid_utc_s"]))
+              poison = dict(latest)
+              poison["published_utc_s"] = str(issue + 60)
+              poison["F_rounded"] = "999"
+              rows.append(poison)
+          with (root / "target-observations.csv").open("w", newline="") as stream:
+              writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\\n")
+              writer.writeheader()
+              writer.writerows(rows)
+          with open("results/C022/guidance/hrrr-point-forecasts.csv", newline="") as stream:
+              hrrr = [dict(r) for r in csv.DictReader(stream) if r["local_date"] == "20261127"]
+          for row in hrrr:
+              row["local_date"] = "20261129"
+              row["actual_f"] = ""
+              row["model_cycle_utc"] = "2026-11-29T12:00:00Z"
+              row["valid_utc"] = "2026-11-29T19:00:00Z"
+          with (root / "target-hrrr.csv").open("w", newline="") as stream:
+              writer = csv.DictWriter(stream, fieldnames=list(hrrr[0]), lineterminator="\\n")
+              writer.writeheader()
+              writer.writerows(hrrr)
+          (root / "marks.csv").write_text(
+              "contract,city,target_utc_s,strike_f,lead_minutes,mark_time,yes_mark,no_mark,pair_id\\n"
+          )
+          (root / "issue.txt").write_text(str(issue))
+          (root / "target.txt").write_text(str(target))
+          PY
+          issued=2026-11-29T18:15:00Z
+          python3 -B campaigns/022-weather-market-edge/prospective.py \\
+            --history results/C022/cohort/observations.csv \\
+            --target-observations "$root/target-observations.csv" \\
+            --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv \\
+            --target-hrrr "$root/target-hrrr.csv" \\
+            --marks "$root/marks.csv" \\
+            --target-date 20261129 --issued-at-utc "$issued" --out "$root/scored"
+          python3 -B - "$root" <<'PY'
+          import csv, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          def rows(path):
+              with (root / path).open(newline="") as stream:
+                  return list(csv.DictReader(stream))
+          forecasts = rows("scored/forecasts.csv")
+          thresholds = rows("scored/threshold-probabilities.csv")
+          metadata = rows("scored/run-metadata.csv")
+          issue = int((root / "issue.txt").read_text())
+          assert len(forecasts) == 40
+          assert len(thresholds) == 7640
+          assert len(metadata) == 1
+          assert int(metadata[0]["issue_lead_seconds"]) == 2700
+          assert all(int(r["issue_lead_seconds"]) == 2700 for r in forecasts + thresholds)
+          assert all(int(r["latest_feature_published_utc_s"]) <= issue for r in forecasts)
+          assert all(int(r["latest_feature_valid_utc_s"]) < int(r["target_utc_s"]) for r in forecasts)
+          print("production point-in-time audit passed: 40 distributions, 7,640 threshold probabilities, 45-minute lead, no post-issue features")
+          PY
