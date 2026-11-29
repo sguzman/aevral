@@ -9,7 +9,7 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
-import math
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -93,7 +93,7 @@ def historical_cases(rows, dates):
 
 
 def parse_mark_time_ns(value):
-    match = __import__("re").fullmatch(
+    match = re.fullmatch(
         r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d+))?(Z|[+-]\\d{2}:\\d{2})",
         value,
     )
