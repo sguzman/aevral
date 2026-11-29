@@ -83,3 +83,9 @@ jobs:
           rustc --edition=2021 -O migration/residual-oracle.rs -o "$RUNNER_TEMP/residual-oracle"
           "$RUNNER_TEMP/residual-oracle" > "$RUNNER_TEMP/residual-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/residual-parity.lisp "$RUNNER_TEMP/residual-reference.txt"
+      - name: CPU Seq2Seq reference parity
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O migration/seq2seq-oracle.rs -o "$RUNNER_TEMP/seq2seq-oracle"
+          "$RUNNER_TEMP/seq2seq-oracle" > "$RUNNER_TEMP/seq2seq-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/seq2seq-parity.lisp "$RUNNER_TEMP/seq2seq-reference.txt"

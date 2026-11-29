@@ -11,7 +11,7 @@ Reference standard: [Common Lisp software philosophy](https://github.com/sguzman
 | M00 | Pause, inventory, frozen reference and roadmap | Implemented; review inventory completeness |
 | M01 | SBCL/ASDF/FiveAM and pinned Nix, clean CI | Verified initial clean CI (46290602480) |
 | M02 | Numerical primitives, deterministic RNG, dense/MLP, Adam/SGD, artifacts | Verified (154 synthetic + 48 actual trained values exact; byte-identical artifacts) |
-| M03 | RNN/GRU/LSTM, CNN/TCN, attention, all neural variants | Core recurrent/convolution/attention and C009 encoders verified (7353 exact values); residual MLP implemented, parity pending; other specialized variants open |
+| M03 | RNN/GRU/LSTM, CNN/TCN, attention, all neural variants | Core recurrent/convolution/attention, C009 encoders and residual MLP verified (8514 exact values); Seq2Seq implemented, parity pending; other specialized variants open |
 | M04 | Statistical model zoo, feature engineering, P13 and CPU native-library adapters | Pending |
 | M05 | Data/metadata, validation, acquisition, provenance, point-in-time safety | Pending |
 | M06 | Campaign orchestration, scoring, market paper replay and report parity | Pending |
