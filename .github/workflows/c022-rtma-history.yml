@@ -1,0 +1,85 @@
+name: C022 contiguous 28-day exact-grid RTMA history
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-rtma-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: oct19-25
+            dates: "20261019 20261020 20261021 20261022 20261023 20261024 20261025"
+          - shard: oct26-nov01
+            dates: "20261026 20261027 20261028 20261029 20261030 20261031 20261101"
+          - shard: nov02-08
+            dates: "20261102 20261103 20261104 20261105 20261106 20261107 20261108"
+          - shard: nov09-15
+            dates: "20261109 20261110 20261111 20261112 20261113 20261114 20261115"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned decoder
+        run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+      - name: Extract and fingerprint hourly fields
+        env:
+          SHARD: ${{ matrix.shard }}
+          DATES: ${{ matrix.dates }}
+        run: |
+          set -euo pipefail
+          out="results/C022/rtma-history/$SHARD"
+          mkdir -p "$out"
+          read -ra days <<< "$DATES"
+          python3 -B campaigns/022-weather-market-edge/rtma-history-pilot.py \
+            --points campaigns/022-weather-market-edge/candidate-grid-points.csv \
+            --observations results/C022/cohort/observations.csv \
+            --dates "${days[@]}" --out "$out" | tee "$out/run.log"
+          test "$(wc -l < "$out/observations.csv")" = 841
+          test "$(wc -l < "$out/source-manifest.csv")" = 169
+          (cd "$out" && sha256sum observations.csv source-manifest.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Archive C022 RTMA history $SHARD"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-rtma-${{ matrix.shard }}
+          path: results/C022/rtma-history/${{ matrix.shard }}/
+          retention-days: 90
+  verify:
+    needs: acquire
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify union of all committed history shards
+        run: |
+          set -euo pipefail
+          for d in results/C022/rtma-history/*/; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          python3 -B - <<'PY'
+          import csv,datetime as dt,pathlib,collections
+          root=pathlib.Path("results/C022/rtma-history")
+          rows=[r for f in sorted(root.glob("*/observations.csv")) for r in csv.DictReader(f.open())]
+          manifest=[r for f in sorted(root.glob("*/source-manifest.csv")) for r in csv.DictReader(f.open())]
+          start=int(dt.datetime(2026,10,19,tzinfo=dt.timezone.utc).timestamp())
+          times=set(range(start,start+28*86400,3600))
+          assert len(manifest)==len(times)==672
+          assert {int(r["valid_utc_s"]) for r in manifest}==times
+          cities={"san_francisco","los_angeles","las_vegas","miami","new_york_city"}
+          assert len(rows)==len(cities)*len(times)==3360
+          assert {(r["city"],int(r["valid_utc_s"])) for r in rows}=={(c,t) for c in cities for t in times}
+          assert all(int(r["available_no_earlier_than_utc_s"])>=int(r["archive_last_modified_utc_s"])>=int(r["valid_utc_s"]) for r in rows)
+          print("Verified 672 fields, 3360 unique city-hour observations, exact contiguous UTC sequence.")
+          PY
