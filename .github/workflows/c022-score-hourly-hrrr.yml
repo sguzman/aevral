@@ -1,0 +1,43 @@
+name: C022 score hourly HRRR guidance
+on:
+  workflow_run:
+    workflows: ["C022 hourly short-range HRRR acquisition"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  evaluate:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify acquired guidance and archived benchmarks
+        run: |
+          set -euo pipefail
+          for d in train calibration assessment-a assessment-b; do (cd "results/C022/hourly-hrrr/$d" && sha256sum -c EVIDENCE.sha256); done
+          for d in cohort temperature-zoo-v3 hourly-market-screen-v2 nov27-check; do (cd "results/C022/$d" && sha256sum -c EVIDENCE.sha256); done
+      - name: Compare guidance with frozen model zoo and market
+        run: |
+          set -euo pipefail
+          out=results/C022/hourly-hrrr-score
+          mkdir -p "$out"
+          python3 -B campaigns/022-weather-market-edge/score-hourly-hrrr.py results/C022/hourly-hrrr "$out" | tee "$out/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive hourly HRRR matched model and market scores"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-hourly-hrrr-score
+          path: results/C022/hourly-hrrr-score/
+          retention-days: 90
