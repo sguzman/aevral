@@ -214,6 +214,8 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--historical-test", action="store_true",
                         help="historical CI only; never a prospective issue")
+    parser.add_argument("--skip-market", action="store_true",
+                        help="production issue mode: defer final transaction marks until after cutoff")
     args = parser.parse_args()
 
     day = args.target_date
@@ -323,65 +325,74 @@ def main():
         },
     ])
 
-    pairs_url = f"{PAIRS_BASE}/pairs_{day}.csv"
-    pairs_body, _, pairs_status = request_bytes(pairs_url, timeout=90, max_bytes=25_000_000)
-    if pairs_status != 200:
-        raise ValueError(f"ForecastEx pairs archive returned HTTP {pairs_status}")
-    pairs_text = pairs_body.decode("utf-8-sig")
-    pair_reader = csv.DictReader(io.StringIO(pairs_text))
-    expected_header = ["pair_id", "event_contract", "expiration_date", "quantity",
-                       "yes_price", "no_price", "pair_time"]
-    if pair_reader.fieldnames != expected_header:
-        raise ValueError(f"unexpected ForecastEx pairs schema: {pair_reader.fieldnames}")
-    date_code = f"{day[4:6]}{day[6:8]}{day[2:4]}13"
-    ticker_to_city = {v["ticker"]: k for k, v in CITIES.items()}
-    best = {}
-    pattern = re.compile(rf"^HRU(LAS|MIA|LAX|LGA|SFO)_{date_code}_(-?\d+)$")
-    for row in pair_reader:
-        match = pattern.fullmatch(row["event_contract"])
-        if not match:
-            continue
-        city = ticker_to_city[match.group(1)]
-        expiry = dt.datetime.fromisoformat(row["expiration_date"]).astimezone(UTC)
-        if int(expiry.timestamp()) != target:
-            raise ValueError(f"wrong expiry for {row['event_contract']}")
-        pair_time_ns = iso_epoch_ns(row["pair_time"])
-        age_ns = cutoff * 1_000_000_000 - pair_time_ns
-        if age_ns < 0 or age_ns > 1800 * 1_000_000_000:
-            continue
-        yes, no = Decimal(row["yes_price"]), Decimal(row["no_price"])
-        if yes + no != Decimal("1.00") or not (0 < yes < 1 and 0 < no < 1):
-            raise ValueError(f"invalid paired prices for {row['event_contract']}")
-        if int(row["quantity"]) < 1:
-            raise ValueError(f"invalid pair quantity for {row['event_contract']}")
-        key = row["event_contract"]
-        candidate = (pair_time_ns, row["pair_id"], row, city, match.group(2))
-        if key not in best or candidate[:2] > best[key][:2]:
-            best[key] = candidate
     marks = []
-    for _, _, row, city, strike in sorted(best.values(), key=lambda x: (x[3], int(x[4]))):
-        marks.append({
-            "contract": row["event_contract"], "city": city,
-            "target_utc_s": target, "strike_f": int(strike),
-            "lead_minutes": 30, "mark_time": row["pair_time"],
-            "yes_mark": row["yes_price"], "no_mark": row["no_price"],
-            "pair_id": row["pair_id"],
-        })
     coverage = []
-    for city in CITIES:
-        city_marks = [r for r in marks if r["city"] == city]
-        coverage.append({
-            "city": city, "target_date": day,
-            "contracts_with_fresh_marks": len(city_marks),
-            "latest_mark_time": max((r["mark_time"] for r in city_marks), default=""),
-            "status": "marks_available" if city_marks else "no_fresh_transaction_mark",
+    market_capture_mode = "deferred_until_after_cutoff" if args.skip_market else "historical_dry_run_only"
+    if args.skip_market:
+        for city in CITIES:
+            coverage.append({
+                "city": city, "target_date": day,
+                "contracts_with_fresh_marks": 0, "latest_mark_time": "",
+                "status": "deferred_until_after_cutoff_capture",
+            })
+    else:
+        pairs_url = f"{PAIRS_BASE}/pairs_{day}.csv"
+        pairs_body, _, pairs_status = request_bytes(pairs_url, timeout=90, max_bytes=25_000_000)
+        if pairs_status != 200:
+            raise ValueError(f"ForecastEx pairs archive returned HTTP {pairs_status}")
+        pairs_text = pairs_body.decode("utf-8-sig")
+        pair_reader = csv.DictReader(io.StringIO(pairs_text))
+        expected_header = ["pair_id", "event_contract", "expiration_date", "quantity",
+                           "yes_price", "no_price", "pair_time"]
+        if pair_reader.fieldnames != expected_header:
+            raise ValueError(f"unexpected ForecastEx pairs schema: {pair_reader.fieldnames}")
+        date_code = f"{day[4:6]}{day[6:8]}{day[2:4]}13"
+        ticker_to_city = {v["ticker"]: k for k, v in CITIES.items()}
+        best = {}
+        pattern = re.compile(rf"^HRU(LAS|MIA|LAX|LGA|SFO)_{date_code}_(-?\\d+)$")
+        for row in pair_reader:
+            match = pattern.fullmatch(row["event_contract"])
+            if not match:
+                continue
+            city = ticker_to_city[match.group(1)]
+            expiry = dt.datetime.fromisoformat(row["expiration_date"]).astimezone(UTC)
+            if int(expiry.timestamp()) != target:
+                raise ValueError(f"wrong expiry for {row['event_contract']}")
+            pair_time_ns = iso_epoch_ns(row["pair_time"])
+            age_ns = cutoff * 1_000_000_000 - pair_time_ns
+            if age_ns < 0 or age_ns > 1800 * 1_000_000_000:
+                continue
+            yes, no = Decimal(row["yes_price"]), Decimal(row["no_price"])
+            if yes + no != Decimal("1.00") or not (0 < yes < 1 and 0 < no < 1):
+                raise ValueError(f"invalid paired prices for {row['event_contract']}")
+            if int(row["quantity"]) < 1:
+                raise ValueError(f"invalid pair quantity for {row['event_contract']}")
+            key = row["event_contract"]
+            candidate = (pair_time_ns, row["pair_id"], row, city, match.group(2))
+            if key not in best or candidate[:2] > best[key][:2]:
+                best[key] = candidate
+        for _, _, row, city, strike in sorted(best.values(), key=lambda x: (x[3], int(x[4]))):
+            marks.append({
+                "contract": row["event_contract"], "city": city,
+                "target_utc_s": target, "strike_f": int(strike),
+                "lead_minutes": 30, "mark_time": row["pair_time"],
+                "yes_mark": row["yes_price"], "no_mark": row["no_price"],
+                "pair_id": row["pair_id"],
+            })
+        for city in CITIES:
+            city_marks = [r for r in marks if r["city"] == city]
+            coverage.append({
+                "city": city, "target_date": day,
+                "contracts_with_fresh_marks": len(city_marks),
+                "latest_mark_time": max((r["mark_time"] for r in city_marks), default=""),
+                "status": "marks_available" if city_marks else "no_fresh_transaction_mark",
+            })
+        manifest_rows.append({
+            "source": "forecastex-paired-transaction-archive", "city": "all",
+            "url": pairs_url, "http_status": pairs_status, "bytes": len(pairs_body),
+            "sha256": sha256_bytes(pairs_body), "last_modified_utc": "",
+            "content_length_bytes": "", "published_before_cutoff": True,
         })
-    manifest_rows.append({
-        "source": "forecastex-paired-transaction-archive", "city": "all",
-        "url": pairs_url, "http_status": pairs_status, "bytes": len(pairs_body),
-        "sha256": sha256_bytes(pairs_body), "last_modified_utc": "",
-        "content_length_bytes": "", "published_before_cutoff": True,
-    })
 
     def write(name, rows, fields):
         path = out / name
@@ -414,7 +425,7 @@ def main():
         "executable_quotes": 0, "executable_positions": 0,
     }], ["mode", "target_date", "target_utc_s", "issue_cutoff_utc_s", "issued_at_utc",
           "hrrr_last_modified_utc", "hrrr_cutoff_margin_seconds", "city_count",
-          "fresh_mark_contracts", "executable_quotes", "executable_positions"])
+          "fresh_mark_contracts", "market_capture_mode", "executable_quotes", "executable_positions"])
     print(f"C022 {mode}: {len(observation_rows)} point-in-time observations, "
           f"{len(hrrr_rows)} HRRR forecasts, {len(marks)} transaction marks; "
           f"executable quotes=0, positions=0")
