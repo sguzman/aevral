@@ -1,0 +1,91 @@
+name: C022 daily fixed-cycle HRRR trajectory acquisition
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-daily-hrrr.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: cal-a
+            days: "18 19"
+          - shard: cal-b
+            days: "20 21"
+          - shard: test-a
+            days: "23 24"
+          - shard: test-b
+            days: "25 26"
+          - shard: test-c
+            days: "27 28"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned decoder
+        run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+      - name: Acquire fixed synoptic cycles
+        env:
+          SHARD: ${{ matrix.shard }}
+          DAYS: ${{ matrix.days }}
+        run: |
+          set -euo pipefail
+          out="results/C022/daily-hrrr/$SHARD"
+          mkdir -p "$out"
+          read -ra days <<< "$DAYS"
+          python3 -B campaigns/022-weather-market-edge/acquire-daily-hrrr.py --points campaigns/022-weather-market-edge/candidate-grid-points.csv --days "${days[@]}" --out "$out" | tee "$out/run.log"
+          test "$(wc -l < "$out/forecasts.csv")" = 751
+          test "$(wc -l < "$out/source-manifest.csv")" = 151
+          (cd "$out" && sha256sum forecasts.csv source-manifest.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive fixed daily HRRR trajectories $SHARD"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-daily-hrrr-${{ matrix.shard }}
+          path: results/C022/daily-hrrr/${{ matrix.shard }}/
+          retention-days: 90
+  verify:
+    needs: acquire
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify union and availability
+        run: |
+          set -euo pipefail
+          for d in results/C022/daily-hrrr/*/; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          python3 -B - <<'PY'
+          import csv,datetime as dt,pathlib
+          from collections import Counter
+          root=pathlib.Path("results/C022/daily-hrrr")
+          rows=[r for f in sorted(root.glob("*/forecasts.csv")) for r in csv.DictReader(f.open())]
+          manifests=[r for f in sorted(root.glob("*/source-manifest.csv")) for r in csv.DictReader(f.open())]
+          days=(18,19,20,21,23,24,25,26,27,28)
+          cities={"las_vegas","los_angeles","miami","new_york_city","san_francisco"}
+          expected={(d,h,l) for d in days for h in (0,6,12) for l in range(1,32-h)}
+          assert len(manifests)==750 and {(int(r["local_day"]),int(r["cutoff_local_hour"]),int(r["lead"])) for r in manifests}==expected
+          assert len(rows)==3750 and {(r["city"],int(r["local_day"]),int(r["cutoff_local_hour"]),int(r["lead"])) for r in rows}=={(c,*x) for c in cities for x in expected}
+          late=Counter()
+          for r in rows:
+              c=r["city"];d=int(r["local_day"]);h=int(r["cutoff_local_hour"]);l=int(r["lead"])
+              cycle=int(dt.datetime(2026,11,d,h,tzinfo=dt.timezone.utc).timestamp())
+              cut=cycle+(5 if c in ("miami","new_york_city") else 8)*3600-1800
+              p=int(r["archive_published_utc_s"])
+              assert int(r["cycle_utc_s"])==cycle and int(r["feature_cutoff_utc_s"])==cut and int(r["target_utc_s"])==cycle+l*3600
+              assert p>=cycle and int(r["available_at_cutoff"])==int(p<=cut)
+              if p>cut:late[c,h]+=1
+          print("Verified 750 fields and 3750 city values; late fields by city/cutoff:",dict(late))
+          PY
