@@ -15,3 +15,10 @@ covered. Nov 28 returned HTTP 404; this is recorded in the inventory and does
 not invalidate Nov 27 contracts, whose event-day archive is available. The
 locked partitions, 12:30 CT mark cutoff, 30-minute age limit, and late-print
 quarantine are unchanged.
+
+
+## Verification addendum — 2026-11-29
+
+The five candidate RTMA points passed 60/60 exact rounded-value parity checks across the twelve dates Nov 16–27. Public broker contract-detail pages also reproduce the same grid identifiers and centers for all five cities; the CFTC-filed terms explicitly include New York. The exchange's own location-list/Resolution Display artifact is still not archived, so this is strong research-grade corroboration rather than a claim that the official registry file was obtained. See `grid-point-corroboration.md` and `results/C022/guidance/rtma-grid-parity.csv`.
+
+The HRRR 12Z+7 forecast was decoded for all five points and scored with the frozen train/calibration partitions. This remains exploratory because the five-day test cohort was already inspected. The next approved step is a manual, target-blind 30-day prospective ledger at 13:00 CT; no backdated Nov 28 forecast and no actual orders. Current status: `STATUS.md`.
