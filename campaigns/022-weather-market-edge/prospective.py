@@ -92,8 +92,18 @@ def historical_cases(rows, dates):
     return cases
 
 
-def parse_mark_time(value):
-    return dt.datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(UTC)
+def parse_mark_time_ns(value):
+    match = __import__("re").fullmatch(
+        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d+))?(Z|[+-]\\d{2}:\\d{2})",
+        value,
+    )
+    if not match:
+        raise ValueError(f"invalid ISO timestamp: {value!r}")
+    base = dt.datetime.fromisoformat(match.group(1) + match.group(3)).astimezone(UTC)
+    epoch = dt.datetime(1970, 1, 1, tzinfo=UTC)
+    seconds = int((base - epoch).total_seconds())
+    fraction = int(((match.group(2) or "") + "000000000")[:9])
+    return seconds * 1_000_000_000 + fraction
 
 
 def main():
@@ -123,7 +133,7 @@ def main():
         if not args.issued_at_utc:
             raise ValueError("prospective mode requires the recorded issue timestamp")
         issue_dt = dt.datetime.fromisoformat(args.issued_at_utc.replace("Z", "+00:00")).astimezone(UTC)
-        if issue_dt.timestamp() > cutoff - 180:
+        if issue_dt.timestamp() > cutoff - 300:
             raise ValueError("issue must begin at least three minutes before the locked cutoff")
         if issue_dt.timestamp() < target - 6 * 3600:
             raise ValueError("the same-day 12Z HRRR +7 forecast is not yet eligible")
@@ -237,10 +247,11 @@ def main():
             continue
         if int(row["lead_minutes"]) != 30:
             continue
-        mark_time = parse_mark_time(row["mark_time"])
-        age = cutoff - mark_time.timestamp()
-        if age < 0 or age > 1800:
+        mark_time_ns = parse_mark_time_ns(row["mark_time"])
+        age_ns = cutoff * 1_000_000_000 - mark_time_ns
+        if age_ns < 0 or age_ns > 1800 * 1_000_000_000:
             continue
+        age = age_ns // 1_000_000_000
         yes, no = float(row["yes_mark"]), float(row["no_mark"])
         if not (0 < yes < 1 and 0 < no < 1 and abs(yes + no - 1) < 1e-9):
             raise ValueError(f"invalid paired transaction mark for {row['contract']}")
