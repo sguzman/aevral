@@ -4,7 +4,7 @@
 
 Phase 1 (fixed-hour temperature at 13:00 America/Chicago / 19:00 UTC) remains active. The retrospective cohort is scored, but its test window is only five dates and was inspected during model selection; all comparisons are exploratory. No outsized prediction-market edge has been demonstrated. Keep the project paper-only.
 
-The Nov 28 snapshot was not a valid pre-cutoff forecast and must not be backfilled. The next eligible prospective target is the next 13:00 CT date for which a forecast can be issued before 12:30 CT. The same-day 12Z HRRR +7 file is required; no prospective forecast has yet been issued.
+The Nov 28 item is a user-captured market display with an unverified timestamp; no model forecast was issued for that target, so it must not be backfilled. The next eligible prospective target is Nov 29 at 13:00 CT if the issue workflow is triggered in time. The same-day 12Z HRRR +7 file is required; no prospective forecast has yet been issued.
 
 ## Verified research state
 
