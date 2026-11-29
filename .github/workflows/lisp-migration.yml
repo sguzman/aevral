@@ -139,3 +139,12 @@ jobs:
           rustc --edition=2021 -O migration/registry-oracle.rs -o "$RUNNER_TEMP/registry-oracle"
           "$RUNNER_TEMP/registry-oracle" > "$RUNNER_TEMP/registry-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/registry-parity.lisp "$RUNNER_TEMP/registry-reference.txt"
+      - name: CPU statistical linear algebra reference parity
+        run: |
+          set -euo pipefail
+          export AEVRAL_ORACLE_DIR="$RUNNER_TEMP/stat-linalg-src"
+          mkdir -p "$AEVRAL_ORACLE_DIR"
+          sed -n '/^#\[derive(Clone)\]/,/^impl Predictor/{ /^impl Predictor/d; p; }' src/features/tournament/linear.rs > "$AEVRAL_ORACLE_DIR/linear.rs"
+          rustc --edition=2021 -O migration/stat-linalg-oracle.rs -o "$RUNNER_TEMP/stat-linalg-oracle"
+          "$RUNNER_TEMP/stat-linalg-oracle" > "$RUNNER_TEMP/stat-linalg-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/stat-linalg-parity.lisp "$RUNNER_TEMP/stat-linalg-reference.txt"

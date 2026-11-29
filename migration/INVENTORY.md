@@ -21,3 +21,5 @@ Frozen reference commit: [474352f76abd](https://github.com/sguzman/aevral/commit
 Before final acceptance expand to per-file and per-public-interface disposition, tests and evidence. Keep historical scripts runnable at their pinned commit; no bulk deletion. Existing workflows may serve as reference regression tests, not authorization for fresh research.
 
 Neural per-source audit: [NEURAL-COVERAGE.md](NEURAL-COVERAGE.md). M03 remains open until strategy/config/registry verification.
+
+M04 foundation: kernel_linalg.rs and linear.rs numerical core ported to lisp/stat-linalg.lisp (pending CI); original one-step QR in autoreg.rs is distinct and remains pending. Next use verified linear algebra in autoregressive/kernel model ports. Physical feature, reporting and fold code remain later gates.
