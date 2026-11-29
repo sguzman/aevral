@@ -14,3 +14,12 @@ Primary rules: https://data.forecastex.com/regulatory/HourlyTempTermsandConditio
 
 ## Initial snapshot
 User's captured Robinhood display is a candidate inventory, not executable asks and exact capture UTC not verified. The 13:00 CT contracts on Nov 28 close 18:59 UTC. Do not retrospectively invent forecast probabilities or fills. See snapshot.csv. No trades recorded, no proven edge.
+
+
+## Prospective window amendment — 2026-11-29
+
+The Nov 28 Robinhood display remains an unverified market snapshot; no model forecast was issued for the Nov 28 13:00 CT target. It is excluded from the prospective ledger and must not be backfilled. The 30-calendar-day prospective window begins on the first date for which a forecast is successfully committed before cutoff (Nov 29 is the next eligible target if explicitly triggered in time).
+
+The implementation is deliberately two-stage: (1) lock the target-blind forecast distributions and full strike-probability curve before 12:30 CT, without fetching market pairs; (2) after cutoff, capture the latest paired transaction in the 30-minute window and evaluate it against the already-locked curve. Official settlement outcomes are archived later in a separate location. Paired trades remain non-executable price proxies; no positions or fills are recorded.
+
+The 30-day evaluation criteria are pre-registered in [prospective-lock.md](prospective-lock.md). Manual issue and post-cutoff capture steps are in [prospective-runbook.md](prospective-runbook.md). There is no scheduled job or automatic chat continuation.
