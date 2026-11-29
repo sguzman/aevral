@@ -148,3 +148,14 @@ jobs:
           rustc --edition=2021 -O migration/stat-linalg-oracle.rs -o "$RUNNER_TEMP/stat-linalg-oracle"
           "$RUNNER_TEMP/stat-linalg-oracle" > "$RUNNER_TEMP/stat-linalg-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/stat-linalg-parity.lisp "$RUNNER_TEMP/stat-linalg-reference.txt"
+      - name: CPU autoregressive reference parity
+        run: |
+          set -euo pipefail
+          export AEVRAL_ORACLE_DIR="$RUNNER_TEMP/autoreg-oracle-src"
+          mkdir -p "$AEVRAL_ORACLE_DIR"
+          sed -n '/^pub(crate) fn leap/,/^pub fn format_minute/{ /^pub fn format_minute/d; p; }' src/weather.rs > "$AEVRAL_ORACLE_DIR/weather.rs"
+          { echo '#[derive(Clone,Copy,Debug)]'; sed -n '/^pub(crate) enum Calendar/,^\/\/\/ AEV-003/{ /^\/\/\/ AEV-003/d; p; }' src/windows.rs; } > "$AEVRAL_ORACLE_DIR/calendar.rs"
+          sed -n '/^#\[derive(Clone,Copy,Debug)\]/,/^pub fn run/{ /^pub fn run/d; /^impl Predictor/d; p; }' src/features/tournament/autoreg.rs | sed 's/pub(super)/pub(crate)/g' > "$AEVRAL_ORACLE_DIR/autoreg.rs"
+          rustc --edition=2021 -O migration/autoreg-oracle.rs -o "$RUNNER_TEMP/autoreg-oracle"
+          "$RUNNER_TEMP/autoreg-oracle" > "$RUNNER_TEMP/autoreg-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/autoreg-parity.lisp "$RUNNER_TEMP/autoreg-reference.txt"

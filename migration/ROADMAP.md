@@ -12,7 +12,7 @@ Reference standard: [Common Lisp software philosophy](https://github.com/sguzman
 | M01 | SBCL/ASDF/FiveAM and pinned Nix, clean CI | Verified initial clean CI (46290602480) |
 | M02 | Numerical primitives, deterministic RNG, dense/MLP, Adam/SGD, artifacts | Verified (154 synthetic + 48 actual trained values exact; byte-identical artifacts) |
 | M03 | RNN/GRU/LSTM, CNN/TCN, attention, all neural variants | All core architectures and C010 strategies verified (19046 M03 exact values); C012 model-local trainer and C009/legacy registry implemented, both parity pending |
-| M04 | Statistical model zoo, feature engineering, P13 and CPU native-library adapters | Independent foundation started: Cholesky, streamed QR, OLS/ridge implemented; verification pending; M03 still open |
+| M04 | Statistical model zoo, feature engineering, P13 and CPU native-library adapters | Independent foundation started: Cholesky, streamed QR, OLS/ridge, calendar and AR/ARX/VAR/VARX implemented; verification pending; M03 still open |
 | M05 | Data/metadata, validation, acquisition, provenance, point-in-time safety | Pending |
 | M06 | Campaign orchestration, scoring, market paper replay and report parity | Pending |
 | M07 | Deployment CLI, artifact compatibility, native executable and performance | Pending |

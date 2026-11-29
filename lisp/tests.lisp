@@ -383,3 +383,17 @@
       (is (< (abs (- (aref (aref b 0) 0) 3d0)) 1d-10))
       (is (< (abs (aref (aref b 1) 0)) 1d-10)))
     (is (= (aevral::stream-qr-n q) 4))))
+
+(test autoregressive-calendar-and-recursion
+  (is (equalp (aevral:calendar-features 0) #(0d0 1d0 0d0 1d0)))
+  (multiple-value-bind (y start) (aevral:utc-year-start (* 366 1440))
+    (is (= y 2001)) (is (= start (* 366 1440))))
+  (signals aevral:invalid-data (aevral:calendar-features -1))
+  (let* ((x (aevral::zeros 80)) (b (aevral::att-rows 7 1)))
+    (setf (aref x 71) 2d0 (aref (aref b 1) 0) 0.5d0)
+    (let ((r (aevral:make-strategy-row 0 x (aevral::zeros 24) (aevral::zeros 24)))
+          (m (aevral::%autoregressive (aevral::autoreg-kind "ar-6") b 0d0 1d0)))
+      (loop for v across (aevral:predict m r) for h from 1 do
+        (is (< (abs (- v (* 2d0 (expt 0.5d0 h)))) 1d-12)))))
+  (signals aevral:invalid-data (aevral::autoreg-kind "arx-12"))
+  (is (= (aevral::ar-dim (aevral::autoreg-kind "arx-12" :optimization t)) 21)))
