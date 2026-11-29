@@ -394,6 +394,22 @@ def main():
             "content_length_bytes": "", "published_before_cutoff": True,
         })
 
+    manifest_rows.extend([
+        {
+            "source": "acquisition-script", "city": "all",
+            "url": "campaigns/022-weather-market-edge/acquire-prospective.py",
+            "http_status": "", "bytes": Path(__file__).stat().st_size,
+            "sha256": sha256_file(__file__), "last_modified_utc": "",
+            "content_length_bytes": "", "published_before_cutoff": "",
+        },
+        {
+            "source": "candidate-grid-points", "city": "all", "url": args.points,
+            "http_status": "", "bytes": Path(args.points).stat().st_size,
+            "sha256": sha256_file(args.points), "last_modified_utc": "",
+            "content_length_bytes": "", "published_before_cutoff": "",
+        },
+    ])
+
     def write(name, rows, fields):
         path = out / name
         path.parent.mkdir(parents=True, exist_ok=True)
