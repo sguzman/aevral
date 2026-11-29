@@ -135,7 +135,7 @@ def main():
             raise ValueError("prospective mode requires the recorded issue timestamp")
         issue_dt = dt.datetime.fromisoformat(args.issued_at_utc.replace("Z", "+00:00")).astimezone(UTC)
         if issue_dt.timestamp() > cutoff - 300:
-            raise ValueError("issue must begin at least three minutes before the locked cutoff")
+            raise ValueError("issue must begin at least five minutes before the locked cutoff")
         if issue_dt.timestamp() < target - 6 * 3600:
             raise ValueError("the same-day 12Z HRRR +7 forecast is not yet eligible")
         issued = issue_dt.isoformat().replace("+00:00", "Z")
