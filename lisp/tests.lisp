@@ -15,3 +15,41 @@
 (defun run-tests ()
   (unless (run! 'foundation)
     (error "Aevral foundation tests failed")))
+
+(test rng
+  (let ((a (aevral:make-rng64 42)))
+    (is (= 45454805674 (aevral:rng-next a)))))
+(test adam
+  (let ((a (aevral:make-adam 2 0.001d0)) (x 1d0) (y 2d0))
+    (dotimes (i 10)
+      (aevral:adam-begin a)
+      (setf x (aevral:adam-update a x 2d0) y (aevral:adam-update a y -3d0))
+      (aevral:adam-finish a)
+      (is (< (abs (- x (- 1d0 (* (1+ i) 0.001d0)))) 1d-10))
+      (is (< (abs (- y (+ 2d0 (* (1+ i) 0.001d0)))) 1d-10)))
+    (aevral:adam-begin a)
+    (signals aevral:invalid-data (aevral:adam-finish a))))
+(test dense
+  (let* ((m (aevral:make-dense '(2 3 2) 42))
+         (x #(0.2d0 -0.7d0)) (y #(0.3d0 -0.4d0))
+         (before (aevral:dense-sgd-step m x y 0.03d0)))
+    (is (= 17 (aevral:dense-parameters m)))
+    (dotimes (i 200) (aevral:dense-sgd-step m x y 0.03d0))
+    (is (< (aevral:dense-sgd-step m x y 0.03d0) (* before 0.01d0)))
+    (signals aevral:invalid-data (aevral:predict m #(1d0)))
+    (signals aevral:invalid-data (aevral:dense-adam-step m x y (aevral:make-adam 1 0.01d0)))))
+(test dense-gradients
+  (let* ((m (aevral:make-dense '(2 3 2 2) 42))
+         (x #(0.2d0 -0.7d0)) (y #(0.3d0 -0.4d0)) (eps 1d-6))
+    (flet ((loss () (aevral::mse-objective (aevral:predict m x) y)))
+      (multiple-value-bind (v gw gb) (aevral:dense-gradients m x y)
+        (declare (ignore v))
+        (loop for arrays in (list (aevral::dense-weights m) (aevral::dense-biases m))
+              for grads in (list gw gb) do
+          (loop for a across arrays for g across grads do
+            (dotimes (i (length a))
+              (let ((old (aref a i)) plus minus)
+                (setf (aref a i) (+ old eps) plus (loss)
+                      (aref a i) (- old eps) minus (loss)
+                      (aref a i) old)
+                (is (< (abs (- (/ (- plus minus) (* 2d0 eps)) (aref g i))) 1d-7))))))))))

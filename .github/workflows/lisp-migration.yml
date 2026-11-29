@@ -30,3 +30,9 @@ jobs:
         run: |
           nix flake check --no-update-lock-file
           git diff --exit-code -- flake.lock
+      - name: Cross-language CPU dense reference
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O migration/dense-oracle.rs -o "$RUNNER_TEMP/dense-oracle"
+          "$RUNNER_TEMP/dense-oracle" > "$RUNNER_TEMP/dense-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/dense-parity.lisp "$RUNNER_TEMP/dense-reference.txt"
