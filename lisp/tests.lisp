@@ -343,3 +343,16 @@
       (signals aevral:invalid-data (aevral:strategy-step m r))
       (signals aevral:invalid-data (aevral:strategy-train m (list r r r r) 1 42))))
   (signals aevral:invalid-data (aevral:make-strategy "invalid" 42 10d0 5d0)))
+
+(test optimization-configuration
+  (is (= (length aevral::+optimization-recipes+) 18))
+  (let ((c (aevral:optimization-config "O01-04")))
+    (is (= (aevral:optimization-rate c 0) 0.001d0))
+    (is (< (abs (- (aevral:optimization-rate c 29) 0.0001d0)) 1d-15)))
+  (multiple-value-bind (fit val) (aevral:early-split (loop for i below 100 collect (* i 60)))
+    (is (= fit 67)) (is (= val 90)))
+  (multiple-value-bind (fit val) (aevral:early-split (loop for i below 101 collect (* i 1440)))
+    (is (= fit 90)) (is (= val 90)))
+  (signals aevral:invalid-data (aevral:early-split (make-list 20 :initial-element 1)))
+  (signals aevral:invalid-data (aevral:optimization-config "O04-01"))
+  (signals aevral:invalid-data (aevral:optimization-train "O01-01" nil 42)))
