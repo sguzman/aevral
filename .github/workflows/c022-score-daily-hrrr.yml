@@ -5,11 +5,15 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-score-daily-hrrr.yml'
 permissions:
   contents: write
 jobs:
   evaluate:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,7 +28,29 @@ jobs:
         run: |
           set -euo pipefail
           node campaigns/022-weather-market-edge/daily-extrema-baseline.mjs "$RUNNER_TEMP/daily-baseline"
-          for name in physical market physicalMetrics marketMetrics; do cmp "$RUNNER_TEMP/daily-baseline/$name.csv" "results/C022/daily-extrema-baseline/$name.csv"; done
+          # Permit only cross-engine Math.log last-bit differences; all forecasts,
+          # probabilities, Brier scores, timestamps, identities and counts exact.
+          python3 -B - <<'PY'
+          import csv,math,os,pathlib
+          old=pathlib.Path("results/C022/daily-extrema-baseline")
+          new=pathlib.Path(os.environ["RUNNER_TEMP"])/"daily-baseline"
+          for name in ("physical","market","physicalMetrics","marketMetrics"):
+              with (old/(name+".csv")).open() as f,(new/(name+".csv")).open() as g:
+                  a,b=csv.DictReader(f),csv.DictReader(g)
+                  assert a.fieldnames==b.fieldnames
+                  x,y=list(a),list(b)
+              assert len(x)==len(y)
+              max_log_diff=0.0
+              for i,(p,q) in enumerate(zip(x,y),2):
+                  for k in p:
+                      if k=="log_loss":
+                          diff=abs(float(p[k])-float(q[k]))
+                          assert math.isfinite(diff) and diff<=1e-12,(name,i,k,p[k],q[k])
+                          max_log_diff=max(max_log_diff,diff)
+                      else:
+                          assert p[k]==q[k],(name,i,k,p[k],q[k])
+              print(name,len(x),"rows verified; max log-loss delta",max_log_diff)
+          PY
           out=results/C022/daily-hrrr-score
           mkdir -p "$out"
           node campaigns/022-weather-market-edge/score-daily-hrrr.mjs "$out" | tee "$out/run.log"
