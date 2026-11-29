@@ -1,0 +1,89 @@
+name: C022 frozen daily-extrema proxy and new-date availability
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-frozen-daily-audit.yml'
+      - 'campaigns/022-weather-market-edge/audit-frozen-daily.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable exposed inputs and audit fixed policies
+        run: |
+          set -euo pipefail
+          (cd results/C022/daily-hrrr-score && sha256sum -c EVIDENCE.sha256)
+          out=results/C022/frozen-daily-audit
+          mkdir -p "$out"
+          node campaigns/022-weather-market-edge/audit-frozen-daily.mjs results/C022/daily-hrrr-score/market.csv "$out" | tee "$out/run.log"
+          (cd "$out" && sha256sum *.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive exploratory fixed daily-extrema proxy audit"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-frozen-daily-audit
+          path: results/C022/frozen-daily-audit/
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe new settlement archive without modifying frozen cohort
+        run: |
+          set -euo pipefail
+          out=results/C022/frozen-daily-availability
+          mkdir -p "$out"
+          url=https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_20261129.csv
+          file="$RUNNER_TEMP/prices.csv"
+          status=$(curl -sS --retry 2 --max-time 60 --max-filesize 25000000 -w '%{http_code}' "$url" -o "$file")
+          printf 'checked_utc,status,bytes,sha256,url\n%s,%s,%s,%s,%s\n' "$(date -u +%FT%TZ)" "$status" "$(wc -c < "$file")" "$(sha256sum "$file" | cut -d' ' -f1)" "$url" > "$out/nov29-source.csv"
+          if [[ "$status" == 200 ]]; then
+            python3 -B - "$file" "$out" <<'PY'
+          import csv,sys,pathlib,collections
+          path,out=sys.argv[1:]
+          pairs=collections.defaultdict(dict)
+          with open(path,newline='') as f:
+              for r in csv.DictReader(f):
+                  k=r['event_contract']
+                  if k.split('_')[0] not in {p+c for p in ('UH','UL') for c in ('LAS','LAX','MIA','LGA','SFO')} or '_112826_' not in k: continue
+                  if r['date']!='2026-11-29' or r['settlement_price'] not in ('0.00','1.00'): continue
+                  s=r['subtype']; v=int(float(r['settlement_price']))
+                  assert s in ('YES','NO')
+                  assert s not in pairs[k] or pairs[k][s]==v
+                  pairs[k][s]=v
+          with open(pathlib.Path(out)/'nov28-binary-candidates.csv','w') as f:
+              w=csv.writer(f,lineterminator='\n');w.writerow(['contract','yes','no'])
+              for k,p in sorted(pairs.items()):
+                  if set(p)=={'YES','NO'} and sum(p.values())==1:w.writerow([k,p['YES'],p['NO']])
+          PY
+          elif [[ "$status" == 403 || "$status" == 404 ]]; then
+            printf 'contract,yes,no\n' > "$out/nov28-binary-candidates.csv"
+          else
+            exit 1
+          fi
+          (cd "$out" && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cat "$out/nov29-source.csv"
+          wc -l "$out/nov28-binary-candidates.csv"
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record new daily settlement availability probe"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c022-frozen-daily-availability
+          path: results/C022/frozen-daily-availability/
