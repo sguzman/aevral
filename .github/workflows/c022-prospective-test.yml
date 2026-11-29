@@ -88,7 +88,7 @@ jobs:
               poison["F_rounded"] = "999"
               rows.append(poison)
           with (root / "target-observations.csv").open("w", newline="") as stream:
-              writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\\n")
+              writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
               writer.writeheader()
               writer.writerows(rows)
           with open("results/C022/guidance/hrrr-point-forecasts.csv", newline="") as stream:
@@ -99,22 +99,22 @@ jobs:
               row["model_cycle_utc"] = "2026-11-29T12:00:00Z"
               row["valid_utc"] = "2026-11-29T19:00:00Z"
           with (root / "target-hrrr.csv").open("w", newline="") as stream:
-              writer = csv.DictWriter(stream, fieldnames=list(hrrr[0]), lineterminator="\\n")
+              writer = csv.DictWriter(stream, fieldnames=list(hrrr[0]), lineterminator="\n")
               writer.writeheader()
               writer.writerows(hrrr)
           (root / "marks.csv").write_text(
-              "contract,city,target_utc_s,strike_f,lead_minutes,mark_time,yes_mark,no_mark,pair_id\\n"
+              "contract,city,target_utc_s,strike_f,lead_minutes,mark_time,yes_mark,no_mark,pair_id\n"
           )
           (root / "issue.txt").write_text(str(issue))
           (root / "target.txt").write_text(str(target))
           PY
           issued=2026-11-29T18:15:00Z
-          python3 -B campaigns/022-weather-market-edge/prospective.py \\
-            --history results/C022/cohort/observations.csv \\
-            --target-observations "$root/target-observations.csv" \\
-            --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv \\
-            --target-hrrr "$root/target-hrrr.csv" \\
-            --marks "$root/marks.csv" \\
+          python3 -B campaigns/022-weather-market-edge/prospective.py \
+            --history results/C022/cohort/observations.csv \
+            --target-observations "$root/target-observations.csv" \
+            --historical-hrrr results/C022/guidance/hrrr-point-forecasts.csv \
+            --target-hrrr "$root/target-hrrr.csv" \
+            --marks "$root/marks.csv" \
             --target-date 20261129 --issued-at-utc "$issued" --out "$root/scored"
           python3 -B - "$root" <<'PY'
           import csv, pathlib, sys
