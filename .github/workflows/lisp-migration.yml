@@ -71,3 +71,9 @@ jobs:
           rustc --edition=2021 -O migration/attention-oracle.rs -o "$RUNNER_TEMP/attention-oracle"
           "$RUNNER_TEMP/attention-oracle" > "$RUNNER_TEMP/attention-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/attention-parity.lisp "$RUNNER_TEMP/attention-reference.txt"
+      - name: CPU C009 encoder reference parity
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O migration/patch-encoder-oracle.rs -o "$RUNNER_TEMP/patch-encoder-oracle"
+          "$RUNNER_TEMP/patch-encoder-oracle" > "$RUNNER_TEMP/patch-encoder-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/patch-encoder-parity.lisp "$RUNNER_TEMP/patch-encoder-reference.txt"

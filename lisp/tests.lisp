@@ -150,3 +150,28 @@
               (is (< (abs (- (/ (- plus minus) (* 2d0 eps)) (aref grad i))) 1d-6)))))))
     (signals aevral:invalid-data (aevral:predict m #(0d0)))
     (signals aevral:invalid-data (aevral:attention-adam-step m x y (aevral:make-adam 1 0.001d0)))))
+
+(test patch-encoder-gradients
+  (let ((x (aevral:double-vector (loop for i below 80 collect (/ (- (mod i 17) 8) 32d0))))
+        (y (make-array 24 :element-type 'double-float :initial-element 0.1d0)) (eps 1d-6))
+    (dolist (spec '((6 16 t) (3 16 t) (6 8 nil) (3 8 nil) (6 16 nil)))
+      (let ((m (apply #'aevral:make-patch-encoder (append spec '(42)))))
+        (let ((cache (aevral::enc-forward m x)))
+          (loop for head across (aevral::enc-cache-a cache) do
+            (loop for row across head do (is (< (abs (- (reduce #'+ row) 1d0)) 1d-12)))))
+        (multiple-value-bind (loss g p ng) (aevral:patch-encoder-gradients m x y)
+          (declare (ignore loss))
+          (flet ((loss () (aevral::mse-objective (aevral:predict m x) y)))
+            (loop for a in (append (map 'list #'aevral::att-linear-w (aevral::patch-encoder-layers m))
+                                   (coerce (aevral::patch-encoder-pos m) 'list)
+                                   (loop for n across (aevral::patch-encoder-norms m) append (list (aevral::enc-norm-gain n) (aevral::enc-norm-bias n))))
+                  for grad in (append (coerce g 'list) (coerce p 'list) (loop for n across ng append (coerce n 'list))) do
+              (dolist (i (list 0 (1- (length a))))
+                (let ((old (aref a i)) plus minus)
+                  (setf (aref a i) (+ old eps) plus (loss)
+                        (aref a i) (- old eps) minus (loss) (aref a i) old)
+                  (is (< (abs (- (/ (- plus minus) (* 2d0 eps)) (aref grad i))) 2d-6)))))))))
+    (let ((m (aevral:make-patch-encoder 6 8 nil 42)))
+      (is (equalp (aevral:predict m x) (aevral:predict (aevral:make-attention 42) x)))
+      (signals aevral:invalid-data (aevral:predict m #(0d0)))))
+  (signals aevral:invalid-data (aevral:make-patch-encoder 1 8 nil 42)))
