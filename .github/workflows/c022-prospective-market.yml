@@ -35,7 +35,10 @@ jobs:
           echo "target_date=$target_date" >> "$GITHUB_OUTPUT"
           issue="results/C022/prospective/$target_date"
           test -f "$issue/EVIDENCE.sha256"
-          test ! -e "$issue/market-evaluation"
+          if [[ -d "$issue/market-evaluation" ]] && find "$issue/market-evaluation" -type f -print -quit | grep -q .; then
+            echo "Market evaluation already contains files; refusing overwrite."
+            exit 1
+          fi
       - name: Capture final transaction marks and evaluate locked probabilities
         env:
           TARGET_DATE: ${{ steps.target.outputs.target_date }}
