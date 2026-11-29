@@ -45,7 +45,7 @@ Historical phase-1 evidence is now archived: 111/111 payout joins verified, zero
 
 The Nov 19 CFTC filing contains the RTMA hourly terms; Nov 23 remains the conservative observed market-regime boundary, but an explicit official effective-date notice and ForecastEx's own five-city location-list artifact have not yet been archived. Four non-NYC points are corroborated by broker contract-detail pages and exact multi-date parity. The locked test cohort has already been inspected, so all retrospective model comparisons are exploratory.
 
-The target-blind prospective forecast engine and manual acquisition path are being validated in GitHub Actions. Next: finish integration tests, add a manual-only issue workflow, and begin the 30-calendar-day 13:00 CT prospective ledger on the next eligible date. No scheduled chat continuation or daily forecast job is configured.
+The target-blind prospective forecast engine and acquisition path passed historical dry-run and end-to-end GitHub Actions tests (40 distributions, 384 transaction-mark comparisons, 80 proxy rows; zero executable positions). A manual-only issue workflow and [runbook](campaigns/022-weather-market-edge/prospective-runbook.md) are now in place. Next: trigger the 30-calendar-day 13:00 CT prospective ledger on the next eligible date, with no backdating and no scheduled job.
 ## Deferred candidate: Unemployment claims
 
 Deferred by the user in favor of C022; no specific protocol or acquisition approved.
