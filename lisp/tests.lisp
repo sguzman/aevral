@@ -414,3 +414,14 @@
       (aevral::ets-advance s 0d0 p :aaa)))
   (signals aevral:invalid-data (aevral::fit-ets "ets-ann" nil 0d0 1d0))
   (signals aevral:invalid-data (aevral::ets-kind "unknown")))
+
+(test harmonic-regression
+  (is (equalp (aevral::harmonic-design 0 2) #(1d0 0d0 1d0 0d0 1d0 0d0 1d0 0d0 1d0)))
+  (let* ((x (aevral::zeros 80))
+         (m (aevral::make-harmonic-model :k 1 :p 1 :b (aevral::zeros 5) :ar #(0d0 0.5d0) :mean 0d0 :sd 1d0)))
+    (setf (aref x 71) 2d0)
+    (let ((r (aevral:make-strategy-row 144000 x (aevral::zeros 24) (aevral::zeros 24))))
+      (loop for v across (aevral:predict m r) for h from 1 do
+        (is (< (abs (- v (* 2d0 (expt 0.5d0 h)))) 1d-12)))))
+  (signals aevral:invalid-data (aevral::fit-harmonic "unknown" nil 0d0 1d0))
+  (signals aevral:invalid-data (aevral::fit-harmonic "harmonic-1-ar1" nil 0d0 1d0)))
