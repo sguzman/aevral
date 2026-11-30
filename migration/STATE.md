@@ -92,3 +92,5 @@ M03 model-level acceptance: [CI 46314958111](https://github.com/sguzman/aevral/a
 M04 ETS batch: ported smoothing.rs additive innovations ETS ANN/AAN/AAdN/AAA, deterministic constrained grid search, 2048 evenly spaced training sample cap, recursive 24-hour prediction, analytic constant/seasonal and invalid-input tests. CI pending; Rust oracle comparison and harmonic regression remain next. No forecasting resumed.
 
 M04 harmonic batch: all four harmonic/AR recipes implemented in smoothing.lisp, two-stage one-step QR, calendar harmonics, recursive residual forecasts and analytic tests. Pending CI and direct Rust oracle for all eight smoothing recipes. CPU only.
+
+M04 smoothing oracle: eight recipes, 300 deterministic synthetic training rows, 274 expected comparisons (fit diagnostics, coefficients and forecasts), original Rust core extracted in CI. Acceptance pending CI.
