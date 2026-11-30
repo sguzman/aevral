@@ -100,3 +100,5 @@ CI 46328892904: all preceding steps passed; smoothing oracle compilation failed 
 M04 smoothing oracle accepted: CI https://github.com/sguzman/aevral/actions/runs/46329961276 SUCCESS, 274 Rust-vs-SBCL values across eight ETS/harmonic recipes; maximum absolute delta 1.776356839400e-15. Rust regression https://github.com/sguzman/aevral/actions/runs/46329961198 SUCCESS. Original C005 migration continues; no GPU.
 
 M04 C008 D08 Markov quantile-state model implemented in lisp/markov.lisp: tied-bin semantics, pooled Laplace smoothing, 4 six-hour transition buckets, gap accounting, 24-step propagation, stochasticity checks. CI verification and Rust numerical oracle pending; do not mark accepted.
+
+M04 Markov Rust-vs-Lisp oracle added: 256 deterministic rows with one gap, 2/4/8 quantile bins, pooled and six-hour matrices, four forecast origins each; CI acceptance pending.

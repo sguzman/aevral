@@ -171,3 +171,12 @@ jobs:
           rustc --edition=2021 -O migration/smoothing-oracle.rs -o "$RUNNER_TEMP/smoothing-oracle"
           "$RUNNER_TEMP/smoothing-oracle" > "$RUNNER_TEMP/smoothing-reference.txt"
           nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/smoothing-parity.lisp "$RUNNER_TEMP/smoothing-reference.txt"
+      - name: CPU Markov quantile-state reference parity
+        run: |
+          set -euo pipefail
+          export AEVRAL_ORACLE_DIR="$RUNNER_TEMP/markov-oracle-src"
+          mkdir -p "$AEVRAL_ORACLE_DIR"
+          sed -n '/^pub(super) struct Model/,/^#\[cfg(test)\]/{ /^#\[cfg(test)\]/d; p; }' src/features/tournament/markov.rs > "$AEVRAL_ORACLE_DIR/markov.rs"
+          rustc --edition=2021 -O migration/markov-oracle.rs -o "$RUNNER_TEMP/markov-oracle"
+          "$RUNNER_TEMP/markov-oracle" > "$RUNNER_TEMP/markov-reference.txt"
+          nix develop .#lisp --no-update-lock-file -c sbcl --no-userinit --no-sysinit --script lisp/markov-parity.lisp "$RUNNER_TEMP/markov-reference.txt"
