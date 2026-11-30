@@ -1,6 +1,8 @@
 mod weather{include!(concat!(env!("AEVRAL_ORACLE_DIR"),"/weather.rs"));}
 include!(concat!(env!("AEVRAL_ORACLE_DIR"),"/calendar.rs"));
 const Y:usize=24;
+const H:usize=72;
+const SAMPLE:usize=2048;
 struct OriginInput{origin:i64,x:[f64;80]}
 struct TrainingRow{input:OriginInput,normalized_target:[f64;Y]}
 trait Predictor{fn predict(&self,x:&OriginInput)->[f64;Y];}
