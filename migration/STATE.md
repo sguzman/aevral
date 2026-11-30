@@ -96,3 +96,5 @@ M04 harmonic batch: all four harmonic/AR recipes implemented in smoothing.lisp, 
 M04 smoothing oracle: eight recipes, 300 deterministic synthetic training rows, 274 expected comparisons (fit diagnostics, coefficients and forecasts), original Rust core extracted in CI. Acceptance pending CI.
 
 CI 46328892904: all preceding steps passed; smoothing oracle compilation failed because extraction omitted H and SAMPLE constants. Restored original constants in oracle harness; rerun pending. No production model changes.
+
+M04 smoothing oracle accepted: CI https://github.com/sguzman/aevral/actions/runs/46329961276 SUCCESS, 274 Rust-vs-SBCL values across eight ETS/harmonic recipes; maximum absolute delta 1.776356839400e-15. Rust regression https://github.com/sguzman/aevral/actions/runs/46329961198 SUCCESS. Original C005 migration continues; no GPU.
