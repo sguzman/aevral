@@ -1,0 +1,49 @@
+name: C022 daily extension inventory
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-daily-extension-inventory.yml'
+      - 'campaigns/022-weather-market-edge/inventory-daily-extension.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inventory November 29–30 sources without scoring
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/daily-extension"
+          out=results/C022/daily-extension-inventory
+          mkdir -p "$src"/{pairs,prices,daily,hourly} "$out"
+          echo 'kind,date,status,sha256,bytes,url' > "$out/source.csv"
+          probe() {
+            local kind="$1" day="$2" file="$3" url="$4" status
+            status=$(curl -sS --retry 2 --max-time 60 --max-filesize 25000000 -w '%{http_code}' "$url" -o "$file")
+            echo "$kind,$day,$status,$(sha256sum "$file" | cut -d' ' -f1),$(wc -c < "$file"),$url" >> "$out/source.csv"
+            case "$status" in 200) ;; 403|404) rm "$file";; *) exit 1;; esac
+          }
+          for day in 20261128 20261129 20261130 20261201; do
+            probe pairs "$day" "$src/pairs/$day.csv" "https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_$day.csv"
+            probe prices "$day" "$src/prices/$day.csv" "https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_$day.csv"
+          done
+          for city in las_vegas los_angeles miami new_york_city san_francisco; do
+            for day in 20261129 20261130; do
+              base="https://data.forecastex.com/supplemental_data/weather/$city"
+              probe "daily-$city" "$day" "$src/daily/$city-$day.csv" "$base/fex_daily_temperatures_${city}_$day.csv"
+              probe "hourly-$city" "$day" "$src/hourly/$city-$day.csv" "$base/fex_hourly_temperatures_${city}_$day.csv"
+            done
+          done
+          python3 -B campaigns/022-weather-market-edge/inventory-daily-extension.py "$src" "$out" | tee "$out/run.log"
+          (cd "$out" && sha256sum source.csv coverage.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive C022 additional-date source coverage"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
