@@ -1,0 +1,43 @@
+name: C022 daily precipitation market discovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-precipitation-discovery.yml'
+      - 'campaigns/022-weather-market-edge/inventory-precipitation.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inventory bounded historical market sources
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/precip"
+          out=results/C022/precipitation-discovery
+          mkdir -p "$src"/{pairs,prices} "$out"
+          echo 'kind,date,status,sha256,bytes,url' > "$out/source.csv"
+          for kind in pairs prices; do
+            for d in $(seq 16 30); do
+              day=202611$d
+              if [[ "$kind" == pairs ]]; then name="pairs_$day.csv"; else name="daily_prices_$day.csv"; fi
+              url="https://forecastex-public-data.s3.amazonaws.com/$kind/$name"
+              f="$src/$kind/$day.csv"
+              status=$(curl -sS --retry 2 --max-time 60 --max-filesize 25000000 -w '%{http_code}' "$url" -o "$f")
+              echo "$kind,$day,$status,$(sha256sum "$f" | cut -d' ' -f1),$(wc -c < "$f"),$url" >> "$out/source.csv"
+              case "$status" in 200) ;; 403|404) rm "$f";; *) exit 1;; esac
+            done
+          done
+          python3 -B campaigns/022-weather-market-edge/inventory-precipitation.py "$src" "$out" | tee "$out/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive daily precipitation market discovery evidence"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1

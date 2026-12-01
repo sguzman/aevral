@@ -239,3 +239,5 @@ Midnight low remains the only frozen candidate improving both Brier and log loss
 ### Bounded Nov30 final temperature check
 
 Probe Dec1 settlement archive once. If present, hash-pin prior archives and fingerprint a new Dec1 pair snapshot; validate Nov30 contract expiry, complementary strict payouts against ten already verified daily labels, and causal early marks. Require at least the 92 previously inventoried contracts, record incomplete payouts. Replay same recipes and require prior physical and market parity including Nov28 and Nov29. No scoring on missing settlement archive. Separate output directory. No further temperature retuning; after this bounded check assess sufficiency and move to precipitation discovery. Execution pending.
+
+Final bounded Nov30 replay 46728946298, Rust 46728947173 and audit 46728946408 passed; Dec1 price archive HTTP404, no new scores. Temperature exploratory phase assessed as insufficient evidence of a robust edge, preserve all results. Proceed to [daily precipitation discovery](precipitation-discovery-lock.md); no further temperature tuning.
