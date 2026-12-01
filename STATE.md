@@ -1,3 +1,7 @@
+# C023 continuation — bounded physical corpus (2026-12-01)
+
+Physical source discovery passed (9/9, 30 archive links). [Physical source lock](campaigns/023-ercot-market-edge/ercot-physical-source-lock.md) now freezes Aug28–Nov30 historical display corpus. Acquisition workflow pending. Inspect actual coverage, DST and schema diagnostics next. No Kalshi requests; market permission gate remains. Historical displays are revision-unknown, not first-release settlement. CPU-only, paper-only.
+
 # C023 continuation — physical source feasibility (2026-12-01)
 
 ERCOT public website raw-data reuse terms reviewed; [bounded physical probe](campaigns/023-ercot-market-edge/ercot-physical-source-lock.md) implemented. Inspect new CI and persisted diagnostics next. Kalshi data permission gate unchanged. No market requests, orders, GPU, or forecast scores yet.

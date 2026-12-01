@@ -1,0 +1,35 @@
+name: C023 ERCOT bounded physical daily corpus
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c023-ercot-daily-corpus.yml'
+      - 'campaigns/023-ercot-market-edge/acquire_ercot_daily.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire bounded public historical displays
+        run: |
+          set -uo pipefail
+          out=results/C023/physical-daily-corpus
+          mkdir -p "$out"
+          python3 -B campaigns/023-ercot-market-edge/acquire_ercot_daily.py "$out" | tee "$out/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          (cd "$out" && sha256sum sources.csv hourly.csv daily.csv issues.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive bounded ERCOT physical corpus and diagnostics"
+            pushed=0
+            for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then pushed=1; break; fi; sleep 3; done
+            test "$pushed" = 1
+          fi
+          exit "$rc"
