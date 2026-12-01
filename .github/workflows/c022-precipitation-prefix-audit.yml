@@ -1,0 +1,38 @@
+name: C022 unfiltered market product audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-precipitation-prefix-audit.yml'
+      - 'campaigns/022-weather-market-edge/audit-market-prefixes.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reacquire exact historical sources and inventory every prefix
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/prefix-audit"
+          out=results/C022/precipitation-prefix-audit
+          mkdir -p "$src"/{pairs,prices} "$out"
+          (cd results/C022/precipitation-discovery && sha256sum -c EVIDENCE.sha256)
+          while IFS=, read -r kind day status digest bytes url; do
+            test "$status" = 200
+            file="$src/$kind/$day.csv"
+            curl -fsS --retry 2 --max-time 60 --max-filesize 25000000 "$url" -o "$file"
+            test "$(sha256sum "$file" | cut -d' ' -f1)" = "$digest"
+          done < <(tail -n +2 results/C022/precipitation-discovery/source.csv)
+          python3 -B campaigns/022-weather-market-edge/audit-market-prefixes.py "$src" "$out" | tee "$out/run.log"
+          (cd "$out" && sha256sum prefixes.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive unfiltered historical product inventory"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
