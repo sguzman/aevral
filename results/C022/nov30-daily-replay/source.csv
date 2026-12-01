@@ -1,0 +1,2 @@
+kind,date,status,sha256,bytes,url
+prices,20261201,404,e02d463e3d58f3f1d6798538155cd4e30e4b2c7a7e06bae39bcbceb74116df46,323,https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_20261201.csv
