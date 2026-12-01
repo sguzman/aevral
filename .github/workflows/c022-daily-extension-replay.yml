@@ -1,0 +1,36 @@
+name: C022 frozen Nov29 daily replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-daily-extension-replay.yml'
+      - 'campaigns/022-weather-market-edge/replay-daily-extension.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify evidence and isolate chronological replay
+        run: |
+          set -euo pipefail
+          for d in results/C022/nov28-check results/C022/daily-extrema-verified results/C022/daily-hrrr/*/ results/C022/daily-hrrr-score results/C022/nov28-daily-replay results/C022/daily-extension-verified results/C022/daily-extension-hrrr; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          base=results/C022/daily-extrema-baseline
+          test "$(git hash-object "$base/market.csv")" = 3e3c745dc00afddd14d153b52f1b79c12dac9c5c
+          test "$(git hash-object "$base/marketMetrics.csv")" = 0712e6119d82ce55e964cf7df1a3321a0cd223a7
+          test "$(git hash-object "$base/physical.csv")" = c65b257130f9fb9b0be5f29523b7a1fef78643f0
+          test "$(git hash-object "$base/physicalMetrics.csv")" = 7d26604deb965e4f856b1bf77ee978ccc81a5f13
+          out=results/C022/daily-extension-replay
+          mkdir -p "$out"
+          python3 -B campaigns/022-weather-market-edge/replay-daily-extension.py | tee "$out/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive frozen November 29 daily market replay"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1

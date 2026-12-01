@@ -1,7 +1,7 @@
 // C022 frozen daily market mark-proxy audit; never interprets marks as fills.
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 const [input,out,cohort='exposed']=process.argv.slice(2);
-if(!['exposed','nov28'].includes(cohort))throw Error('unknown cohort');
+if(!['exposed','nov28','nov29'].includes(cohort))throw Error('unknown cohort');
 const fail=(x,m)=>{if(!x)throw Error(m)};
 const [header,...lines]=readFileSync(input,"utf8").trim().split(/\r?\n/);
 const cols=header.split(",");
@@ -23,7 +23,7 @@ const ll=(p,y)=>-Math.log(Math.max(1e-6,y?p:1-p));
 const market=new Map();
 for(const r of rows.filter(r=>r.model==="market")){fail(!market.has(key(r)),"duplicate market row");market.set(key(r),r)}
 if(cohort==="exposed")fail(market.size===180 && rows.length===8820,"unexpected archived cohort");
-else fail(market.size>0 && rows.length===49*market.size && rows.every(r=>r.day==="28"),"unexpected Nov28 cohort");
+else fail(market.size>0 && rows.length===49*market.size && rows.every(r=>r.day===(cohort==="nov29"?"29":"28")),"unexpected Nov28 cohort");
 const roster=group(rows,key);for(const g of roster.values())fail(g.length===49&&new Set(g.map(r=>r.model)).size===49,"incomplete recipe roster");
 const summary=[],ledger=[],scores=[],daily=[];
 function metrics(a){
@@ -52,7 +52,7 @@ for(const [policy,model,kind,hour] of policies){
   return {...r,day:+r.day,hour:+r.hour,p,q,y,age,b:(p-y)**2,mb:(q-y)**2,l:ll(p,y),ml:ll(q,y)};
  });
  fail(new Set(a.map(key)).size===a.length,"policy coverage");
- if(!a.length){fail(cohort==="nov28","missing exposed policy");continue}
+ if(!a.length){fail(cohort!=="exposed","missing exposed policy");continue}
  for(const fresh of [30,15,5]){
   const x=a.filter(r=>r.age<=fresh*60);
   if(!x.length)continue;
@@ -81,4 +81,4 @@ for(const [policy,model,kind,hour] of policies){
 const csv=(a,fields=Object.keys(a[0]||{}))=>fields.join(",")+"\n"+a.map(r=>fields.map(k=>r[k]??"").join(",")).join("\n")+"\n";
 mkdirSync(out,{recursive:true});
 for(const [name,a] of Object.entries({summary,ledger,scores,daily}))writeFileSync(out+"/"+name+".csv",csv(a));
-console.log(cohort==="exposed"?"Exploratory exposed Nov23–27 only;":"Nov28 historical replay only;",market.size,"marks;",scores.length,"score slices;",summary.length,"proxy summaries; zero executable positions.");
+console.log(cohort==="exposed"?"Exploratory exposed Nov23–27 only;":"Additional historical replay only;",market.size,"marks;",scores.length,"score slices;",summary.length,"proxy summaries; zero executable positions.");

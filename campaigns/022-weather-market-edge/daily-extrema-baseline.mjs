@@ -25,7 +25,7 @@ function evaluate(inputs){
   return {c,d,h,cut,pub,actual,observed,point,shift};
  }
  const point=(r,m,i)=>r.point[i]+(m==="daily"?0:m==="daily_half"?.5:1)*r.shift;
- for(const c of cities)for(let d=18;d<=28;d++)for(const h of hours){const r=make(c,d,h);cases.set([c,d,h].join("|"),r);if(d<=21){for(const m of models){const a=r.actual.map((x,i)=>r.observed[i]===null?x-point(r,m,i):0);const k=[c,h,m].join("|");if(!res.has(k))res.set(k,[]);res.get(k).push(a)}for(let i=0;i<24;i++)if(get(c,start(c,d)+i*3600).pub>start("new_york_city",23)-1800)throw Error("late cal label")}}
+ for(const c of cities)for(let d=18;d<=+(process.env.C022_EXTEND_DAILY||28);d++)for(const h of hours){const r=make(c,d,h);cases.set([c,d,h].join("|"),r);if(d<=21){for(const m of models){const a=r.actual.map((x,i)=>r.observed[i]===null?x-point(r,m,i):0);const k=[c,h,m].join("|");if(!res.has(k))res.set(k,[]);res.get(k).push(a)}for(let i=0;i<24;i++)if(get(c,start(c,d)+i*3600).pub>start("new_york_city",23)-1800)throw Error("late cal label")}}
  for(const r of cases.values()){if(r.d<23)continue;
   for(const m of models)for(const pool of ["city","pooled"]){
    const bank=pool==="city"?res.get([r.c,r.h,m].join("|")):cities.flatMap(c=>res.get([c,r.h,m].join("|")));

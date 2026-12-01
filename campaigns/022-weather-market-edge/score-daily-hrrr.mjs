@@ -6,7 +6,7 @@ const mean=a=>a.reduce((s,x)=>s+x,0)/a.length,round=x=>x>=0?Math.floor(x+.5):Mat
 const key=(...a)=>a.join("|"),assert=(v,msg)=>{if(!v)throw Error(msg)};
 const put=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};
 const csv=a=>{assert(a.length,"empty output");const k=Object.keys(a[0]);return k.join(",")+"\n"+a.map(r=>k.map(x=>r[x]).join(",")).join("\n")+"\n"};
-const cities=["las_vegas","los_angeles","miami","new_york_city","san_francisco"],hours=[0,6,12],days=[18,19,20,21,23,24,25,26,27,28],models=["hrrr","hrrr_half","hrrr_full"];
+const cities=["las_vegas","los_angeles","miami","new_york_city","san_francisco"],hours=[0,6,12],days=[18,19,20,21,23,24,25,26,27,28,...(process.env.C022_EXTEND_DAILY==='30'?[29,30]:[])],models=["hrrr","hrrr_half","hrrr_full"];
 const start=(c,d)=>Date.UTC(2026,10,d,c==="miami"||c==="new_york_city"?5:8)/1000;
 const obs=new Map(),guide=new Map(),labels=new Map(),cases=new Map(),banks=new Map(),pred=new Map(),coverage=[],physical=[],market=[];
 for(const r of read(root+"/nov28-check/observations.csv")){
@@ -14,12 +14,12 @@ for(const r of read(root+"/nov28-check/observations.csv")){
  obs.set(k,{pub:+r.published_utc_s,temp:(+r.kelvin_cent/100-273.15)*1.8+32});
 }
 for(const r of read(root+"/daily-extrema-verified/daily-labels.csv"))labels.set(key(r.city,+r.local_date.slice(-2),r.kind),r);
-for(const shard of ["cal-a","cal-b","test-a","test-b","test-c"])for(const r of read(root+"/daily-hrrr/"+shard+"/forecasts.csv")){
+for(const shard of ["cal-a","cal-b","test-a","test-b","test-c",...(process.env.C022_EXTEND_DAILY==='30'?["extension"]:[])])for(const r of read(root+"/daily-hrrr/"+shard+"/forecasts.csv")){
  const c=r.city,d=+r.local_day,h=+r.cutoff_local_hour,t=+r.target_utc_s,p=+r.archive_published_utc_s,cut=start(c,d)+h*3600-1800,k=key(c,d,h,t);
  assert(!guide.has(k)&&p>=+r.cycle_utc_s&&+r.cycle_utc_s===Date.UTC(2026,10,d,h)/1000&&t===+r.cycle_utc_s+3600*+r.lead&&cut===+r.feature_cutoff_utc_s&&+r.available_at_cutoff===+(p<=cut),"guidance identity");
  guide.set(k,{p,f:+r.forecast_f});
 }
-assert(guide.size===3750,"missing guide rows");
+assert(guide.size===(process.env.C022_EXTEND_DAILY==='30'?4500:3750),"missing guide rows");
 function make(c,d,h){
  const base=start(c,d),cut=base+h*3600-1800;let pub=0;
  const known=t=>{const r=obs.get(key(c,t));if(!r||t>cut||r.pub>cut)return null;pub=Math.max(pub,r.pub);return r.temp};
