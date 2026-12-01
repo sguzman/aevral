@@ -1,0 +1,20 @@
+{
+  "ticker": "KXTXERCOTPEAKD",
+  "frequency": "daily",
+  "contract_url": "https://assets.kalshi.com/regulatory/product-certifications/ECONSTAT.pdf",
+  "contract_terms_url": "https://assets.kalshi.com/contract_terms/ECONSTAT.pdf",
+  "settlement_sources": [
+    {
+      "name": "Electric Reliability Council of Texas (ERCOT)",
+      "url": "https://www.ercot.com/mp/data-products/data-product-details?id=NP6-346-CD"
+    }
+  ],
+  "fee_type": "quadratic",
+  "fee_multiplier": 1,
+  "historical_cutoff": {
+    "market_positions_last_updated_ts": "2026-10-02T00:00:00Z",
+    "market_settled_ts": "2026-10-02T00:00:00Z",
+    "orders_updated_ts": "2026-11-17T00:00:00Z",
+    "trades_created_ts": "2026-10-02T00:00:00Z"
+  }
+}

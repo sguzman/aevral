@@ -1,0 +1,9 @@
+url,status,bytes,sha256,content_type,retrieved_utc
+https://external-api.kalshi.com/trade-api/v2/series/KXTXERCOTPEAKD,200,879,d5a65ae2579263ed3533df8a0dbb48cf0bd8eb927d79c80523d7786857a82a70,application/json,2026-12-01T21:23:52.465040+00:00
+https://external-api.kalshi.com/trade-api/v2/historical/cutoff,200,188,c94f9f19d47d7ec7d509b1ccacd822dd2eca338cf89e13090d98c552ceb4fa98,application/json; charset=utf-8,2026-12-01T21:23:52.551778+00:00
+https://external-api.kalshi.com/trade-api/v2/markets?series_ticker=KXTXERCOTPEAKD&limit=1000,200,2187668,1ce72c31a4ca0fde2054577f74ff6c8808f0e92ab7eaf0ec4eaf1f64963e91cb,application/json,2026-12-01T21:23:52.973129+00:00
+https://external-api.kalshi.com/trade-api/v2/markets?series_ticker=KXTXERCOTPEAKD&limit=1000&cursor=CgwIx9qk1gYQoJfc-AESHUtYVFhFUkNPVFBFQUtELTI2T0NUMTEtVDcyNTAw,200,712417,0dd3ef923a14a81c5457f03eefb03e40de5a06f8d760bdc6eac919c3d79bf5d5,application/json,2026-12-01T21:23:53.604110+00:00
+https://external-api.kalshi.com/trade-api/v2/historical/markets?series_ticker=KXTXERCOTPEAKD&limit=1000,200,1065945,a5fbaea55acf782f9f3537d55d094520cad1a1edf55e3ed4b809c6a6efcd966b,application/json,2026-12-01T21:23:53.875182+00:00
+https://www.ercot.com/gridinfo/load,200,65157,6a9bf4175164294ce23a392a88f4a463b4767713c6ad877914bb80d23d6c3137,text/html;charset=UTF-8,2026-12-01T21:23:54.284668+00:00
+https://www.ercot.com/gridinfo/load/load_hist,200,75990,37935c58acf335a12064d3d2f2f17b0daa6bd0963407fb3b4e16f90069967ce6,text/html;charset=UTF-8,2026-12-01T21:23:54.591863+00:00
+https://www.ercot.com/content/cdr/html/20261129_actual_loads_of_forecast_zones.html,200,13514,42dde51d9f9031606e007a4a6e649bf6d169b7f9286e8553e5adff594beb6870,text/html,2026-12-01T21:23:54.832763+00:00
