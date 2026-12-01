@@ -1,3 +1,7 @@
+# C023 continuation — source permission gate (2026-12-01)
+
+Discovery passed. Market API suspended: see [permission and settlement gate](campaigns/023-ercot-market-edge/source-permission-gate.md). Next inspect ERCOT data-use terms and first-release archive feasibility independently; no market API or raw market-data publication without applicable permission. CPU-only, paper-only. Earlier checkpoints historical.
+
 # Current continuation checkpoint — C023 ERCOT (2026-12-01)
 
 User explicitly authorized C023 paper-only ERCOT daily peak demand. C022 closed; see [coverage assessment](campaigns/022-weather-market-edge/market-coverage-assessment.md). Active [C023 manifest](campaigns/023-ercot-market-edge/manifest.md). First source discovery CI pending; next inspect workflow and results/C023/source-discovery, verify exact settlement and data-use constraints before dataset acquisition or modeling. CPU Rust; no actual orders, GPU, credentials, or unrelated campaigns. Older checkpoints below are historical.

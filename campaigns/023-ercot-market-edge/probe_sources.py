@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError,URLError
 from urllib.parse import urlencode
+raise SystemExit("Market API discovery suspended: see source-permission-gate.md")
 BASE="https://external-api.kalshi.com/trade-api/v2"
 SERIES="KXTXERCOTPEAKD"
 out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)

@@ -26,3 +26,7 @@ ERCOT's integrated hourly peak is not an instantaneous maximum; monthly archives
 5. Frozen policy historical replay: date-level risk cap, fee and adverse-price sensitivities, explicit abstention; transaction marks are not executable fills. No proof of edge from sparse outcomes. Report coverage, uncertainty and limitations; stop on insufficient data rather than fabricate or force an edge.
 
 Initial status: source discovery implemented; exact terms, usage rights, actual API availability and market coverage pending execution. No forecasts yet.
+
+## Source permission checkpoint
+
+See [source-permission-gate.md](source-permission-gate.md). Discovery passed, market API acquisition suspended pending applicable permission. Physical ERCOT source feasibility may proceed independently only after verifying data-use terms. First-release settlement identity remains unverified.
