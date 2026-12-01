@@ -9,7 +9,7 @@ g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
 UTC=dt.timezone.utc
 # These synoptic cycles have extended hourly horizons. Freeze before scoring.
 CYCLES={0:0,6:6,12:12}
-DAYS=(18,19,20,21,23,24,25,26,27,28)
+DAYS=(18,19,20,21,23,24,25,26,27,28,29,30)
 def read(p):
     with open(p,newline="") as f:return list(csv.DictReader(f))
 def write(p,rows):

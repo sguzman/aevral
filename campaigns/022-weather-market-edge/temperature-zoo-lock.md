@@ -214,3 +214,5 @@ Five of six frozen policies worsened both Brier and log loss; midnight low alone
 
 ### Additional-date coverage gate (2026-12-01)
 Freeze Nov29–30 as the next two chronological daily target dates before inspecting outcomes. New inventory probes official daily/hourly files, pair and price archives, complementary binary candidates and early cutoff mark counts in the same five cities. No forecasts, scores, policy reselection or actual orders. The inventory is not settlement or feature parity; verify actual schema, strict threshold and publication timing before replay. Fixed-cycle HRRR and prior-day inputs may require extending existing month-bound acquisition/scoring code without changing recipes; preserve old output parity. CI pending.
+
+Inventory 46704009332 and Rust 46704009394 passed: 172 contracts, 80 binary candidates Nov29, 33 early marks, all 20 weather files HTTP200; Nov30 92 contracts pending (Dec1 price archive 404). Added hash-pinned re-acquisition, exact hourly/daily and strict payout parity, and separate fixed-cycle HRRR acquisition for both days. No scoring yet; verification pending. Do not change frozen recipes or existing evidence.

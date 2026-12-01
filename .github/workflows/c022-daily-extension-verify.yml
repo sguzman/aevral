@@ -1,0 +1,65 @@
+name: C022 additional daily label and guidance verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-daily-extension-verify.yml'
+      - 'campaigns/022-weather-market-edge/verify-daily-extension.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify frozen source hashes and exact daily outcomes
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/extension"
+          out=results/C022/daily-extension-verified
+          mkdir -p "$src"/{pairs,prices,daily,hourly} "$out"
+          (cd results/C022/daily-extension-inventory && sha256sum -c EVIDENCE.sha256)
+          while IFS=, read -r kind day status digest bytes url; do
+            [[ "$status" == 200 ]] || continue
+            case "$kind" in
+              pairs|prices) file="$src/$kind/$day.csv";;
+              daily-*|hourly-*) type="${kind%%-*}"; city="${kind#*-}"; file="$src/$type/$city-$day.csv";;
+              *) exit 1;;
+            esac
+            curl -fsS --retry 2 --max-time 60 --max-filesize 25000000 "$url" -o "$file"
+            test "$(sha256sum "$file" | cut -d' ' -f1)" = "$digest"
+          done < <(tail -n +2 results/C022/daily-extension-inventory/source.csv)
+          gawk -f campaigns/022-weather-market-edge/normalize-daily-extension.awk "$src"/hourly/*.csv > "$out/observations.csv"
+          python3 -B campaigns/022-weather-market-edge/verify-daily-extension.py "$src" "$out" | tee "$out/run.log"
+          (cd "$out" && sha256sum observations.csv daily-labels.csv payout-parity.csv verified-marks.csv run.log > EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive verified additional daily labels and marks"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
+  guidance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --disable-pip-version-check eccodes==2.50.1
+      - name: Acquire unchanged fixed-cycle guidance
+        run: |
+          set -euo pipefail
+          out=results/C022/daily-extension-hrrr
+          mkdir -p "$out"
+          python3 -B campaigns/022-weather-market-edge/acquire-daily-hrrr.py --points campaigns/022-weather-market-edge/candidate-grid-points.csv --days 29 30 --out "$out" | tee "$out/run.log"
+          test "$(wc -l < "$out/forecasts.csv")" = 751
+          test "$(wc -l < "$out/source-manifest.csv")" = 151
+          (cd "$out" && sha256sum forecasts.csv source-manifest.csv run.log > EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive November 29–30 fixed-cycle HRRR trajectories"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
