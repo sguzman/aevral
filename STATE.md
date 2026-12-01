@@ -1,8 +1,6 @@
-# Current priority — Common Lisp migration (2026-11-29)
+# Current continuation checkpoint — Rust restoration (2026-12-01)
 
-**All forecasting research paused by user. CPU-only Lisp migration is the sole active objective.** See [migration state](migration/STATE.md), [roadmap](migration/ROADMAP.md), and [inventory](migration/INVENTORY.md). The following is historical research state, not active instructions.
-
----
+The user approved ending the Common Lisp migration and returning to Rust. See [RESTORATION.md](RESTORATION.md) for the exact archived commit, verified baseline, and next task. The historical state below is retained verbatim; its dated Nov 29 prospective instructions are not a current issuance authorization. C022 paper-only research resumes after restoration verification, starting with the genuine Nov 28 daily settlement archive retry from [temperature-zoo-lock.md](campaigns/022-weather-market-edge/temperature-zoo-lock.md). No backdating, live orders, GPU work, or new campaigns.
 
 # Latest continuation checkpoint — Aevral C022 (2026-11-29)
 

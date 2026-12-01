@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current sole active objective:** [CPU-only Common Lisp migration](migration/ROADMAP.md). All research campaigns below are paused; historical GPU suggestions are superseded and not authorized.
+**2026-12-01 decision:** Restore Rust as the primary implementation; archive the incomplete Common Lisp migration. CPU-only research continues under the existing C022 paper-only scope after restoration verification. Earlier historical GPU proposals are not active authorizations. See [restoration and continuation](RESTORATION.md).
 
 ## C001: Weather / neural fundamentals
 
