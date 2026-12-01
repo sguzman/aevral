@@ -1,3 +1,7 @@
+# Current continuation checkpoint — C023 ERCOT (2026-12-01)
+
+User explicitly authorized C023 paper-only ERCOT daily peak demand. C022 closed; see [coverage assessment](campaigns/022-weather-market-edge/market-coverage-assessment.md). Active [C023 manifest](campaigns/023-ercot-market-edge/manifest.md). First source discovery CI pending; next inspect workflow and results/C023/source-discovery, verify exact settlement and data-use constraints before dataset acquisition or modeling. CPU Rust; no actual orders, GPU, credentials, or unrelated campaigns. Older checkpoints below are historical.
+
 # Current continuation checkpoint — Rust restoration (2026-12-01)
 
 The user approved ending the Common Lisp migration and returning to Rust. See [RESTORATION.md](RESTORATION.md) for the exact archived commit, verified baseline, and next task. The historical state below is retained verbatim; its dated Nov 29 prospective instructions are not a current issuance authorization. C022 paper-only research resumes after restoration verification, starting with the genuine Nov 28 daily settlement archive retry from [temperature-zoo-lock.md](campaigns/022-weather-market-edge/temperature-zoo-lock.md). No backdating, live orders, GPU work, or new campaigns.
