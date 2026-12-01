@@ -1,3 +1,7 @@
+# C023 continuation — physical source feasibility (2026-12-01)
+
+ERCOT public website raw-data reuse terms reviewed; [bounded physical probe](campaigns/023-ercot-market-edge/ercot-physical-source-lock.md) implemented. Inspect new CI and persisted diagnostics next. Kalshi data permission gate unchanged. No market requests, orders, GPU, or forecast scores yet.
+
 # C023 continuation — source permission gate (2026-12-01)
 
 Discovery passed. Market API suspended: see [permission and settlement gate](campaigns/023-ercot-market-edge/source-permission-gate.md). Next inspect ERCOT data-use terms and first-release archive feasibility independently; no market API or raw market-data publication without applicable permission. CPU-only, paper-only. Earlier checkpoints historical.
