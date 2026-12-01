@@ -76,3 +76,7 @@ No evening HRRR, P13, other neural zoo, market scores or new live forecasts were
 ### All-hour physical screening checkpoint
 
 [All-hour exploratory report](hourly-screen.md) and [720-row metrics](../../results/C022/hourly-screen/physical-metrics.csv) archived. SF leads all-hour mean MAE (1.092361 F), with 19/24 hourly post-hoc minima below 1 F. Prioritize SF research; retain other cities as controls. Four exposed test dates only; no all-hour market comparison or proof of edge yet. Next: expand market/settlement coverage and applicable model zoo, with chronological holdout and matched price benchmarks.
+
+## 2026-12-01 — bounded weather availability closeout
+
+[Assessment](market-coverage-assessment.md): 917 observed prefixes, 24 daily high/low cities, 6 hourly products, no verified precipitation cohort. Daily high 79,126 pair rows and daily low 18,020; hourly 10,916. Candidate new-city research or ERCOT peak-load discovery requires user authorization; no new campaign launched. Existing temperature results preserved, no further tuning.

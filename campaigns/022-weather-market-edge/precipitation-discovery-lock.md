@@ -13,3 +13,7 @@ Inventory finalized historical pair and price archives Nov16–30 CT (15 days) u
 ## Initial inventory outcome
 
 CI 46740434608 and Rust 46740434594 passed. All 30 archives HTTP200; zero WR/WS matching contracts, zero marks or labels. This is a filter-specific negative result, not proof of universal absence. Reacquire exact checksum-matched inputs and inventory every product prefix without filtering, including sample contract identifiers and per-source coverage. No change to prior evidence. Review alternative identifiers and monthly precipitation coverage before deciding next family. No forecasting until market evidence exists. Audit execution pending.
+
+## Final bounded availability finding
+
+Unfiltered audit 46742960828 and Rust 46742960979 passed; all 30 exact historical sources reproduced. 917 distinct prefixes. No WR/WS prefix; no TS prefix. TR-prefixed products are TRCAS, TRFLS, TRILS, TRNYS, TROPA, TRSIF, TRTXS, not evidence of monthly rain (identifier semantics need authoritative product terms; do not conflate prefix alone with a precipitation contract). No verified daily or monthly precipitation cohort. Defer daily rain, monthly rain and monthly snow on insufficient observed market evidence rather than claim global nonexistence. No precipitation training, scoring or fills. All source evidence retained.
