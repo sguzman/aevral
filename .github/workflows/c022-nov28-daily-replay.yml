@@ -27,6 +27,7 @@ jobs:
           test "$(git hash-object "$base/physical.csv")" = c65b257130f9fb9b0be5f29523b7a1fef78643f0
           test "$(git hash-object "$base/physicalMetrics.csv")" = 7d26604deb965e4f856b1bf77ee978ccc81a5f13
           python3 -B campaigns/022-weather-market-edge/replay-nov28-daily.py fixture - "$RUNNER_TEMP/fixture"
+      # 2026-12-01: explicit one-time retry after Rust restoration; no schedule.
       - name: Probe settlement availability and replay only genuine verified payouts
         run: |
           set -euo pipefail
