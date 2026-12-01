@@ -1,0 +1,61 @@
+name: C022 frozen Nov30 daily replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c022-nov30-daily-replay.yml'
+      - 'campaigns/022-weather-market-edge/verify-nov30-daily.py'
+      - 'campaigns/022-weather-market-edge/replay-nov30-daily.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe genuine Nov30 settlements and replay unchanged candidates
+        run: |
+          set -euo pipefail
+          for d in results/C022/nov28-check results/C022/daily-extrema-verified results/C022/daily-hrrr/*/ results/C022/daily-hrrr-score results/C022/nov28-daily-replay results/C022/daily-extension-verified results/C022/daily-extension-hrrr results/C022/daily-extension-replay results/C022/daily-extension-inventory; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          base=results/C022/daily-extrema-baseline
+          test "$(git hash-object "$base/market.csv")" = 3e3c745dc00afddd14d153b52f1b79c12dac9c5c
+          test "$(git hash-object "$base/physical.csv")" = c65b257130f9fb9b0be5f29523b7a1fef78643f0
+          src="$RUNNER_TEMP/nov30"
+          out=results/C022/nov30-daily-replay
+          mkdir -p "$src"/{pairs,prices} "$out"
+          echo 'kind,date,status,sha256,bytes,url' > "$out/source.csv"
+          probe() {
+            local kind="$1" day="$2" file="$3" url="$4" status actual expected
+            status=$(curl -sS --retry 2 --max-time 60 --max-filesize 25000000 -w '%{http_code}' "$url" -o "$file")
+            actual=$(sha256sum "$file" | cut -d' ' -f1)
+            echo "$kind,$day,$status,$actual,$(wc -c < "$file"),$url" >> "$out/source.csv"
+            case "$status" in 200) ;; 403|404) rm "$file"; return 0;; *) exit 1;; esac
+            if [[ "$day" != 20261201 ]]; then
+              expected=$(awk -F, -v k="$kind" -v d="$day" '$1==k && $2==d && $3==200 {print $4}' results/C022/daily-extension-inventory/source.csv)
+              test -n "$expected" && test "$actual" = "$expected"
+            fi
+          }
+          probe prices 20261201 "$src/prices/20261201.csv" https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_20261201.csv
+          if [[ -f "$src/prices/20261201.csv" ]]; then
+            for day in 20261129 20261130 20261201; do
+              probe pairs "$day" "$src/pairs/$day.csv" "https://forecastex-public-data.s3.amazonaws.com/pairs/pairs_$day.csv"
+              test -f "$src/pairs/$day.csv"
+            done
+            probe prices 20261130 "$src/prices/20261130.csv" https://forecastex-public-data.s3.amazonaws.com/prices/daily_prices_20261130.csv
+            test -f "$src/prices/20261130.csv"
+            python3 -B campaigns/022-weather-market-edge/verify-nov30-daily.py "$src" "$out" | tee "$out/verification.log"
+            python3 -B campaigns/022-weather-market-edge/replay-nov30-daily.py | tee "$out/run.log"
+          else
+            test ! -f "$out/market.csv"
+            echo 'Settlement archive unavailable; no scoring' | tee "$out/run.log"
+          fi
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive bounded Nov30 frozen replay availability and evidence"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1

@@ -235,3 +235,7 @@ Verification 46719830006 and Rust 46719829770 passed: 20 exact daily labels, 240
 | low00_daily_full50 | 3/7 | .08728889 | .07919722 | +9.27% | -.07/3 |
 
 Midnight low remains the only frozen candidate improving both Brier and log loss on both Nov28 and Nov29 (five events, ten contracts total). Fresh15 Nov29 improvement 4.56%; fresh5 deteriorates 76.96% on two events/three contracts. Nov29 midnight proxy net negative despite better probability scores. No proven economic edge; overlapping policies must not be summed, marks are not fills. Retain all six fixed policies for bounded Nov30 replay if available; then assess temperature phase sufficiency and proceed to precipitation discovery under C022 rather than indefinite exposed-cohort tuning. Nov30 settlement archive still unverified. No actual orders or refit.
+
+### Bounded Nov30 final temperature check
+
+Probe Dec1 settlement archive once. If present, hash-pin prior archives and fingerprint a new Dec1 pair snapshot; validate Nov30 contract expiry, complementary strict payouts against ten already verified daily labels, and causal early marks. Require at least the 92 previously inventoried contracts, record incomplete payouts. Replay same recipes and require prior physical and market parity including Nov28 and Nov29. No scoring on missing settlement archive. Separate output directory. No further temperature retuning; after this bounded check assess sufficiency and move to precipitation discovery. Execution pending.

@@ -1,7 +1,7 @@
 // C022 frozen daily market mark-proxy audit; never interprets marks as fills.
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 const [input,out,cohort='exposed']=process.argv.slice(2);
-if(!['exposed','nov28','nov29'].includes(cohort))throw Error('unknown cohort');
+if(!['exposed','nov28','nov29','nov30'].includes(cohort))throw Error('unknown cohort');
 const fail=(x,m)=>{if(!x)throw Error(m)};
 const [header,...lines]=readFileSync(input,"utf8").trim().split(/\r?\n/);
 const cols=header.split(",");
@@ -23,7 +23,7 @@ const ll=(p,y)=>-Math.log(Math.max(1e-6,y?p:1-p));
 const market=new Map();
 for(const r of rows.filter(r=>r.model==="market")){fail(!market.has(key(r)),"duplicate market row");market.set(key(r),r)}
 if(cohort==="exposed")fail(market.size===180 && rows.length===8820,"unexpected archived cohort");
-else fail(market.size>0 && rows.length===49*market.size && rows.every(r=>r.day===(cohort==="nov29"?"29":"28")),"unexpected Nov28 cohort");
+else fail(market.size>0 && rows.length===49*market.size && rows.every(r=>r.day===(cohort==="nov30"?"30":cohort==="nov29"?"29":"28")),"unexpected Nov28 cohort");
 const roster=group(rows,key);for(const g of roster.values())fail(g.length===49&&new Set(g.map(r=>r.model)).size===49,"incomplete recipe roster");
 const summary=[],ledger=[],scores=[],daily=[];
 function metrics(a){
