@@ -195,3 +195,19 @@ Predefined [audit](audit-frozen-daily.mjs) commit 04985eed097097c8fad76ce65c863e
 First replay run 46286156714 failed before fixture execution: legacy daily-extrema-baseline archive contains four CSVs but no EVIDENCE.sha256. Repair cb735829300ee6650f2528d57b8907f3e34f415e pins all four current repository Git blob hashes while retaining all other SHA256 checks. [Repair run 46286230711](https://github.com/sguzman/aevral/actions/runs/46286230711) queued at check. No data/model changes; fixture and live acquisition remain unverified. Inspect repair before accepting any new results.
 
 [Replay repair 46286230711](https://github.com/sguzman/aevral/actions/runs/46286230711) passed. Synthetic fixture: 73 binary contracts, 44 candidate marks including 36 early marks, 1,764 additional score rows, 118 score slices and 344 proxy summaries; prior physical and market predictions exact with bounded log-loss tolerance. Fixture output never persisted as market evidence. Live archive at 16:50:32Z returned HTTP 404, zero new verified contracts/marks. [Live coverage](../../results/C022/nov28-daily-replay/coverage.csv) and source inventory independently read back. Replay ready; next retry genuine settlement archive when available. No new performance claims or real positions.
+
+
+## 2026-12-01 — Genuine Nov28 daily replay verified after Rust restoration
+
+[Replay 46693447310](https://github.com/sguzman/aevral/actions/runs/46693447310) and [Rust checks 46693447221](https://github.com/sguzman/aevral/actions/runs/46693447221) succeeded. [Durable replay archive](../../results/C022/nov28-daily-replay/): HTTP 200 at 2026-12-01T17:11:16Z, 2,309,997 bytes, SHA256 e4e5301a3fa420b2dc11f96f7b9b975b98e3d5680ec159cb2fbdb1c3dc4b60; 73/73 genuine binary settlements, 44/44 candidate marks, 36 early marks. Read back source, coverage, scores and proxy summaries. No refit or policy reselection. Primary 30min freshness, 2c fee, 5c minimum modeled EV, no price adjustment, one unit per city-day-kind:
+
+| Frozen policy | Events/contracts | Market Brier | Policy Brier | Relative improvement | Proxy net/units |
+|---|---:|---:|---:|---:|---:|
+| all_hrrr_full25 | 18/36 | .19107630 | .21190519 | -10.90% | -0.81/7 |
+| high_hrrr_full25 | 12/28 | .20730194 | .23607002 | -13.88% | -0.80/4 |
+| low_hrrr_half50 | 6/8 | .15862500 | .19038542 | -20.02% | +0.08/2 |
+| low06_hrrr_half50 | 4/5 | .19957500 | .27598750 | -38.29% | -0.28/1 |
+| low_daily_half25 | 6/8 | .15862500 | .16687500 | -5.20% | +0.08/2 |
+| low00_daily_full50 | 2/3 | .07672500 | .03180625 | +58.55% | +0.36/1 |
+
+Five of six frozen policies worsened both Brier and log loss; midnight low alone improved both, on only two events/three contracts. All policies overlap; never add their proxy returns. Marks are not executable quotes; no actual or simulated fill claim, no validated profitable edge. Nov28 weather was already observed, so this is additional market-label evidence, not fully blind prospective validation. One date is insufficient to confirm significance. Close the outstanding Nov28 replay task; retain the negative outcomes. Next: inventory additional same-regime chronological daily settlement/mark/feature coverage for frozen-policy evaluation, without changing these recipes; assess whether a bounded additional-date replay is feasible before opening precipitation discovery. Do not keep repeating exposed-cohort tuning. No orders, GPU, or new non-weather campaign.
