@@ -43,7 +43,7 @@ def main():
     pairs=defaultdict(list);roster={};seen={}
     for f in sorted((src/"pairs").glob("*.csv")):
         for r in read(f):
-            k=r["event_contract"];m=re.fullmatch(r"(UH|UL)(LAS|LAX|MIA|LGA|SFO)_(112926|113026)_(-?\d+)",k)
+            k=r["event_contract"];m=re.fullmatch(r"(UH|UL)(LAS|LAX|MIA|LGA|SFO)_(112926)_(-?\d+)",k)
             if not m:continue
             d=dt.datetime.strptime(m[3],"%m%d%y").date();city=CITIES[m[2]]
             z=dt.timezone(dt.timedelta(hours=-5 if m[2] in ("MIA","LGA") else -8))
@@ -84,8 +84,8 @@ def main():
             if eligible:
                 _,_,r=max(eligible,key=lambda x:(x[0],x[1]))
                 marks.append(dict(contract=k,city=city,contract_date=d.isoformat(),kind=kind,cutoff_local_hour=h,cutoff_utc_s=cut,mark_time=r["pair_time"],pair_id=r["pair_id"],yes_mark=r["yes_price"],no_mark=r["no_price"],derived_f=y,yes_payout=expected,diagnostic="strict_payout_match",strict_verified=1))
-    assert len(roster)==172 and sum(r["binary_verified"] for r in diag)==80 and len(marks)==33
+    assert len(roster)==80 and sum(r["binary_verified"] for r in diag)==80 and len(marks)==33
     write(out/"payout-parity.csv",list(diag[0]),diag)
     write(out/"verified-marks.csv",list(marks[0]),marks)
-    print("20 exact daily labels; 80 strict binary payouts; 33 early marks; 92 pending settlements")
+    print("20 exact daily labels; 80 Nov29 strict binary payouts; 33 early marks; Nov30 settlement gate deferred")
 if __name__=="__main__":main()

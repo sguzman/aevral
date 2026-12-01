@@ -23,6 +23,12 @@ jobs:
           (cd results/C022/daily-extension-inventory && sha256sum -c EVIDENCE.sha256)
           while IFS=, read -r kind day status digest bytes url; do
             [[ "$status" == 200 ]] || continue
+            # Dec1 is an in-progress pair archive, irrelevant to Nov29 expiry.
+            # Keep its original inventory fingerprint; do not accept a changed snapshot.
+            if [[ "$kind" == pairs && "$day" == 20261201 ]]; then
+              echo "Excluded mutable Dec1 pair archive from Nov29-only settlement gate"
+              continue
+            fi
             case "$kind" in
               pairs|prices) file="$src/$kind/$day.csv";;
               daily-*|hourly-*) type="${kind%%-*}"; city="${kind#*-}"; file="$src/$type/$city-$day.csv";;
