@@ -29,7 +29,12 @@ jobs:
               *) exit 1;;
             esac
             curl -fsS --retry 2 --max-time 60 --max-filesize 25000000 "$url" -o "$file"
-            test "$(sha256sum "$file" | cut -d' ' -f1)" = "$digest"
+            actual=$(sha256sum "$file" | cut -d' ' -f1)
+            if [[ "$actual" != "$digest" ]]; then
+              echo "::error::Source hash changed: $kind $day expected=$digest actual=$actual"
+              exit 1
+            fi
+            echo "Verified $kind $day ($bytes bytes)"
           done < <(tail -n +2 results/C022/daily-extension-inventory/source.csv)
           gawk -f campaigns/022-weather-market-edge/normalize-daily-extension.awk "$src"/hourly/*.csv > "$out/observations.csv"
           python3 -B campaigns/022-weather-market-edge/verify-daily-extension.py "$src" "$out" | tee "$out/run.log"
@@ -51,6 +56,12 @@ jobs:
         run: |
           set -euo pipefail
           out=results/C022/daily-extension-hrrr
+          if [[ -f "$out/EVIDENCE.sha256" ]]; then
+            (cd "$out" && sha256sum -c EVIDENCE.sha256)
+            test "$(wc -l < "$out/forecasts.csv")" = 751
+            test "$(wc -l < "$out/source-manifest.csv")" = 151
+            exit 0
+          fi
           mkdir -p "$out"
           python3 -B campaigns/022-weather-market-edge/acquire-daily-hrrr.py --points campaigns/022-weather-market-edge/candidate-grid-points.csv --days 29 30 --out "$out" | tee "$out/run.log"
           test "$(wc -l < "$out/forecasts.csv")" = 751
