@@ -220,3 +220,18 @@ Inventory 46704009332 and Rust 46704009394 passed: 172 contracts, 80 binary cand
 Verification 46715186006: HRRR guidance passed (150 fields, 750/750 cutoff-eligible values), archived separately; label gate failed before scoring. Diagnostic 46717570902 identified only the in-progress Dec1 pair archive changing from SHA256 97fd0cc9b31b7d386d04361eb6c64d685af8be9e08b2abd0ad45894a550b8783 to a23da01eb430c824eaf9fd062ea00e173d29ac77d6b7a8a332c40100bec0f5d1; all six earlier market archives matched. Restrict settlement verification to Nov29 (expires Nov30), omit mutable Dec1 pairs entirely, retain both dates' weather-label validation and all other hash checks. Require unchanged 80 Nov29 contracts and 33 early marks; Nov30's 92 candidate roster remains unverified pending its own settled archive. No relaxation of source identity or model rules. Retry pending.
 
 Verification 46719830006 and Rust 46719829770 passed: 20 exact daily labels, 240 hourly observations, 80 strict Nov29 payouts, 33 early marks; 750 cutoff-eligible HRRR values retained. Isolated replay extends only assessment date bounds and source shard, unchanged calibration and recipes; deduplicate identical overlapping Nov29 hourly records, require exact old physical/market probability parity (log loss tolerance 1e-12) and Nov28 replay parity. Score Nov29 only, 33 x 49 expected rows, same six frozen policies. Nov30 physical inputs available but settlement deferred. New replay pending execution; no new edge claims.
+
+## 2026-12-01 — Nov29 frozen replay verified
+
+[Replay 46725371589](https://github.com/sguzman/aevral/actions/runs/46725371589), [Rust 46725371621](https://github.com/sguzman/aevral/actions/runs/46725371621), and [exposed audit 46725371749](https://github.com/sguzman/aevral/actions/runs/46725371749) passed. Read back [isolated archive](../../results/C022/daily-extension-replay/), prior physical and probability parity including Nov28 verified. 2,880 common physical rows, 249 marks x49 recipes across combined inputs; 33 Nov29 marks x49 =1,617 isolated scores, 114 score slices, 392 proxy summaries. Primary 30-minute freshness, 2c fee, 5c minimum modeled EV, no adjustment:
+
+| Frozen policy | Events/contracts | Market Brier | Policy Brier | Relative improvement | Proxy net/units |
+|---|---:|---:|---:|---:|---:|
+| all_hrrr_full25 | 14/33 | .20776810 | .21209147 | -2.08% | +.87/6 |
+| high_hrrr_full25 | 8/22 | .23225458 | .22936163 | +1.25% | +.73/2 |
+| low_hrrr_half50 | 6/11 | .17511944 | .17841528 | -1.88% | +.86/3 |
+| low06_hrrr_half50 | 3/4 | .26295000 | .26355000 | -.23% | +.30/2 |
+| low_daily_half25 | 6/11 | .17511944 | .18545087 | -5.90% | -.54/4 |
+| low00_daily_full50 | 3/7 | .08728889 | .07919722 | +9.27% | -.07/3 |
+
+Midnight low remains the only frozen candidate improving both Brier and log loss on both Nov28 and Nov29 (five events, ten contracts total). Fresh15 Nov29 improvement 4.56%; fresh5 deteriorates 76.96% on two events/three contracts. Nov29 midnight proxy net negative despite better probability scores. No proven economic edge; overlapping policies must not be summed, marks are not fills. Retain all six fixed policies for bounded Nov30 replay if available; then assess temperature phase sufficiency and proceed to precipitation discovery under C022 rather than indefinite exposed-cohort tuning. Nov30 settlement archive still unverified. No actual orders or refit.
