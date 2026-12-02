@@ -1,3 +1,7 @@
+# C023 continuation — matched operator benchmark (2026-12-01 CT)
+
+Operator audit passed, 16 vintages/1152 peaks/441 comparisons. Selected X morning same-day MAE 579.52 MW (7 dates), prior-evening 924.67 MW (6 dates). [Operator lock](campaigns/023-ercot-market-edge/operator-vintage-lock.md) records acceptance and next matched-date comparison against six frozen physical baselines; CI pending. No fitting on seven exposed dates, causal publication claims, market requests, orders or GPU. Earlier checkpoints historical.
+
 # C023 continuation — offline operator audit (2026-12-01 CT)
 
 16/16 public operator ZIPs captured, 24576 data rows. [Operator vintage lock](campaigns/023-ercot-market-edge/operator-vintage-lock.md) freezes structural audit and diagnostic physical-only peak errors; CI pending. Next inspect audit, selected-model completeness and cycle parity. Filename timestamps remain uncertified; no causal replay, market access, GPU or orders. Earlier checkpoints historical.
