@@ -1,3 +1,7 @@
+# C023 continuation — full hourly outcome parity (2026-12-01 CT)
+
+Actual report audit passed: 32 days/769 hours, all 32 daily peaks match historical HTML exactly. Native-load still separate. [Actual report lock](campaigns/023-ercot-market-edge/actual-report-lock.md) freezes full hourly parity comparison of 3845 numeric fields, pending CI. First-release identity remains unverified. No market access, orders, GPU or fitting on sparse operator outcomes. Earlier checkpoints historical.
+
 # C023 continuation — actual report audit (2026-12-01 CT)
 
 32/32 public actual report CSV candidates captured; acquisition and Rust CI passed. [Actual report lock](campaigns/023-ercot-market-edge/actual-report-lock.md) freezes offline structural validation and exact peak discrepancies across separate sources; CI pending. Inspect diagnostics before any label substitution. First-release status still unverified; no market API, orders or GPU. Earlier checkpoints historical.
