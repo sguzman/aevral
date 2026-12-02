@@ -1,3 +1,7 @@
+# C023 continuation — offline operator audit (2026-12-01 CT)
+
+16/16 public operator ZIPs captured, 24576 data rows. [Operator vintage lock](campaigns/023-ercot-market-edge/operator-vintage-lock.md) freezes structural audit and diagnostic physical-only peak errors; CI pending. Next inspect audit, selected-model completeness and cycle parity. Filename timestamps remain uncertified; no causal replay, market access, GPU or orders. Earlier checkpoints historical.
+
 # C023 continuation — bounded operator vintage capture (2026-12-01 CT)
 
 Operator HTML probe passed, 374 CSV/XML links spanning Nov24–Dec1 filename dates. [Operator vintage lock](campaigns/023-ercot-market-edge/operator-vintage-lock.md) freezes bounded sample acquisition (up to 16 public CSV ZIPs). CI pending; inspect actual data, selected model and timestamp semantics before scoring. Earlier native-load results preserved. No Kalshi access, orders or GPU.
