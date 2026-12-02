@@ -1,3 +1,7 @@
+# C023 continuation — frozen physical baselines (2026-12-01)
+
+Physical corpus accepted: 94/95 days, 2257 hours, Oct1 quarantined, Nov1 25 hours. [Baseline lock](campaigns/023-ercot-market-edge/baseline-lock.md) freezes physical-only retrospective six Rust recipes, common calendar lags, train/calibration/holdout and source hashes. CI pending; next inspect actual scores and audit. Revision-unknown lag values not certified point-in-time; no market replay, Kalshi requests or GPU. Earlier checkpoints historical.
+
 # C023 continuation — bounded physical corpus (2026-12-01)
 
 Physical source discovery passed (9/9, 30 archive links). [Physical source lock](campaigns/023-ercot-market-edge/ercot-physical-source-lock.md) now freezes Aug28–Nov30 historical display corpus. Acquisition workflow pending. Inspect actual coverage, DST and schema diagnostics next. No Kalshi requests; market permission gate remains. Historical displays are revision-unknown, not first-release settlement. CPU-only, paper-only.
