@@ -1,4 +1,4 @@
-name: C023 ERCOT January–June 2024 weather shards
+name: C023 ERCOT July–December 2024 weather shards
 on:
   push:
     branches: [main]
@@ -17,12 +17,12 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - {month: '2024-01', days: 31}
-          - {month: '2024-02', days: 29}
-          - {month: '2024-03', days: 31}
-          - {month: '2024-04', days: 30}
-          - {month: '2024-05', days: 31}
-          - {month: '2024-06', days: 30}
+          - {month: '2024-07', days: 31}
+          - {month: '2024-08', days: 31}
+          - {month: '2024-09', days: 30}
+          - {month: '2024-10', days: 31}
+          - {month: '2024-11', days: 30}
+          - {month: '2024-12', days: 31}
     steps:
       - uses: actions/checkout@v4
       - name: Acquire monthly fixed local-hour weather shard
