@@ -1,0 +1,12 @@
+phase,description,status,next_gate,max_new_fits,max_nonfit_outcomes
+P00,Data and historical parity,ready,Source identity and exposure audit,4,0
+P01,Causal feature and scoring harness,pending,P00 accepted,0,0
+P02,Nine native architecture families,pending,P01 accepted,56,0
+P03,Multicity promoted candidates,pending,P02 shortlist frozen,288,0
+P04,Spatial graph and matched controls,pending,P03 resolved,24,0
+P05,Frozen foundation inference,pending,P04 resolved,0,64
+P06,Local global and geographic transfer,pending,P05 resolved,32,0
+P07,Ensemble comparisons,pending,P06 resolved,0,192
+P08,Joint trajectory distributions,pending,P07 resolved,0,128
+P09,Independent final audit and report,pending,P08 resolved,0,0
+SHARED,Incumbent OOF and additional matched controls,pending,Count before each launch,240,0
