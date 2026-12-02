@@ -16,11 +16,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Acquire bounded public historical displays
         run: |
+          set +e
           set -uo pipefail
           out=results/C023/physical-daily-corpus
           mkdir -p "$out"
           python3 -B campaigns/023-ercot-market-edge/acquire_ercot_daily.py "$out" | tee "$out/run.log"
           rc=${PIPESTATUS[0]}
+          echo "Acquisition exit status: $rc"
+          cat "$out/issues.csv"
           set -e
           (cd "$out" && sha256sum sources.csv hourly.csv daily.csv issues.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
           git add "$out"

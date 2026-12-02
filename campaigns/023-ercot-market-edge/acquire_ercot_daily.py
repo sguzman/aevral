@@ -35,7 +35,7 @@ for i in range((end-start).days+1):
             modified=r.headers.get("Last-Modified","")
             sources.append([d.isoformat(),url,r.status,len(body),hashlib.sha256(body).hexdigest(),modified,datetime.now(timezone.utc).isoformat()])
     except Exception as e:
-        issues.append([d.isoformat(),"request_failed",str(e)]);break
+        issues.append([d.isoformat(),"request_failed",str(e)]);print("Request failed",d,repr(e),flush=True);break
     p=Table();p.feed(body.decode("utf-8",errors="strict"))
     expected=["Oper Day","Hour Ending","NORTH","SOUTH","WEST","HOUSTON","TOTAL"]
     try:
@@ -62,7 +62,7 @@ for i in range((end-start).days+1):
         peak=max(Decimal(r[-1]) for r in vals)
         daily.append([d.isoformat(),n,str(peak),"historical_display_revision_unknown"])
     except (AssertionError,ValueError,ArithmeticError,IndexError) as e:
-        issues.append([d.isoformat(),"schema_or_value_failure",str(e)]);break
+        issues.append([d.isoformat(),"schema_or_value_failure",str(e)]);print("Validation failed",d,repr(e),flush=True);break
     time.sleep(1.1)
 write("sources.csv",["date","url","http_status","bytes","sha256","last_modified","retrieved_utc"],sources)
 write("hourly.csv",["operating_date","row_ordinal","hour_ending_raw","north_mw","south_mw","west_mw","houston_mw","total_mw"],hourly)
