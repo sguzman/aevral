@@ -27,7 +27,7 @@ for r in rows(native/"daily.csv"):
     physical[d]=r
 start=date(2023,1,1); end=date(2026,1,1)
 expected={start+timedelta(days=i) for i in range((end-start).days)}
-weather={}; monthly=[]; source_total=0; late=0; missing_timestamp=0
+weather={}; monthly=[]; source_total=0; late=0; missing_timestamp=0; exceptions=[]
 for y in range(2023,2026):
     for m in range(1,13):
         p=root/f"weather-corpus-{y}-{m:02d}"
@@ -47,11 +47,15 @@ for y in range(2023,2026):
             assert len(r["sha256"])==64 and all(c in "0123456789abcdef" for c in r["sha256"])
             src[k]=r
             lm=r["last_modified"]
-            if not lm: missing_timestamp+=1
+            if not lm:
+                missing_timestamp+=1
+                exceptions.append([d.isoformat(),lead,valid.hour,lm,"missing_timestamp"])
             else:
                 published=parsedate_to_datetime(lm)
                 cutoff=datetime.combine(d,datetime.min.time(),tz)
-                if published>cutoff: late+=1
+                if published>cutoff:
+                    late+=1
+                    exceptions.append([d.isoformat(),lead,valid.hour,lm,"modified_after_local_midnight"])
         assert set(src)=={(d,h) for d in ds for h in (6,15,21)}
         seen=set()
         for r in rows(p/"temperature.csv"):
@@ -72,6 +76,7 @@ for y in range(2023,2026):
 assert len(weather)==26304 and source_total==3288
 matched=sorted(expected & physical.keys())
 missing=sorted(expected-physical.keys())
+write("timestamp_exceptions.csv",["operating_date","lead_hours","local_hour","last_modified","reason"],exceptions)
 write("monthly.csv",["month","weather_days","fields","observations","matched_physical_days"],monthly)
 write("missing_physical.csv",["operating_date"],[[d.isoformat()] for d in missing])
 feature_keys=[(h,l) for h in (6,15,21) for l in sorted(locations)]
