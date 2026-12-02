@@ -1,3 +1,7 @@
+# C023 continuation — bounded weather point extraction (2026-12-02)
+
+HRRR index probe passed 21/21. [Weather vintage lock](campaigns/023-ercot-market-edge/weather-vintage-lock.md) freezes extraction of 21 temperature messages by exact HTTP ranges, eight fixed Texas proxy points each, 168 expected values. CI pending; verify package, GRIB metadata and point coordinates before scaling. No model fitting, market access, GPU or orders. Earlier checkpoints historical.
+
 # C023 continuation — historical weather vintage feasibility (2026-12-02)
 
 Full hourly parity passed: 3845/3845 numeric matches across 769 hours. [Weather vintage lock](campaigns/023-ercot-market-edge/weather-vintage-lock.md) freezes 21 NOAA HRRR index-only probes, CI pending. Inspect archive coverage and field offsets before bounded extraction. First-release identity and market permissions unresolved; no market requests, GPU or orders. Earlier checkpoints historical.
