@@ -1,3 +1,7 @@
+# C023 continuation — actual report provenance discovery (2026-12-01 CT)
+
+Matched operator benchmark passed, 78 comparisons, 76.7%/68.0% MAE reductions against strongest matched Aevral baseline on 7/6 dates. Descriptive only, timestamps uncertified. Next public report 14836 listing inventory CI pending; inspect actual report retention and duplicate publication metadata before any first-release claims. No market API, no new fitting, GPU or orders. See campaign locks. Earlier checkpoints historical.
+
 # C023 continuation — matched operator benchmark (2026-12-01 CT)
 
 Operator audit passed, 16 vintages/1152 peaks/441 comparisons. Selected X morning same-day MAE 579.52 MW (7 dates), prior-evening 924.67 MW (6 dates). [Operator lock](campaigns/023-ercot-market-edge/operator-vintage-lock.md) records acceptance and next matched-date comparison against six frozen physical baselines; CI pending. No fitting on seven exposed dates, causal publication claims, market requests, orders or GPU. Earlier checkpoints historical.
