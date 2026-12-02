@@ -29,6 +29,24 @@ for name,url in urls:
                 result={"count":len(docs),"keys":keys,"samples":docs[:3],"publish_min":min((str(d.get("PublishDate","")) for d in docs),default=""),"publish_max":max((str(d.get("PublishDate","")) for d in docs),default="")}
             except (ValueError,KeyError,TypeError) as e:
                 result={"schema_unverified":str(e),"sample":body[:500].decode(errors="replace")}
+            from html.parser import HTMLParser
+            class Listing(HTMLParser):
+                def __init__(self):
+                    super().__init__();self.links=[];self.rows=[];self.row=None;self.cell=None
+                def handle_starttag(self,t,a):
+                    a=dict(a)
+                    if t=="a":self.links.append({k:v for k,v in a.items() if k in ("href","onclick","title")})
+                    if t=="tr":self.row=[]
+                    if t in ("td","th") and self.row is not None:self.cell=[]
+                def handle_data(self,s):
+                    if self.cell is not None:self.cell.append(s)
+                def handle_endtag(self,t):
+                    if t in ("td","th") and self.cell is not None:
+                        self.row.append(" ".join("".join(self.cell).split()));self.cell=None
+                    if t=="tr" and self.row is not None:self.rows.append(self.row);self.row=None
+            if "html" in ctype.lower():
+                parser=Listing();parser.feed(body.decode("iso-8859-1"))
+                result={"format":"html","row_count":len(parser.rows),"first_rows":parser.rows[:8],"last_rows":parser.rows[-8:],"link_count":len(parser.links),"sample_links":parser.links[:20]}
             (out/"listing.json").write_text(json.dumps(result,indent=2)+"\n")
         else:
             from html.parser import HTMLParser

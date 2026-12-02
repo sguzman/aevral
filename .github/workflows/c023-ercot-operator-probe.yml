@@ -17,7 +17,7 @@ jobs:
       - name: Inspect public operator report metadata
         run: |
           set -euo pipefail
-          out=results/C023/operator-probe
+          out=results/C023/operator-html-probe
           mkdir -p "$out"
           python3 -B campaigns/023-ercot-market-edge/probe_operator.py "$out" | tee "$out/run.log"
           (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
