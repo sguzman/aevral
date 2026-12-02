@@ -1,3 +1,7 @@
+# C023 continuation — 28-day weather corpus pilot (2026-12-02)
+
+Weather extraction passed 21/21 fields, 168 point values, 26.25 MB, zero issues. [Weather vintage lock](campaigns/023-ercot-market-edge/weather-vintage-lock.md) freezes bounded January 2026 acquisition pilot at three fixed local hours, 84 fields/672 values, CI pending. No fitting or scoring yet; publication provenance and market permission remain unresolved. No market API, orders or GPU.
+
 # C023 continuation — bounded weather point extraction (2026-12-02)
 
 HRRR index probe passed 21/21. [Weather vintage lock](campaigns/023-ercot-market-edge/weather-vintage-lock.md) freezes extraction of 21 temperature messages by exact HTTP ranges, eight fixed Texas proxy points each, 168 expected values. CI pending; verify package, GRIB metadata and point coordinates before scaling. No model fitting, market access, GPU or orders. Earlier checkpoints historical.
