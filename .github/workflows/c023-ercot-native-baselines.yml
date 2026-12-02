@@ -1,0 +1,32 @@
+name: C023 ERCOT frozen multi-year native-load baselines
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c023-ercot-native-baselines.yml'
+      - 'src/bin/c023_native_baselines.rs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify frozen physical data and run Rust baselines
+        run: |
+          set -euo pipefail
+          src=results/C023/native-load-corpus
+          out=results/C023/native-load-baselines
+          (cd "$src" && sha256sum -c EVIDENCE.sha256)
+          mkdir -p "$out"
+          cargo run --release --bin c023_native_baselines -- "$src/daily.csv" "$out" | tee "$out/run.log"
+          (cd "$out" && sha256sum coverage.csv metrics.csv predictions.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive frozen ERCOT physical baseline scores"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1

@@ -1,3 +1,7 @@
+# C023 continuation — multi-year native-load baselines (2026-12-01 CT)
+
+Annual corpus accepted 1396 days, 33507 hours; 64 overlap days all differ from display peaks. Keep distinct physical targets. [Native baseline lock](campaigns/023-ercot-market-edge/native-baseline-lock.md) freezes 2023–24 training, H1 2025 calibration, H2 2025 holdout; 2026 reserved. Same six Rust recipes, pending CI. Next verify scores and consider operator forecast vintage feasibility. Kalshi permission gate unchanged; no orders, GPU or market claims. Earlier checkpoints historical.
+
 # C023 continuation — annual archive validation (2026-12-01)
 
 Annual schema discovery passed, four ZIPs 2023–26. [Native-load lock](campaigns/023-ercot-market-edge/annual-native-load-lock.md) freezes normalization and overlap audit; CI pending. Inspect coverage, quarantines and differences before model fitting or merging. Native-load target separate from revision-unknown daily displays; no first-release settlement claim. No market API or GPU. Older checkpoints historical.
