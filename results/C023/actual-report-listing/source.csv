@@ -1,0 +1,2 @@
+url,status,bytes,sha256,last_modified,retrieved_utc
+https://www.ercot.com/misapp/GetReports.do?reportTypeId=14836,200,30998,03cb90ea3abc020ea66b5d3769dc098e5d3ab1bb95415de201260c710b7144c1,,2026-12-02T03:27:14.738192+00:00
