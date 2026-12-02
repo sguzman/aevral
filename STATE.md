@@ -1,3 +1,7 @@
+# C023 continuation — annual archive validation (2026-12-01)
+
+Annual schema discovery passed, four ZIPs 2023–26. [Native-load lock](campaigns/023-ercot-market-edge/annual-native-load-lock.md) freezes normalization and overlap audit; CI pending. Inspect coverage, quarantines and differences before model fitting or merging. Native-load target separate from revision-unknown daily displays; no first-release settlement claim. No market API or GPU. Older checkpoints historical.
+
 # C023 continuation — annual archive feasibility (2026-12-01)
 
 Six physical-only Rust baselines passed; weekday lag2 best MAE 2235.76 MW, ridge10 best CRPS 1852.70 MW. See [baseline lock](campaigns/023-ercot-market-edge/baseline-lock.md). Next inspect annual archive schema CI and verify native-load compatibility, freeze longer dataset and fresh evaluation cohort before new model fitting. No market API, no settlement claims, CPU-only. Previous checkpoints historical.
