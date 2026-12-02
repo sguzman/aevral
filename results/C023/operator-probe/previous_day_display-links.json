@@ -1,0 +1,5 @@
+[
+  "javascript:open_window('/help/popup/loadFcastVsActualHelp')",
+  "loadForecastVsActualCurrentDay.html",
+  "loadForecastVsActualDayAhead.html"
+]
