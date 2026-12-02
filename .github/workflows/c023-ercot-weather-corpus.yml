@@ -1,4 +1,4 @@
-name: C023 ERCOT July–December 2025 weather shards
+name: C023 ERCOT July 2025 retry weather shards
 on:
   push:
     branches: [main]
@@ -18,11 +18,6 @@ jobs:
       matrix:
         include:
           - {month: '2025-07', days: 31}
-          - {month: '2025-08', days: 31}
-          - {month: '2025-09', days: 30}
-          - {month: '2025-10', days: 31}
-          - {month: '2025-11', days: 30}
-          - {month: '2025-12', days: 31}
     steps:
       - uses: actions/checkout@v4
       - name: Acquire monthly fixed local-hour weather shard
@@ -32,13 +27,14 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/weather-venv"
           "$RUNNER_TEMP/weather-venv/bin/pip" install eccodes==2.44.0
           out=results/C023/weather-corpus-${{ matrix.month }}
+          rm -rf "$out"
           mkdir -p "$out"
           set +e
           "$RUNNER_TEMP/weather-venv/bin/python" -B campaigns/023-ercot-market-edge/acquire_weather_corpus.py "$out" ${{ matrix.month }}-01 ${{ matrix.days }} 2>&1 | tee "$out/run.log"
           rc=${PIPESTATUS[0]}
           set -e
           (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
-          git add "$out"
+          git add -A "$out"
           git config user.name aevral-ci
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if ! git diff --cached --quiet; then
