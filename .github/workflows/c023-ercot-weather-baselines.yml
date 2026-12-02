@@ -1,0 +1,38 @@
+name: C023 matched retrospective weather tournament
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c023-ercot-weather-baselines.yml'
+      - 'src/bin/c023_weather_baselines.rs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify inputs and execute CPU Rust tournament
+        run: |
+          set -euo pipefail
+          src=results/C023/native-load-corpus
+          joined=results/C023/weather-join-audit
+          out=results/C023/weather-baselines
+          (cd "$src" && sha256sum -c EVIDENCE.sha256)
+          (cd "$joined" && sha256sum -c EVIDENCE.sha256)
+          test "$(wc -l < "$joined/timestamp_exceptions.csv")" -eq 4
+          test "$(tail -n +2 "$joined/timestamp_exceptions.csv" | cut -d, -f1 | sort -u)" = 2023-05-23
+          mkdir -p "$out"
+          cargo test --bin c023_weather_baselines 2>&1 | tee "$out/tests.log"
+          cargo run --release --bin c023_weather_baselines -- "$src/daily.csv" "$joined/joined.csv" "$out" 2>&1 | tee "$out/run.log"
+          test "$(wc -l < "$out/metrics.csv")" -eq 13
+          (cd "$out" && sha256sum coverage.csv metrics.csv predictions.csv tests.log run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive C023 matched retrospective weather tournament"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
