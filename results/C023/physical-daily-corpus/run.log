@@ -1,2 +1,2 @@
-Validation failed 2026-10-01 AssertionError((24, 17))
-Physical-only daily coverage 34 / 95 hourly rows 816 issues 1
+Quarantined incomplete day 2026-10-01 24 16
+Physical-only daily coverage 94 / 95 hourly rows 2257 issues 2
