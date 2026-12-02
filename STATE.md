@@ -1,3 +1,7 @@
+# C023 continuation — actual report audit (2026-12-01 CT)
+
+32/32 public actual report CSV candidates captured; acquisition and Rust CI passed. [Actual report lock](campaigns/023-ercot-market-edge/actual-report-lock.md) freezes offline structural validation and exact peak discrepancies across separate sources; CI pending. Inspect diagnostics before any label substitution. First-release status still unverified; no market API, orders or GPU. Earlier checkpoints historical.
+
 # C023 continuation — actual-load report capture (2026-12-01 CT)
 
 Actual report listing passed, 64 links, 32 CSV candidates. [Actual report lock](campaigns/023-ercot-market-edge/actual-report-lock.md) freezes bounded capture from exact linked inventory; CI pending. Next inspect schema, dates and peak differences; first-release identity not yet certified. No market API, GPU or orders. Previous checkpoints historical.
