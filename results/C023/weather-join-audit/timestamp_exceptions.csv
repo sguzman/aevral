@@ -1,0 +1,4 @@
+operating_date,lead_hours,local_hour,last_modified,reason
+2023-05-23,11,6,"Sat, 01 Jul 2023 23:31:48 GMT",modified_after_local_midnight
+2023-05-23,20,15,"Sat, 01 Jul 2023 23:09:53 GMT",modified_after_local_midnight
+2023-05-23,26,21,"Sat, 01 Jul 2023 23:16:52 GMT",modified_after_local_midnight
