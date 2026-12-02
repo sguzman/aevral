@@ -1,3 +1,7 @@
+# C023 continuation — actual-load report capture (2026-12-01 CT)
+
+Actual report listing passed, 64 links, 32 CSV candidates. [Actual report lock](campaigns/023-ercot-market-edge/actual-report-lock.md) freezes bounded capture from exact linked inventory; CI pending. Next inspect schema, dates and peak differences; first-release identity not yet certified. No market API, GPU or orders. Previous checkpoints historical.
+
 # C023 continuation — actual report provenance discovery (2026-12-01 CT)
 
 Matched operator benchmark passed, 78 comparisons, 76.7%/68.0% MAE reductions against strongest matched Aevral baseline on 7/6 dates. Descriptive only, timestamps uncertified. Next public report 14836 listing inventory CI pending; inspect actual report retention and duplicate publication metadata before any first-release claims. No market API, no new fitting, GPU or orders. See campaign locks. Earlier checkpoints historical.

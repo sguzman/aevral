@@ -1,0 +1,37 @@
+name: C023 ERCOT bounded actual-load report capture
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c023-ercot-actual-capture.yml'
+      - 'campaigns/023-ercot-market-edge/acquire_actual_reports.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture linked public actual-load CSV reports
+        run: |
+          set -euo pipefail
+          (cd results/C023/actual-report-listing && sha256sum -c EVIDENCE.sha256)
+          out=results/C023/actual-report-capture
+          mkdir -p "$out"
+          set +e
+          python3 -B campaigns/023-ercot-market-edge/acquire_actual_reports.py "$out" 2>&1 | tee "$out/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive public ERCOT actual-load report candidates"
+            pushed=0
+            for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then pushed=1; break; fi; sleep 3; done
+            test "$pushed" = 1
+          fi
+          exit "$rc"
