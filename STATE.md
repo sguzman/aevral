@@ -1,3 +1,7 @@
+# C023 continuation — historical weather vintage feasibility (2026-12-02)
+
+Full hourly parity passed: 3845/3845 numeric matches across 769 hours. [Weather vintage lock](campaigns/023-ercot-market-edge/weather-vintage-lock.md) freezes 21 NOAA HRRR index-only probes, CI pending. Inspect archive coverage and field offsets before bounded extraction. First-release identity and market permissions unresolved; no market requests, GPU or orders. Earlier checkpoints historical.
+
 # C023 continuation — full hourly outcome parity (2026-12-01 CT)
 
 Actual report audit passed: 32 days/769 hours, all 32 daily peaks match historical HTML exactly. Native-load still separate. [Actual report lock](campaigns/023-ercot-market-edge/actual-report-lock.md) freezes full hourly parity comparison of 3845 numeric fields, pending CI. First-release identity remains unverified. No market access, orders, GPU or fitting on sparse operator outcomes. Earlier checkpoints historical.

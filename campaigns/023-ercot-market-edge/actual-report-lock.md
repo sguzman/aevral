@@ -8,3 +8,6 @@ CI 46803734622 and Rust 46803734602 passed, 32/32 ZIP members, zero acquisition 
 
 ## Outcome validation accepted
 CI 46805487124 and Rust 46805487112 passed. 32 days, 769 hours, zero issues. Historical display 32/32 exact daily peak matches; native load 0/2, MAE 29.295 MW. Daily maxima agreement does not prove full hourly parity or first release. Freeze final offline parity audit of all 769 matched rows and five numeric load columns, with exact Decimal comparisons and raw HE/DST occurrence validation. No new requests or fitting. Record all differences even if peaks agree. After audit, assess remaining feasible weather-vintage work and publication evidence; do not expand operator residual fitting on seven dates or assert market advantage. Market permission gate remains unchanged.
+
+## Hourly parity accepted
+CI 46806235430 and Rust 46806235421 passed: 769 aligned hours, 3845 exact numeric matches, zero differences. First-release identity remains unverified. Next weather archive index feasibility; see weather-vintage-lock.md.
