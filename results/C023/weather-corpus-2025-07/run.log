@@ -1,0 +1,6 @@
+Weather range extraction: 64 fields 512 point values 80729986 bytes 1 issues.
+Traceback (most recent call last):
+  File "/home/runner/work/aevral/aevral/campaigns/023-ercot-market-edge/acquire_weather_corpus.py", line 89, in <module>
+    assert len(sources)==3*days and len(values)==24*days and not issues
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
