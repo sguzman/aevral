@@ -1,0 +1,38 @@
+name: C023 final physical threshold audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c023-threshold-audit.yml'
+      - 'src/bin/c023_threshold_audit.rs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          src=results/C023/native-load-corpus
+          joined=results/C023/weather-join-audit
+          prior=results/C023/weather-baselines
+          out=results/C023/threshold-audit
+          for d in "$src" "$joined" "$prior"; do (cd "$d" && sha256sum -c EVIDENCE.sha256); done
+          mkdir -p "$out"
+          cargo test --bin c023_threshold_audit 2>&1 | tee "$out/tests.log"
+          cargo run --release --bin c023_threshold_audit -- "$src/daily.csv" "$joined/joined.csv" "$out" 2>&1 | tee "$out/run.log"
+          for f in predictions.csv metrics.csv coverage.csv; do cmp "$prior/$f" "$out/$f"; done
+          test "$(wc -l < "$out/thresholds.csv")" -eq 97
+          test "$(wc -l < "$out/reliability.csv")" -eq 121
+          echo 'Exact prediction, metric and coverage parity passed.' | tee "$out/parity.log"
+          (cd "$out" && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive final C023 physical threshold audit"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
