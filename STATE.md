@@ -1,3 +1,7 @@
+# C023 continuation — annual archive feasibility (2026-12-01)
+
+Six physical-only Rust baselines passed; weekday lag2 best MAE 2235.76 MW, ridge10 best CRPS 1852.70 MW. See [baseline lock](campaigns/023-ercot-market-edge/baseline-lock.md). Next inspect annual archive schema CI and verify native-load compatibility, freeze longer dataset and fresh evaluation cohort before new model fitting. No market API, no settlement claims, CPU-only. Previous checkpoints historical.
+
 # C023 continuation — frozen physical baselines (2026-12-01)
 
 Physical corpus accepted: 94/95 days, 2257 hours, Oct1 quarantined, Nov1 25 hours. [Baseline lock](campaigns/023-ercot-market-edge/baseline-lock.md) freezes physical-only retrospective six Rust recipes, common calendar lags, train/calibration/holdout and source hashes. CI pending; next inspect actual scores and audit. Revision-unknown lag values not certified point-in-time; no market replay, Kalshi requests or GPU. Earlier checkpoints historical.
