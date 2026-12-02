@@ -1,4 +1,4 @@
-name: C023 ERCOT February–June 2023 weather shards
+name: C023 ERCOT July–December 2023 weather shards
 on:
   push:
     branches: [main]
@@ -17,14 +17,15 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - {month: '2023-02', days: 28}
-          - {month: '2023-03', days: 31}
-          - {month: '2023-04', days: 30}
-          - {month: '2023-05', days: 31}
-          - {month: '2023-06', days: 30}
+          - {month: '2023-07', days: 31}
+          - {month: '2023-08', days: 31}
+          - {month: '2023-09', days: 30}
+          - {month: '2023-10', days: 31}
+          - {month: '2023-11', days: 30}
+          - {month: '2023-12', days: 31}
     steps:
       - uses: actions/checkout@v4
-      - name: Acquire Acquire monthly fixed local-hour weather shard
+      - name: Acquire monthly fixed local-hour weather shard
         run: |
           set -euo pipefail
           (cd results/C023/weather-corpus-pilot && sha256sum -c EVIDENCE.sha256)
@@ -41,7 +42,7 @@ jobs:
           git config user.name aevral-ci
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if ! git diff --cached --quiet; then
-            git commit -m "Archive January 2023 weather shard"
+            git commit -m "Archive weather shard ${{ matrix.month }}"
             pushed=0
             for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then pushed=1; break; fi; sleep 3; done
             test "$pushed" = 1
