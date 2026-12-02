@@ -26,3 +26,6 @@ All five additional monthly directories independently inspected: February 84/672
 
 ## Full 2023 acquisition accepted; first-half 2024 frozen
 July–December logs report 552 fields, 4416 values, 685840637 bytes, zero issues. All six temperature CSVs independently checked for expected day/location counts and unique date/lead/location keys. Full 2023: 365 days, 1095 fields, 8760 values. Freeze January–June 2024 monthly shards (182 days, 546 fields, 4368 values, maximum 1092 MB combined GRIB payload). Preserve two-worker concurrency, serial requests per shard and stop on error. Acquisition only; no market access, GPU or fitting. Publication provenance remains uncertified.
+
+## First-half 2024 accepted; second-half 2024 frozen
+January–June 2024 logs report 546 fields, 4368 values, 670084804 bytes, zero issues. All six temperature CSVs independently checked for expected day/location counts and unique date/lead/location keys, including leap day. Combined 2023 and H1 2024: 547 days, 1641 fields, 13128 values. Freeze July–December 2024 monthly shards (184 days, 552 fields, 4416 values, maximum 1104 MB combined GRIB payload). Preserve two-worker concurrency, serial requests per shard and stop on error. Acquisition only; no market access, GPU or fitting. Publication provenance remains uncertified.
