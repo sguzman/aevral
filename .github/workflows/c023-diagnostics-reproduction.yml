@@ -1,0 +1,28 @@
+name: C023 diagnostic reproduction
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c023-diagnostics-reproduction.yml'
+      - 'campaigns/023-ercot-market-edge/paired_diagnostics.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          dir=results/C023/weather-baselines
+          (cd "$dir" && sha256sum -c EVIDENCE.sha256)
+          node campaigns/023-ercot-market-edge/paired_diagnostics.mjs "$dir" | tee "$dir/diagnostics-reproduction.log"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$dir/diagnostics-reproduction.log"
+          git diff --cached --quiet && exit 0
+          git commit -m "Verify exact C023 statistical reproduction"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
