@@ -1,4 +1,4 @@
-name: C023 ERCOT January 2023 weather shard
+name: C023 ERCOT February–June 2023 weather shards
 on:
   push:
     branches: [main]
@@ -11,19 +11,29 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {month: '2023-02', days: 28}
+          - {month: '2023-03', days: 31}
+          - {month: '2023-04', days: 30}
+          - {month: '2023-05', days: 31}
+          - {month: '2023-06', days: 30}
     steps:
       - uses: actions/checkout@v4
-      - name: Acquire January 2023 fixed local-hour weather shard
+      - name: Acquire Acquire monthly fixed local-hour weather shard
         run: |
           set -euo pipefail
           (cd results/C023/weather-corpus-pilot && sha256sum -c EVIDENCE.sha256)
           python3 -m venv "$RUNNER_TEMP/weather-venv"
           "$RUNNER_TEMP/weather-venv/bin/pip" install eccodes==2.44.0
-          out=results/C023/weather-corpus-2023-01
+          out=results/C023/weather-corpus-${{ matrix.month }}
           mkdir -p "$out"
           set +e
-          "$RUNNER_TEMP/weather-venv/bin/python" -B campaigns/023-ercot-market-edge/acquire_weather_corpus.py "$out" 2023-01-01 31 2>&1 | tee "$out/run.log"
+          "$RUNNER_TEMP/weather-venv/bin/python" -B campaigns/023-ercot-market-edge/acquire_weather_corpus.py "$out" ${{ matrix.month }}-01 ${{ matrix.days }} 2>&1 | tee "$out/run.log"
           rc=${PIPESTATUS[0]}
           set -e
           (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
