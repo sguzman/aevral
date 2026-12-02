@@ -43,7 +43,11 @@ for i in range((end-start).days+1):
         a=datetime.combine(d,datetime.min.time(),tz).astimezone(timezone.utc)
         b=datetime.combine(d+timedelta(days=1),datetime.min.time(),tz).astimezone(timezone.utc)
         n=int((b-a).total_seconds()//3600)
-        assert len(p.rows)==n+1,(n,len(p.rows))
+        if len(p.rows)!=n+1:
+            issues.append([d.isoformat(),"incomplete_day",f"expected {n}, observed {len(p.rows)-1}"])
+            print("Quarantined incomplete day",d,n,len(p.rows)-1,flush=True)
+            time.sleep(1.1)
+            continue
         vals=[]
         for j,row in enumerate(p.rows[1:]):
             assert len(row)==7 and row[0]==d.strftime("%m/%d/%Y"),repr(row)
@@ -69,4 +73,6 @@ write("hourly.csv",["operating_date","row_ordinal","hour_ending_raw","north_mw",
 write("daily.csv",["operating_date","hours","peak_mw","label_provenance"],daily)
 write("issues.csv",["date","kind","detail"],issues)
 print("Physical-only daily coverage",len(daily),"/",(end-start).days+1,"hourly rows",len(hourly),"issues",len(issues))
-assert len(daily)==(end-start).days+1,"incomplete chronological corpus; inspect diagnostics"
+assert len(sources)==(end-start).days+1,"acquisition terminated early; inspect diagnostics"
+assert len(daily)>=85,"insufficient validated days"
+assert all(r[1] in ("incomplete_day","dst_hour_mapping_unverified") for r in issues),"unexpected validation issue"

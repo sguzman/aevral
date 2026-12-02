@@ -11,3 +11,7 @@ CI 46758159121 and Rust 46758151884 passed, 9/9 HTTP200, 30 historical archive l
 ## Acquisition failure checkpoint
 
 CI 46767451458 stopped after 34/95 days (816 validated hourly rows), one issue. Rust 46767451264 passed. Failing date inferred from contiguous loop: Oct1; exact cause not visible because GitHub runner invokes bash -e and previous shell omitted set +e before the pipeline. It exited before recording PIPESTATUS and persisting diagnostics. No corpus was committed. Fix explicitly disables errexit until status captured, logs exact failing date/reason and archives partial evidence before returning original exit code. No validation relaxation. Retry pending.
+
+## Incomplete-day quarantine
+
+Retry 46778400746 failed safely; Rust 46778400724 passed. Persisted diagnostics report Oct1 expected 24 hourly rows, observed 16 (17 table rows including header). Prior 34 valid days and 816 hourly rows preserved. Do not infer absent peak or impute missing hours. Amend acquisition to quarantine incomplete-day tables entirely, retain source hashes and exact counts, continue remaining dates serially, and require all 95 source requests plus at least 85 complete validated days before acceptance. This coverage threshold is chosen before scoring; any other schema/value or network failure remains fatal. Chronological calendar gaps must remain explicit in downstream lags/splits. No score, settlement claim or market request. Retry pending.
