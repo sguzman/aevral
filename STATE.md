@@ -1,3 +1,7 @@
+# C023 continuation — operator forecast feasibility (2026-12-01 CT)
+
+Multi-year native baseline CI passed, 707/176/184 origins. Weekday lag2 MAE 3194.41 MW; ridge1 CRPS 2406.37 MW. New bounded public operator metadata probe pending CI; inspect results/C023/operator-probe and determine vintage availability, not assume current display is historical forecast. No market API, GPU or settlement claims. Earlier checkpoints historical.
+
 # C023 continuation — multi-year native-load baselines (2026-12-01 CT)
 
 Annual corpus accepted 1396 days, 33507 hours; 64 overlap days all differ from display peaks. Keep distinct physical targets. [Native baseline lock](campaigns/023-ercot-market-edge/native-baseline-lock.md) freezes 2023–24 training, H1 2025 calibration, H2 2025 holdout; 2026 reserved. Same six Rust recipes, pending CI. Next verify scores and consider operator forecast vintage feasibility. Kalshi permission gate unchanged; no orders, GPU or market claims. Earlier checkpoints historical.

@@ -1,0 +1,30 @@
+name: C023 ERCOT operator forecast metadata feasibility
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c023-ercot-operator-probe.yml'
+      - 'campaigns/023-ercot-market-edge/probe_operator.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect public operator report metadata
+        run: |
+          set -euo pipefail
+          out=results/C023/operator-probe
+          mkdir -p "$out"
+          python3 -B campaigns/023-ercot-market-edge/probe_operator.py "$out" | tee "$out/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive ERCOT operator forecast metadata diagnostics"
+          for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1

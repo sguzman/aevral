@@ -14,3 +14,6 @@ fd55810d0b8fce5ab9a2aa6709d4aeb0a2fcff722088b5cad9cbc60a05012cf4  ./hourly.csv
 
 ```
 CPU Rust only, no market API. Score same metrics as initial baseline. After acceptance investigate operational forecast vintage availability and weather features independently, before new tournament. Do not select on exposed holdout.
+
+## Execution accepted
+CI 46785006256 and Rust 46785006317 passed. 707/176/184 origins. Weekday lag2 MAE 3194.407623 MW, WAPE 4.687105%, vs lag2 3786.830939 MW. Ridge1 CRPS 2406.374024 MW; intervals overcover (91.3% vs nominal 80%). Holdout now exposed; no tuning on it. Next public operator metadata probe NP3-565-CD report 14837, listing and previous-day display, no authenticated access. Verify publication timestamps and complete target-day trajectory before any score. Public metadata does not prove vintage retention. No Kalshi acquisition.
