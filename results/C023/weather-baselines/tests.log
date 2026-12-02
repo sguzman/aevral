@@ -1,0 +1,53 @@
+   Compiling aevral v0.1.0 (/home/runner/work/aevral/aevral)
+warning: unused import: `input`
+ --> src/features/tournament.rs:2:24
+  |
+2 | use super::{Case,Scale,input,H,Y};
+  |                        ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `now`
+   --> src/features/tournament/mars.rs:163:26
+    |
+163 |     let id=f.fold.id;let now=Instant::now();
+    |                          ^^^ help: if this is intentional, prefix it with an underscore: `_now`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `now`
+   --> src/features/tournament/autoreg.rs:138:56
+    |
+138 |     let id=f.fold.id;let kind=Kind::Ar(order,true);let now=Instant::now();
+    |                                                        ^^^ help: if this is intentional, prefix it with an underscore: `_now`
+
+warning: method `gradients` is never used
+  --> src/features/tournament/neural/structured.rs:80:8
+   |
+38 | impl Structured{
+   | --------------- method in this implementation
+...
+80 |     fn gradients(&self,x:&[f64],target:&[f64])->(f64,Vec<Vec<f64>>){self.gradients_with(x,target,loss)}
+   |        ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `dense` is never used
+   --> src/features/tournament/neural/optimization.rs:112:19
+    |
+ 86 | impl AdamMlp {
+    | ------------ method in this implementation
+...
+112 |     pub(crate) fn dense(&self)->&Dense{&self.model}
+    |                   ^^^^^
+
+warning: `aevral` (lib) generated 5 warnings (run `cargo fix --lib -p aevral` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.81s
+     Running unittests src/bin/c023_weather_baselines.rs (target/debug/build/aevral/4e50da308ab5a877/out/c023_weather_baselines-4e50da308ab5a877)
+
+running 2 tests
+test tests::linear_solver ... ok
+test tests::feature_shapes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
