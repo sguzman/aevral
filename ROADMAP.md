@@ -2,6 +2,14 @@
 
 **2026-12-01 decision:** Restore Rust as the primary implementation; archive the incomplete Common Lisp migration. CPU-only research continues under the existing C022 paper-only scope after restoration verification. Earlier historical GPU proposals are not active authorizations. See [restoration and continuation](RESTORATION.md).
 
+## C023: ERCOT physical demand research
+
+**Closed, bounded retrospective physical scope.** [Final report](campaigns/023-ercot-market-edge/FINAL.md). Weather CRPS gain 46.1%, synthetic threshold Brier gain 45.1%; market edge not demonstrated, permissions and settlement gates unresolved. C022 also closed (see its market coverage closeout); historical active labels below are superseded.
+
+## C024: Multicity exotic forecasting architectures
+
+**Active — high-level planning complete, P00 ready.** [Research roadmap](campaigns/024-multicity-exotics/ROADMAP.md) · [Prior evidence and literature inventory](campaigns/024-multicity-exotics/INVENTORY.md) · [Finite execution queue](campaigns/024-multicity-exotics/experiment-queue.csv). Eight core city stations, two transfer-only candidates; nine native families, graph and foundation feasibility, local/global transfer, ensemble and joint trajectory comparison. CPU Rust, 650 new fits ceiling including controls and calibration; no markets/GPU. Next P00 source/cohort/exposure and parity gate; freeze exact phase manifest before execution. No new scores yet.
+
 ## C001: Weather / neural fundamentals
 
 Initial milestone (steps 1–7) **complete**. [Final report](campaigns/001-neural-weather/REPORT.md). Step 8 architecture comparisons were completed separately in C002; probabilistic predictions and GPU acceleration remain future research. The 2023–2025 test set is now exposed.
