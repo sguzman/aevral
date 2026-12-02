@@ -1,0 +1,32 @@
+name: C023 offline weather join audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c023-ercot-weather-join.yml'
+      - 'campaigns/023-ercot-market-edge/audit_weather_join.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit frozen corpus and join native daily targets
+        run: |
+          set -euo pipefail
+          out=results/C023/weather-join-audit
+          mkdir -p "$out"
+          python3 -B campaigns/023-ercot-market-edge/audit_weather_join.py "$out" 2>&1 | tee "$out/run.log"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$out"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive offline C023 weather join audit"
+            pushed=0
+            for i in 1 2 3 4 5; do git pull --rebase origin main; if git push origin HEAD:main; then pushed=1; break; fi; sleep 3; done
+            test "$pushed" = 1
+          fi
