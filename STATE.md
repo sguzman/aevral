@@ -1,3 +1,7 @@
+# C023 continuation — bounded operator vintage capture (2026-12-01 CT)
+
+Operator HTML probe passed, 374 CSV/XML links spanning Nov24–Dec1 filename dates. [Operator vintage lock](campaigns/023-ercot-market-edge/operator-vintage-lock.md) freezes bounded sample acquisition (up to 16 public CSV ZIPs). CI pending; inspect actual data, selected model and timestamp semantics before scoring. Earlier native-load results preserved. No Kalshi access, orders or GPU.
+
 # C023 continuation — operator forecast feasibility (2026-12-01 CT)
 
 Multi-year native baseline CI passed, 707/176/184 origins. Weekday lag2 MAE 3194.41 MW; ridge1 CRPS 2406.37 MW. New bounded public operator metadata probe pending CI; inspect results/C023/operator-probe and determine vintage availability, not assume current display is historical forecast. No market API, GPU or settlement claims. Earlier checkpoints historical.
