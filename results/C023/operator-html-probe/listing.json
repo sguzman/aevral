@@ -1,0 +1,165 @@
+{
+  "format": "html",
+  "row_count": 377,
+  "first_rows": [
+    [
+      "Seven Day Load Forecast by Model and Weather Zone",
+      ""
+    ],
+    [
+      "Title",
+      "XML",
+      "CSV",
+      "Other"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261201.183000424.LFMODWEATHERNP3565_csv.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261201.183000360.LFMODWEATHERNP3565_xml.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261201.173000421.LFMODWEATHERNP3565_csv.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261201.173000357.LFMODWEATHERNP3565_xml.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261201.163000470.LFMODWEATHERNP3565_csv.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261201.163000332.LFMODWEATHERNP3565_xml.zip",
+      "",
+      "",
+      "zip"
+    ]
+  ],
+  "last_rows": [
+    [
+      "cdr.00014837.0000000000000000.20261124.033000470.LFMODWEATHERNP3565_csv.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261124.033000382.LFMODWEATHERNP3565_xml.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261124.023000782.LFMODWEATHERNP3565_csv.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261124.023000233.LFMODWEATHERNP3565_xml.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261124.013000705.LFMODWEATHERNP3565_csv.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261124.013000540.LFMODWEATHERNP3565_xml.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261124.003000551.LFMODWEATHERNP3565_csv.zip",
+      "",
+      "",
+      "zip"
+    ],
+    [
+      "cdr.00014837.0000000000000000.20261124.003000388.LFMODWEATHERNP3565_xml.zip",
+      "",
+      "",
+      "zip"
+    ]
+  ],
+  "link_count": 374,
+  "sample_links": [
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305440825"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305441018"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305425147"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305425144"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305408918"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305408936"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305393344"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305393152"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305377809"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305377487"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305359692"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305359765"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305341079"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305340780"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305325977"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305325970"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305308553"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305308549"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305284066"
+    },
+    {
+      "href": "/misdownload/servlets/mirDownload?mimic_duns=000000000&doclookupId=1305284062"
+    }
+  ]
+}

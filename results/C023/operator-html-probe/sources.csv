@@ -1,0 +1,4 @@
+name,url,status,bytes,sha256,content_type,retrieved_utc
+product,https://www.ercot.com/mp/data-products/data-product-details?id=NP3-565-CD,200,64619,2404744455351776e567c932f3ed05d82dcaa916de5e8c2b927c3c552880e259,text/html;charset=UTF-8,2026-12-02T01:27:29.267515+00:00
+listing,https://www.ercot.com/misapp/GetReports.do?reportTypeId=14837,200,164760,b9248a9225ba4eedd70c78ddfe5c5483c8e509d51bd9edb7a1428839cca908da,text/html;charset=ISO-8859-1,2026-12-02T01:27:30.919684+00:00
+previous_day_display,https://www.ercot.com/content/cdr/html/loadForecastVsActualPreviousDay.html,200,16122,d2b509da3612ccef18cc49046629936873aeacd4e8763e60a37ebcf29a410826,text/html,2026-12-02T01:27:32.353860+00:00
