@@ -20,3 +20,6 @@ Archived commit 7487165: 84 unique fields, 672 point values, 103392508 bytes, em
 
 ## January 2023 accepted; remaining Q1–Q2 2023 shards frozen
 Commit 8182a9c: 93 fields, 744 distinct date/lead/location keys, 31 days, eight locations, 112299497 bytes, no issues; maximum grid distance 1.904 km. Freeze parallel independent monthly shards February through June 2023, 150 days total, 450 fields, 3600 values, maximum 900 MB combined range payload. Each shard retains serial request spacing and stop-on-error; limit matrix concurrency to two to bound aggregate traffic. No outcome fitting, market access, GPU or publication-time certification. Inspect every shard before extending.
+
+## January–June 2023 accepted; second-half 2023 shards frozen
+All five additional monthly directories independently inspected: February 84/672, March 93/744, April 90/720, May 93/744, June 90/720 fields/values; each has complete day and location counts, unique keys and empty issues ledger. Combined H1 including January: 181 days, 543 fields, 4344 values, 672523543 bytes. Freeze July–December 2023 monthly shards (184 days, 552 fields, 4416 values, maximum 1104 MB combined GRIB payload), two concurrent workers, serial per-shard acquisition and stop on error. No model fitting or market access; historical availability still uncertified. Inspect outputs before extending.
