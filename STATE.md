@@ -1,3 +1,7 @@
+# C023 closed; C024 authorized (2026-12-02)
+
+C023 bounded retrospective physical research complete. [Final report](campaigns/023-ercot-market-edge/FINAL.md): 36 monthly weather archives, 26304 observations; 12 matched Rust models, 706/176/184 origins, CRPS gain 46.1%, Brier gain 45.1%, raw MAE worse 8.3%. Exact diagnostic reproduction and threshold prediction parity passed. Market data permission and settlement gates remain unresolved; no trading edge established, prospective validation deferred. No further C023 acquisition/fitting authorized. User approved C024 multicity city-temperature exotic architecture and ensemble research: audit existing architecture and data/cohort inventory, research additional candidates, freeze roadmap before coding. Include iTransformer, PatchTST, Graph WaveNet, Chronos-2, Mamba and copula trajectories; compare identical-input baselines and P13 ensemble, diverse cities, CPU Rust only unless explicitly authorized otherwise. Pretrained runtime feasibility gated. C024 implementation not started. Older checkpoints historical.
+
 # C023 continuation — 28-day weather corpus pilot (2026-12-02)
 
 Weather extraction passed 21/21 fields, 168 point values, 26.25 MB, zero issues. [Weather vintage lock](campaigns/023-ercot-market-edge/weather-vintage-lock.md) freezes bounded January 2026 acquisition pilot at three fixed local hours, 84 fields/672 values, CI pending. No fitting or scoring yet; publication provenance and market permission remain unresolved. No market API, orders or GPU.
