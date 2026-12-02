@@ -17,3 +17,6 @@ CI 46897031549 and Rust 46897031573 passed: 21 fields, 168 values, 26,248,300 by
 
 ## Expanded acquisition pilot accepted; historical corpus first shard frozen
 Archived commit 7487165: 84 unique fields, 672 point values, 103392508 bytes, empty issues ledger. CI status unavailable via connector; archived CSV and log independently inspected. Freeze first historical shard Jan 1–31 2023, 93 fields, 744 point values, maximum 186 MB range payload. Same sampling, prior-evening initialization and stop-on-error policy. This is acquisition only; no model scoring or fitting. Subsequent shards require inspection of coverage and provenance. 2025 H2 remains previously exposed; fresh confirmatory cohort must be frozen before fitting. No market API, orders or GPU.
+
+## January 2023 accepted; remaining Q1–Q2 2023 shards frozen
+Commit 8182a9c: 93 fields, 744 distinct date/lead/location keys, 31 days, eight locations, 112299497 bytes, no issues; maximum grid distance 1.904 km. Freeze parallel independent monthly shards February through June 2023, 150 days total, 450 fields, 3600 values, maximum 900 MB combined range payload. Each shard retains serial request spacing and stop-on-error; limit matrix concurrency to two to bound aggregate traffic. No outcome fitting, market access, GPU or publication-time certification. Inspect every shard before extending.
