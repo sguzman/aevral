@@ -23,3 +23,6 @@ Commit 8182a9c: 93 fields, 744 distinct date/lead/location keys, 31 days, eight 
 
 ## January–June 2023 accepted; second-half 2023 shards frozen
 All five additional monthly directories independently inspected: February 84/672, March 93/744, April 90/720, May 93/744, June 90/720 fields/values; each has complete day and location counts, unique keys and empty issues ledger. Combined H1 including January: 181 days, 543 fields, 4344 values, 672523543 bytes. Freeze July–December 2023 monthly shards (184 days, 552 fields, 4416 values, maximum 1104 MB combined GRIB payload), two concurrent workers, serial per-shard acquisition and stop on error. No model fitting or market access; historical availability still uncertified. Inspect outputs before extending.
+
+## Full 2023 acquisition accepted; first-half 2024 frozen
+July–December logs report 552 fields, 4416 values, 685840637 bytes, zero issues. All six temperature CSVs independently checked for expected day/location counts and unique date/lead/location keys. Full 2023: 365 days, 1095 fields, 8760 values. Freeze January–June 2024 monthly shards (182 days, 546 fields, 4368 values, maximum 1092 MB combined GRIB payload). Preserve two-worker concurrency, serial requests per shard and stop on error. Acquisition only; no market access, GPU or fitting. Publication provenance remains uncertified.
