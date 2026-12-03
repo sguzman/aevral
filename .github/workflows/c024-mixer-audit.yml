@@ -14,6 +14,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Verify all frozen artifacts and rescore matched predictions
         run: |
           set -euo pipefail
@@ -32,7 +34,10 @@ jobs:
               c024-dev-KORD-*) test "$(cat "extracted/$name/code-sha.txt")" = 8fd6b4c0bd603a72691b0c39af84835c9efe91fd;;
               *) exit 1;;
             esac
-            sha256sum -c "extracted/$name/protocol.sha256"
+            revision=$(cat "extracted/$name/code-sha.txt")
+            git worktree add --detach protocol-check "$revision"
+            (cd protocol-check && sha256sum -c "../extracted/$name/protocol.sha256")
+            git worktree remove protocol-check
           done
           cargo build --locked --release --bin c024_mixer_audit
           target/release/c024_mixer_audit extracted > "$out/paired-metrics.csv"
