@@ -1,0 +1,91 @@
+name: C024 initial source and historical parity
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-source-parity.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        station: [KSEA, KLAX, PHNL, KPHX, KORD, WSSS, NZAA]
+    env:
+      ICAO: ${{ matrix.station }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KLAX'
+        with:
+          path: data/raw/lax
+          key: lax-routine-utc-2000-2025-v1
+      - name: Recover and verify source
+        run: |
+          set -euo pipefail
+          out="results/C024/p00/$ICAO"
+          mkdir -p "$out"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+          case "$ICAO" in
+            KSEA) dir=data/raw/ksea;;
+            KLAX) dir=data/raw/lax;;
+            *)
+              row=$(awk -F, -v s="$ICAO" '$1==s{print}' campaigns/019-global-pilot/cohort-lock.csv)
+              IFS=, read -r station provider artifact digest train matched numerical_mlp numerical_p13 fit_mlp fit_p13 decision <<< "$row"
+              test "$station" = "$ICAO" && test "$decision" = accepted
+              dir=snapshot
+              mkdir "$dir"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > source.zip
+              echo "$digest  source.zip" | sha256sum -c -
+              unzip -q source.zip -d "$dir"
+              (cd "$dir" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+              cmp "$dir/SHA256SUMS" "results/C019/coverage/$ICAO/SHA256SUMS"
+              ;;
+          esac
+          echo "SOURCE=$dir" >> "$GITHUB_ENV"
+          test -d "$dir"
+          cargo build --locked --release
+          target/release/aevral multiresolution-audit "$dir" "$ICAO" | tee "$out/source.log"
+          diff <(grep '^cohort,' "$out/source.log" | cut -d, -f2-) <(grep "^$ICAO," results/C020/cohort/cohorts.csv)
+      - name: Two frozen base80 parity anchors
+        if: matrix.station == 'KSEA' || matrix.station == 'PHNL'
+        run: |
+          set -euo pipefail
+          sed -i 's/for recipe in Recipe::ALL{/for recipe in [Recipe::Base]{/' src/multiresolution_assessment.rs
+          grep -F 'for recipe in [Recipe::Base]{' src/multiresolution_assessment.rs
+          cargo test --locked --bin aevral base80_exact_incumbent_parity -- --nocapture | tee "$OUT/tests.log"
+          cargo build --locked --release
+          target/release/aevral multiresolution-assessment "$SOURCE" "$ICAO" 2025 results/C020/cohort/cohorts.csv parity | tee "$OUT/fit.log"
+          cp parity/base80/metrics.csv "$OUT/metrics.csv"
+          cp parity/status.csv "$OUT/fit-status.csv"
+          awk -F, -v s="$ICAO" 'NR==FNR {if($1==s && $2==2025 && $3=="base80"){n=$4;m=$5;r=$6;found=1};next} $1=="base80" && $2==0 {d=$4-m;e=$5-r;if(d<0)d=-d;if(e<0)e=-e;ok=found && $3==n && d<=1e-9 && e<=1e-9} END{exit !ok}' results/C020/final/metrics.csv "$OUT/metrics.csv"
+          echo parity_pass > "$OUT/parity.log"
+      - name: Archive outcome
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          out="results/C024/p00/$ICAO"
+          mkdir -p "$out"
+          printf '%s,%s\n' "$ICAO" "$JOB_STATUS" > "$out/status.csv"
+          (cd "$out" && sha256sum *.csv *.log > EVIDENCE.sha256) || (cd "$out" && sha256sum *.csv > EVIDENCE.sha256)
+          git restore src/multiresolution_assessment.rs
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git diff --cached --quiet && exit 0
+          git commit -m "Record C024 source parity $ICAO"
+          for i in 1 2 3 4 5 6 7; do git pull --rebase origin main; if git push origin HEAD:main; then exit 0; fi; sleep 3; done
+          exit 1
