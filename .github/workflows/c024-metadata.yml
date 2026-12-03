@@ -1,0 +1,39 @@
+name: C024 new station metadata
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-metadata.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          out=results/C024/metadata
+          mkdir -p "$out"
+          echo 'icao,source,url' > "$out/sources.csv"
+          for row in 'KLGA LGA NY_ASOS' 'KMIA MIA FL_ASOS' 'KDEN DEN CO_ASOS'; do
+            read -r icao provider network <<< "$row"
+            url="https://mesonet.agron.iastate.edu/geojson/network.py?network=$network"
+            curl -fsSL --max-time 60 --retry 1 "$url" -o network.json
+            jq -e --arg id "$provider" '[.features[] | select(.properties.sid == $id or .id == $id)] | select(length==1) | .[0]' network.json > "$out/$icao-iem.json"
+            printf '%s,iem,%s\n' "$icao" "$url" >> "$out/sources.csv"
+            url="https://www.ncei.noaa.gov/access/homr/services/station?qid=ICAO:$icao"
+            curl -fsSL --max-time 60 --retry 1 "$url" -o "$out/$icao-homr.json"
+            jq -e 'type=="object"' "$out/$icao-homr.json" >/dev/null
+            printf '%s,homr,%s\n' "$icao" "$url" >> "$out/sources.csv"
+            sleep 2
+          done
+          (cd "$out" && sha256sum *.json *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive C024 new station metadata evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
