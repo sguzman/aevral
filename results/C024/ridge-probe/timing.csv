@@ -1,0 +1,4 @@
+track,rows,width,parameters,seconds,projected_seconds_2x,model_bytes,status
+A,8192,80,1944,0.021727465,0.043,15586,feasible
+B,8192,724,17400,0.831368912,1.663,139234,feasible
+C,8192,1684,40440,4.393695857,8.787,323554,feasible
