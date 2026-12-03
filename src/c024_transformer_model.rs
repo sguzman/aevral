@@ -8,6 +8,23 @@ impl Network{
   let mut head:Vec<_>=(0..n*24).map(|_|{state^=state<<13;state^=state>>7;state^=state<<17;(2.*(state>>11)as f64/(1u64<<53)as f64-1.)*scale}).collect();head.extend([0.;24]);
   Self{recipe,embedding:Embedding::new(recipe,seed),encoder:Encoder::new(seed),head}
  }
+ /// Exact inference weights, recipe-bound, little-endian, versioned.
+ pub fn save(&self)->Result<Vec<u8>,String>{
+  if self.embedding.weights.len()!=Embedding::count(self.recipe)||self.encoder.weights.len()!=PARAMETERS||self.head.len()!=24*(self.recipe.readout_width()+1){return Err("invalid network shape".into())}
+  let mut b=b"AEVC024T\x01".to_vec();b.push(Self::tag(self.recipe));
+  for &v in self.embedding.weights.iter().chain(&self.encoder.weights).chain(&self.head){
+   if !v.is_finite(){return Err("nonfinite network weight".into())}b.extend(v.to_le_bytes());
+  }Ok(b)
+ }
+ fn tag(r:Recipe)->u8{match r{Recipe::ItA=>0,Recipe::ItB=>1,Recipe::PtB=>2,Recipe::PtC=>3}}
+ pub fn load(bytes:&[u8],recipe:Recipe)->Result<Self,String>{
+  let b=bytes.strip_prefix(b"AEVC024T\x01").ok_or("bad network version")?;
+  let mut m=Self::new(recipe,42);
+  if b.first()!=Some(&Self::tag(recipe))||b.len()!=1+8*m.parameters(){return Err("network recipe or length mismatch".into())}
+  for (w,c) in m.embedding.weights.iter_mut().chain(&mut m.encoder.weights).chain(&mut m.head).zip(b[1..].chunks_exact(8)){
+   *w=f64::from_le_bytes(c.try_into().unwrap());if !w.is_finite(){return Err("nonfinite network weight".into())}
+  }Ok(m)
+ }
  pub fn parameters(&self)->usize{self.embedding.weights.len()+self.encoder.weights.len()+self.head.len()}
  fn encode(&self,x:&[f64])->Result<(Vec<Vec<c024_tokens::Item>>,Vec<Vec<Token>>,Vec<f64>),String>{
   let groups=c024_tokens::layout(self.recipe,x)?;
@@ -57,6 +74,16 @@ impl Network{
 #[cfg(test)]
 mod tests{
  use super::*;
+ #[test]fn exact_network_reload(){
+  for r in [Recipe::ItA,Recipe::ItB,Recipe::PtB,Recipe::PtC]{
+   let mut m=Network::new(r,42);let x=vec![0.2;r.track().width()];let mut opt=Adam::new(m.parameters(),0.001);
+   m.step(&x,&[0.3;24],&mut opt).unwrap();let b=m.save().unwrap();let z=Network::load(&b,r).unwrap();
+   assert_eq!(m.forward(&x).unwrap(),z.forward(&x).unwrap());assert_eq!(b,z.save().unwrap());
+   assert!(Network::load(&b[..b.len()-1],r).is_err());
+   let other=if r==Recipe::ItA{Recipe::ItB}else{Recipe::ItA};assert!(Network::load(&b,other).is_err());
+   let mut bad=b.clone();let n=bad.len();bad[n-8..].copy_from_slice(&f64::NAN.to_le_bytes());assert!(Network::load(&bad,r).is_err());
+  }
+ }
  #[test]fn end_to_end_gradient_and_learning(){
   for recipe in [Recipe::ItA,Recipe::ItB,Recipe::PtB,Recipe::PtC]{
    let mut m=Network::new(recipe,42);
