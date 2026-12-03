@@ -144,3 +144,4 @@ pub mod c024_score;
 pub mod c024_model;
 pub mod c024_transformer;
 pub mod c024_tokens;
+pub mod c024_transformer_model;
