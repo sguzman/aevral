@@ -47,6 +47,19 @@ impl Mixer{
  for v in &mut weights[o..o+n*m]{state^=state<<13;state^=state>>7;state^=state<<17;*v=(2.*(state>>11)as f64/(1u64<<53)as f64-1.)*s;}
  }Self{recipe,weights}
  }
+ pub fn save(&self)->Result<Vec<u8>,String>{
+ let l=Layout::new(self.recipe);
+ if self.weights.len()!=l.end||self.weights.iter().any(|v|!v.is_finite()){return Err("invalid mixer weights".into())}
+ let mut b=b"AEVC024M\x01".to_vec();b.push(match self.recipe{Recipe::TmA=>0,Recipe::TmB=>1});
+ for v in &self.weights{b.extend(v.to_le_bytes());}Ok(b)
+ }
+ pub fn load(bytes:&[u8],recipe:Recipe)->Result<Self,String>{
+ let b=bytes.strip_prefix(b"AEVC024M\x01").ok_or("bad mixer magic")?;
+ let l=Layout::new(recipe);let tag=match recipe{Recipe::TmA=>0,Recipe::TmB=>1};
+ if b.len()!=1+8*l.end||b[0]!=tag{return Err("mixer recipe or length mismatch".into())}
+ let weights:Vec<_>=b[1..].chunks_exact(8).map(|c|f64::from_le_bytes(c.try_into().unwrap())).collect();
+ if weights.iter().any(|v|!v.is_finite()){return Err("nonfinite mixer weights".into())}Ok(Self{recipe,weights})
+ }
  pub fn parameters(&self)->usize{self.weights.len()}
  fn tape(&self,x:&[f64])->Result<Tape,String>{
  let l=Layout::new(self.recipe);let w=&self.weights;
@@ -100,6 +113,30 @@ impl Mixer{
 #[cfg(test)]
 mod tests{
  use super::*;
+ #[test]fn independent_forward_and_reload(){
+ for r in [Recipe::TmA,Recipe::TmB]{
+  let l=Layout::new(r);let mut m=Mixer{recipe:r,weights:vec![0.;l.end]};
+  // Unit gamma, temporal output 0 = ReLU(normalized final hour)
+  // feature hidden 0 = ReLU(second normalized first channel + 1).
+  for o in [l.n1,l.n2]{m.weights[o..o+l.n].fill(1.);}
+  m.weights[l.tem+T-1]=1.;m.weights[l.f1]=1.;m.weights[l.f1+l.c*F]=1.;
+  m.weights[l.f2]=2.;m.weights[l.head]=1.;m.weights[l.head+T]=3.;
+  let mut x=vec![0.;r.track().width()];x[(T-1)*l.c]=2.;x[l.n]=0.5;
+  let n=l.n as f64;let mean=2./n;
+  let v=(2.-mean)/((4./n-mean*mean)+1e-5).sqrt();
+  // First temporal row receives v only in channel zero; other channels receive zero.
+  let sum=v+2.;let sq=v*v+4.;let mean2=sum/n;
+  let z=(v-mean2)/(sq/n-mean2*mean2+1e-5).sqrt();
+  let expected=v+2.*(z+1.).max(0.)+1.5;
+  let y=m.forward(&x).unwrap();assert!((y[0]-expected).abs()<1e-10,"{r:?}");
+  assert!(y[1..].iter().all(|&v|v==0.));
+  let b=m.save().unwrap();let z=Mixer::load(&b,r).unwrap();
+  assert_eq!(z.forward(&x).unwrap(),y);assert_eq!(z.save().unwrap(),b);
+  assert!(Mixer::load(&b[..b.len()-1],r).is_err());
+  let other=if r==Recipe::TmA{Recipe::TmB}else{Recipe::TmA};assert!(Mixer::load(&b,other).is_err());
+  let mut bad=b.clone();let n=bad.len();bad[n-8..].copy_from_slice(&f64::NAN.to_le_bytes());assert!(Mixer::load(&bad,r).is_err());
+ }
+ }
  #[test]fn gradients_and_learning(){
  for r in [Recipe::TmA,Recipe::TmB]{
  let mut m=Mixer::new(r,42);let l=Layout::new(r);let x:Vec<_>=(0..r.track().width()).map(|i|((i*17)%97)as f64/48.-1.).collect();let y=std::array::from_fn(|i|i as f64/24.-0.5);
