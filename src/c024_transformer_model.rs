@@ -105,3 +105,61 @@ mod tests{
   }
  }
 }
+
+/// Station-fold adapter; same training contract as DenseControl.
+pub struct TransformerAdapter{network:Network,cutoff:i64,scale:crate::c024_model::TargetScale}
+impl TransformerAdapter{
+ pub fn fit(recipe:Recipe,cutoff:i64,scale:crate::c024_model::TargetScale,rows:&[crate::c024_model::TrainRow],cfg:crate::c024_model::FitConfig)->Result<Self,String>{
+  use std::time::{Duration,Instant};
+  if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin){return Err("invalid transformer fit contract".into())}
+  let deadline=Instant::now()+cfg.time_limit;
+  for r in rows{crate::c024_model::valid_input(recipe.track(),&r.input)?;if r.input.origin+1440>=cutoff||r.target.iter().any(|v|!v.is_finite()){return Err("invalid training row or cutoff".into())}}
+  let mut network=Network::new(recipe,cfg.seed);
+  let mut opt=Adam::new(network.parameters(),0.001);
+  let mut order:Vec<_>=(0..rows.len()).collect();let mut rng=cfg.seed;
+  for _ in 0..cfg.epochs{
+   for i in (1..order.len()).rev(){rng^=rng<<13;rng^=rng>>7;rng^=rng<<17;order.swap(i,(rng%(i as u64+1))as usize);}
+   for &i in &order{if Instant::now()>=deadline{return Err("fit deadline".into())}let r=&rows[i];network.step(&r.input.values,&r.target,&mut opt)?;}
+  }
+  network.save()?;
+  Ok(Self{network,cutoff,scale})
+ }
+ pub fn load(bytes:&[u8],recipe:Recipe,cutoff:i64,scale:crate::c024_model::TargetScale)->Result<Self,String>{
+  let b=bytes.strip_prefix(b"AEVC024A\x01").ok_or("bad transformer adapter magic")?;
+  if b.len()<24||cutoff<=0||cutoff%60!=0||cutoff>=crate::weather::minute_limit(){return Err("invalid adapter header".into())}
+  let (mean,sd)=scale.values();
+  if b[..8]!=cutoff.to_le_bytes()||b[8..16]!=mean.to_le_bytes()||b[16..24]!=sd.to_le_bytes(){return Err("adapter metadata mismatch".into())}
+  Ok(Self{network:Network::load(&b[24..],recipe)?,cutoff,scale})
+ }
+}
+impl crate::c024_model::ModelAdapter for TransformerAdapter{
+ fn track(&self)->crate::c024_features::Track{self.network.recipe.track()}
+ fn parameters(&self)->usize{self.network.parameters()}
+ fn predict(&self,input:&crate::c024_model::Input)->Result<crate::c024_model::Forecast,String>{
+  crate::c024_model::valid_input(self.track(),input)?;
+  if input.origin+60<self.cutoff{return Err("prediction before cutoff".into())}
+  let (mean,sd)=self.scale.values();let point=self.network.forward(&input.values)?.map(|v|v*sd+mean);
+  let f=crate::c024_model::Forecast{point,support:None};f.validate()?;Ok(f)
+ }
+ fn save(&self)->Result<Vec<u8>,String>{
+  let mut b=b"AEVC024A\x01".to_vec();let (mean,sd)=self.scale.values();
+  b.extend(self.cutoff.to_le_bytes());b.extend(mean.to_le_bytes());b.extend(sd.to_le_bytes());b.extend(self.network.save()?);Ok(b)
+ }
+}
+#[cfg(test)]
+#[test]fn adapter_contract(){
+ use crate::c024_model::{ModelAdapter,Input,TrainRow,TargetScale,FitConfig};
+ let cutoff=6000;let scale=TargetScale::new(10.,2.).unwrap();
+ for r in [Recipe::ItA,Recipe::ItB,Recipe::PtB,Recipe::PtC]{
+  let rows:Vec<_>=(0..8).map(|i|TrainRow{input:Input{origin:i*60,values:vec![0.1;r.track().width()]},target:[0.2;24]}).collect();
+  let cfg=FitConfig{seed:42,epochs:2,time_limit:std::time::Duration::from_secs(30)};
+  let m=TransformerAdapter::fit(r,cutoff,scale,&rows,cfg).unwrap();
+  let b=m.save().unwrap();let z=TransformerAdapter::load(&b,r,cutoff,scale).unwrap();
+  let x=Input{origin:cutoff-60,values:vec![0.1;r.track().width()]};
+  assert_eq!(m.predict(&x).unwrap().point,z.predict(&x).unwrap().point);assert_eq!(b,z.save().unwrap());
+  assert!(TransformerAdapter::load(&b,r,cutoff+60,scale).is_err());
+  assert!(TransformerAdapter::load(&b,r,cutoff,TargetScale::new(11.,2.).unwrap()).is_err());
+  assert!(TransformerAdapter::fit(r,1440,scale,&rows,cfg).is_err());
+  assert!(m.predict(&Input{origin:cutoff-120,values:x.values}).is_err());
+ }
+}
