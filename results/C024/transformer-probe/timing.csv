@@ -1,0 +1,5 @@
+recipe,parameters,steps,seconds,projected_seconds_2x,model_bytes,status
+ItA,1504,128,0.007095989,10.899,12042,feasible
+ItB,2016,128,0.009193607,14.121,16138,feasible
+PtB,6728,128,0.032766658,50.330,53834,feasible
+PtC,14472,128,0.077504035,119.046,115786,feasible
