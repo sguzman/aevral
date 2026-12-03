@@ -1,0 +1,38 @@
+{
+  "type": "Feature",
+  "id": "DEN",
+  "properties": {
+    "elevation": 1656.0,
+    "sname": "DENVER INTNL ARPT",
+    "time_domain": "(1974-Now)",
+    "archive_begin": "1974-11-12",
+    "archive_end": null,
+    "state": "CO",
+    "country": "US",
+    "climate_site": "CO0950",
+    "wfo": "BOU",
+    "tzname": "America/Denver",
+    "ncdc81": "USW00003017",
+    "ncei91": "USW00003017",
+    "ugc_county": "COC031",
+    "ugc_zone": "COZ040",
+    "county": "Denver",
+    "sid": "DEN",
+    "network": "CO_ASOS",
+    "online": true,
+    "synop": 3017,
+    "attributes": {
+      "HASTAF": "1",
+      "HAS_PHOUR": "1",
+      "METAR_RESET_MINUTE": "53",
+      "HAS1MIN": "1"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -104.6575,
+      39.8328
+    ]
+  }
+}

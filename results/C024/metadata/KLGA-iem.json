@@ -1,0 +1,39 @@
+{
+  "type": "Feature",
+  "id": "LGA",
+  "properties": {
+    "elevation": 9.0,
+    "sname": "New York/LaGuardia",
+    "time_domain": "(1935-Now)",
+    "archive_begin": "1935-02-22",
+    "archive_end": null,
+    "state": "NY",
+    "country": "US",
+    "climate_site": "NY5811",
+    "wfo": "OKX",
+    "tzname": "America/New_York",
+    "ncdc81": "USW00014732",
+    "ncei91": "USW00014732",
+    "ugc_county": "NYC081",
+    "ugc_zone": "NYZ176",
+    "county": "Queens",
+    "sid": "LGA",
+    "network": "NY_ASOS",
+    "online": true,
+    "synop": 14732,
+    "attributes": {
+      "GHCNH_ID": "USW00014732",
+      "METAR_RESET_MINUTE": "51",
+      "HAS1MIN": "1",
+      "HASTAF": "1",
+      "HAS_PHOUR": "1"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -73.8803,
+      40.7794
+    ]
+  }
+}

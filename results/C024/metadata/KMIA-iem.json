@@ -1,0 +1,39 @@
+{
+  "type": "Feature",
+  "id": "MIA",
+  "properties": {
+    "elevation": 4.0,
+    "sname": "MIAMI INTL AIRPORT",
+    "time_domain": "(1932-Now)",
+    "archive_begin": "1932-07-01",
+    "archive_end": null,
+    "state": "FL",
+    "country": "US",
+    "climate_site": "FL5663",
+    "wfo": "MFL",
+    "tzname": "America/New_York",
+    "ncdc81": "USW00012839",
+    "ncei91": "USW00012839",
+    "ugc_county": "FLC086",
+    "ugc_zone": "FLZ074",
+    "county": "Dade",
+    "sid": "MIA",
+    "network": "FL_ASOS",
+    "online": true,
+    "synop": 12839,
+    "attributes": {
+      "HASTAF": "1",
+      "GHCNH_ID": "USW00012839",
+      "HAS_PHOUR": "1",
+      "HAS1MIN": "1",
+      "METAR_RESET_MINUTE": "53"
+    }
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -80.3169,
+      25.788
+    ]
+  }
+}

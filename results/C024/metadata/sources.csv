@@ -1,0 +1,7 @@
+icao,source,url
+KLGA,iem,https://mesonet.agron.iastate.edu/geojson/network.py?network=NY_ASOS
+KLGA,homr,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KLGA&begindate=2015-01-01&enddate=2026-10-31&phrData=false&definitions=false
+KMIA,iem,https://mesonet.agron.iastate.edu/geojson/network.py?network=FL_ASOS
+KMIA,homr,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KMIA&begindate=2015-01-01&enddate=2026-10-31&phrData=false&definitions=false
+KDEN,iem,https://mesonet.agron.iastate.edu/geojson/network.py?network=CO_ASOS
+KDEN,homr,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KDEN&begindate=2015-01-01&enddate=2026-10-31&phrData=false&definitions=false
