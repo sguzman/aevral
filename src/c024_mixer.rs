@@ -149,3 +149,57 @@ mod tests{
  }
  }
 }
+
+use crate::c024_model::{Input,TrainRow,TargetScale,FitConfig,ModelAdapter,Forecast,valid_input};
+use std::time::{Duration,Instant};
+pub struct MixerAdapter{model:Mixer,cutoff:i64,scale:TargetScale}
+impl MixerAdapter{
+ pub fn fit(recipe:Recipe,cutoff:i64,scale:TargetScale,rows:&[TrainRow],cfg:FitConfig)->Result<Self,String>{
+  if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin){return Err("invalid mixer fit contract".into())}
+  let deadline=Instant::now()+cfg.time_limit;
+  for r in rows{valid_input(recipe.track(),&r.input)?;if r.input.origin+1440>=cutoff||r.target.iter().any(|v|!v.is_finite()){return Err("invalid mixer training row or cutoff".into())}}
+  let mut model=Mixer::new(recipe,cfg.seed);let mut opt=Adam::new(model.parameters(),0.001);
+  let mut order:Vec<_>=(0..rows.len()).collect();let mut rng=cfg.seed;
+  for _ in 0..cfg.epochs{
+   for i in (1..order.len()).rev(){rng^=rng<<13;rng^=rng>>7;rng^=rng<<17;order.swap(i,(rng%(i as u64+1))as usize);}
+   for &i in &order{if Instant::now()>=deadline{return Err("mixer fit deadline".into())}let r=&rows[i];model.step(&r.input.values,&r.target,&mut opt)?;}
+  }
+  if Instant::now()>=deadline{return Err("mixer fit deadline".into())}
+  model.save()?;Ok(Self{model,cutoff,scale})
+ }
+ pub fn load(bytes:&[u8],recipe:Recipe,cutoff:i64,scale:TargetScale)->Result<Self,String>{
+  let b=bytes.strip_prefix(b"AEVC024X\x01").ok_or("bad mixer adapter magic")?;
+  if b.len()<24||cutoff<=0||cutoff%60!=0||cutoff>=crate::weather::minute_limit(){return Err("invalid mixer adapter header".into())}
+  let (mean,sd)=scale.values();
+  if b[..8]!=cutoff.to_le_bytes()||b[8..16]!=mean.to_le_bytes()||b[16..24]!=sd.to_le_bytes(){return Err("mixer metadata mismatch".into())}
+  Ok(Self{model:Mixer::load(&b[24..],recipe)?,cutoff,scale})
+ }
+}
+impl ModelAdapter for MixerAdapter{
+ fn track(&self)->Track{self.model.recipe.track()}
+ fn parameters(&self)->usize{self.model.parameters()}
+ fn predict(&self,input:&Input)->Result<Forecast,String>{
+  valid_input(self.track(),input)?;if input.origin+60<self.cutoff{return Err("prediction before cutoff".into())}
+  let(mean,sd)=self.scale.values();let point=self.model.forward(&input.values)?.map(|v|v*sd+mean);
+  let f=Forecast{point,support:None};f.validate()?;Ok(f)
+ }
+ fn save(&self)->Result<Vec<u8>,String>{
+  let mut b=b"AEVC024X\x01".to_vec();let(mean,sd)=self.scale.values();
+  b.extend(self.cutoff.to_le_bytes());b.extend(mean.to_le_bytes());b.extend(sd.to_le_bytes());b.extend(self.model.save()?);Ok(b)
+ }
+}
+#[cfg(test)]
+#[test]fn adapter_contract(){
+ let cutoff=6000;let scale=TargetScale::new(10.,2.).unwrap();
+ for r in [Recipe::TmA,Recipe::TmB]{
+  let rows:Vec<_>=(0..8).map(|i|TrainRow{input:Input{origin:i*60,values:vec![0.1;r.track().width()]},target:[0.2;24]}).collect();
+  let cfg=FitConfig{seed:42,epochs:2,time_limit:Duration::from_secs(30)};
+  let m=MixerAdapter::fit(r,cutoff,scale,&rows,cfg).unwrap();let b=m.save().unwrap();
+  let z=MixerAdapter::load(&b,r,cutoff,scale).unwrap();
+  let x=Input{origin:cutoff-60,values:vec![0.1;r.track().width()]};
+  assert_eq!(m.predict(&x).unwrap().point,z.predict(&x).unwrap().point);assert_eq!(b,z.save().unwrap());
+  assert!(MixerAdapter::load(&b,r,cutoff+60,scale).is_err());
+  assert!(MixerAdapter::fit(r,1440,scale,&rows,cfg).is_err());
+  assert!(m.predict(&Input{origin:cutoff-120,values:x.values}).is_err());
+ }
+}
