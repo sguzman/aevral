@@ -1,0 +1,4 @@
+track,width,parameters,rows,epochs,seconds,projected_seconds_2x,model_bytes,status
+A,80,6744,256,2,0.048834048,18.752,54011,feasible
+B,724,47960,256,2,0.347791641,133.552,383739,feasible
+C,1684,109400,256,2,0.794612195,305.131,875259,feasible
