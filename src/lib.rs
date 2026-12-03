@@ -141,3 +141,4 @@ pub mod electricity_boosting;
 
 pub mod c024_features;
 pub mod c024_score;
+pub mod c024_model;
