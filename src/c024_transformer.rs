@@ -108,6 +108,27 @@ mod tests{
   for i in 0..PARAMETERS{let mut p=m.clone();let mut q=m.clone();p.weights[i]+=eps;q.weights[i]-=eps;let num=(loss(&p,&x)-loss(&q,&x))/(2.*eps);assert!((num-g[i]).abs()<2e-6,"parameter {i}: {num} vs {}",g[i]);}
   for i in 0..x.len(){for j in 0..D{let mut p=x.clone();let mut q=x.clone();p[i][j]+=eps;q[i][j]-=eps;let num=(loss(&m,&p)-loss(&m,&q))/(2.*eps);assert!((num-dx[i][j]).abs()<2e-6);}}
  }
+ #[test]fn nondegenerate_two_head_reference(){
+  // Independent closed-form fixture: identity Q/K/V/O, zero FF,
+  // two tokens with deliberately different head logits.
+  let mut m=Encoder{weights:vec![0.;PARAMETERS]};
+  for o in [Q,K,V,O]{for j in 0..8{m.weights[o+j*8+j]=1.;}}
+  for o in [N1,N2]{m.weights[o..o+8].fill(1.);}
+  let x=[[2.,0.,0.,0.,0.,1.,0.,0.],[0.,1.,0.,0.,2.,0.,0.,0.]];
+  let out=m.forward(&x).unwrap();
+  // Each pair is (self logit, other logit), dot products / sqrt(4).
+  let probs=[[(2.0_f64).exp()/((2.0_f64).exp()+1.),(0.5_f64).exp()/((0.5_f64).exp()+1.)],[(0.5_f64).exp()/((0.5_f64).exp()+1.),(2.0_f64).exp()/((2.0_f64).exp()+1.)]];
+  for i in 0..2{
+   let [p,q]=probs[i];
+   let mut v:[f64;8]=std::array::from_fn(|j|{let a=if j<4{p}else{q};(1.+a)*x[i][j]+(1.-a)*x[1-i][j]});
+   for _ in 0..2{
+    let mean=v.iter().sum::<f64>()/8.;
+    let variance=v.iter().map(|z|z*z).sum::<f64>()/8.-mean*mean;
+    v=v.map(|z|(z-mean)/(variance+1e-5).sqrt());
+   }
+   for j in 0..8{assert!((out[i][j]-v[j]).abs()<1e-12,"token {i} dimension {j}");}
+  }
+ }
  #[test]fn zero_affine_reference(){
   let mut m=Encoder{weights:vec![0.;PARAMETERS]};for o in [N1,N2]{m.weights[o..o+D].fill(1.);}
   let x=[[-3.5,-2.5,-1.5,-0.5,0.5,1.5,2.5,3.5]];
