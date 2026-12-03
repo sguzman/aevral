@@ -76,6 +76,27 @@ impl Dense{
         if !value.is_finite()||gw.iter().chain(&gb).flatten().any(|g|!g.is_finite()){return(f64::NAN,false)}
         opt.begin();for l in (0..self.weights.len()).rev(){let n=self.dims[l];let m=self.dims[l+1];for j in 0..m{for i in 0..n{opt.update(&mut self.weights[l][j*n+i],gw[l][j*n+i])}opt.update(&mut self.biases[l][j],gb[l][j])}}opt.finish();(value,false)
     }
+    /// C024: global L2 gradient clipping before a single Adam timestep.
+    pub fn adam_step_clipped(&mut self,x:&[f64],target:&[f64],opt:&mut crate::adam::Adam,clip:f64)->f64{
+        if !clip.is_finite()||clip<=0.{return f64::NAN}
+        let (loss,gw,gb)=self.gradients_with(x,target,|p,t|{
+            let e:Vec<_>=p.iter().zip(t).map(|(p,t)|p-t).collect();
+            let n=p.len() as f64;
+            (e.iter().map(|v|v*v).sum::<f64>()/n,e.iter().map(|v|2.*v/n).collect())
+        });
+        let norm=gw.iter().chain(&gb).flatten().fold(0.0_f64,|a,&g|a.hypot(g));
+        if !loss.is_finite()||!norm.is_finite(){return f64::NAN}
+        let factor=if norm>clip{clip/norm}else{1.};
+        opt.begin();
+        for l in (0..self.weights.len()).rev(){
+            let n=self.dims[l];let m=self.dims[l+1];
+            for j in 0..m{
+                for i in 0..n{opt.update(&mut self.weights[l][j*n+i],gw[l][j*n+i]*factor)}
+                opt.update(&mut self.biases[l][j],gb[l][j]*factor);
+            }
+        }
+        opt.finish();loss
+    }
     pub fn train_step(&mut self,x:&[f64],target:&[f64],lr:f64)->f64{
         assert!(lr.is_finite()&&lr>0.);
         let a=self.activations(x);let n=*self.dims.last().unwrap();assert_eq!(target.len(),n);
