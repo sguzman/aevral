@@ -20,12 +20,14 @@ jobs:
           for row in 'KLGA LGA NY_ASOS' 'KMIA MIA FL_ASOS' 'KDEN DEN CO_ASOS'; do
             read -r icao provider network <<< "$row"
             url="https://mesonet.agron.iastate.edu/geojson/network.py?network=$network"
+            echo "Fetching $url"
             curl -fsSL --max-time 60 --retry 1 "$url" -o network.json
             jq -e --arg id "$provider" '[.features[] | select(.properties.sid == $id or .id == $id)] | select(length==1) | .[0]' network.json > "$out/$icao-iem.json"
             printf '%s,iem,%s\n' "$icao" "$url" >> "$out/sources.csv"
-            url="https://www.ncei.noaa.gov/access/homr/services/station?qid=ICAO:$icao"
+            url="https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:$icao&begindate=2015-01-01&enddate=2026-10-31&phrData=false&definitions=false"
+            echo "Fetching $url"
             curl -fsSL --max-time 60 --retry 1 "$url" -o "$out/$icao-homr.json"
-            jq -e 'type=="object"' "$out/$icao-homr.json" >/dev/null
+            jq -e '.stationCollection.stations|type=="array"' "$out/$icao-homr.json" >/dev/null
             printf '%s,homr,%s\n' "$icao" "$url" >> "$out/sources.csv"
             sleep 2
           done
