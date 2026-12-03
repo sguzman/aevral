@@ -64,6 +64,18 @@ impl TimeMixer{
  let s=(6./(a.n+a.m)as f64).sqrt();for v in &mut weights[a.off..a.off+a.n*a.m]{state^=state<<13;state^=state>>7;state^=state<<17;*v=(2.*(state>>11)as f64/(1u64<<53)as f64-1.)*s;}
  }Self{recipe,weights}
  }
+ pub fn save(&self)->Result<Vec<u8>,String>{
+ let l=Layout::new(self.recipe);if self.weights.len()!=l.end||self.weights.iter().any(|v|!v.is_finite()){return Err("invalid TimeMixer weights".into())}
+ let mut b=b"AEVC024Q\x01".to_vec();b.push(match self.recipe{Recipe::MmB=>0,Recipe::MmC=>1});
+ for v in &self.weights{b.extend(v.to_le_bytes());}Ok(b)
+ }
+ pub fn load(bytes:&[u8],recipe:Recipe)->Result<Self,String>{
+ let b=bytes.strip_prefix(b"AEVC024Q\x01").ok_or("bad TimeMixer magic")?;
+ let l=Layout::new(recipe);let tag=match recipe{Recipe::MmB=>0,Recipe::MmC=>1};
+ if b.len()!=1+8*l.end||b[0]!=tag{return Err("TimeMixer recipe or length mismatch".into())}
+ let weights:Vec<_>=b[1..].chunks_exact(8).map(|c|f64::from_le_bytes(c.try_into().unwrap())).collect();
+ if weights.iter().any(|v|!v.is_finite()){return Err("nonfinite TimeMixer weight".into())}Ok(Self{recipe,weights})
+ }
  pub fn parameters(&self)->usize{self.weights.len()}
  fn tape(&self,x:&[f64])->Result<Tape,String>{
  let l=Layout::new(self.recipe);let w=&self.weights;if w.len()!=l.end||w.iter().any(|v|!v.is_finite()){return Err("invalid TimeMixer weights".into())}
@@ -108,6 +120,26 @@ mod tests{
  let(s,t)=decompose(r,&x).unwrap();assert!((t[0][0]-1./3.).abs()<1e-12);assert!((s[0][0]+1./3.).abs()<1e-12);
  assert!((s[1][0]+t[1][0]-0.5).abs()<1e-12);assert!((s[2][0]+t[2][0]-2.5).abs()<1e-12);
  for i in 0..r.lengths()[2]{assert!((s[2][i*C+5]+t[2][i*C+5]-0.5).abs()<1e-12);}
+ }}
+ #[test]fn independent_bidirectional_reference_and_reload(){
+ for r in [Recipe::MmB,Recipe::MmC]{
+ let l=Layout::new(r);let mut m=TimeMixer{recipe:r,weights:vec![0.;l.end]};
+ // Ramp in channel zero; all other channels and calendar zero.
+ let mut x=vec![0.;r.track().width()];for t in 0..r.lengths()[0]{x[t*C]=t as f64;}
+ // Every link reads source time zero into hidden zero, writes tanh to
+ // destination time zero, channel-shared. All heads read feature zero at time zero.
+ for link in l.down.iter().chain(&l.up){m.weights[link.a.off]=1.;m.weights[link.b.off]=1.;}
+ for k in 0..3{m.weights[l.feature[k].off]=1.;m.weights[l.head[k].off]=1.;}
+ // First-bin raw averages: 0, .5, 2.5; replicated-edge
+ // trends: 1/3, 7/6, 4.5. Seasonal residuals: -1/3,-2/3,-2.
+ let s0=-1.0_f64/3.;let s1=-2.0_f64/3.+s0.tanh();let s2=-2.+s1.tanh();
+ let t2=4.5_f64;let t1=7.0_f64/6.+t2.tanh();let t0=1.0_f64/3.+t1.tanh();
+ let expected=(s0+t0).tanh()+(s1+t1).tanh()+(s2+t2).tanh();
+ let y=m.forward(&x).unwrap();assert!((y[0]-expected).abs()<1e-12,"{r:?} {} {expected}",y[0]);assert!(y[1..].iter().all(|&v|v==0.));
+ let b=m.save().unwrap();let z=TimeMixer::load(&b,r).unwrap();assert_eq!(z.forward(&x).unwrap(),y);assert_eq!(z.save().unwrap(),b);
+ assert!(TimeMixer::load(&b[..b.len()-1],r).is_err());
+ let other=if r==Recipe::MmB{Recipe::MmC}else{Recipe::MmB};assert!(TimeMixer::load(&b,other).is_err());
+ let mut bad=b.clone();let n=bad.len();bad[n-8..].copy_from_slice(&f64::NAN.to_le_bytes());assert!(TimeMixer::load(&bad,r).is_err());
  }}
  #[test]fn gradient_and_learning(){
  for r in [Recipe::MmB,Recipe::MmC]{let mut m=TimeMixer::new(r,42);let l=Layout::new(r);let x:Vec<_>=(0..r.track().width()).map(|i|((i*17)%97)as f64/48.-1.).collect();let y=std::array::from_fn(|i|i as f64/24.-0.5);let(initial,g)=m.gradient(&x,&y).unwrap();
