@@ -11,6 +11,7 @@ pub struct TrainRow{pub input:Input,pub target:[f64;LEADS]}
 pub struct TargetScale{mean:f64,sd:f64}
 impl TargetScale{
  pub fn new(mean:f64,sd:f64)->Result<Self,String>{if !mean.is_finite()||!sd.is_finite()||sd<=0.{return Err("invalid target scale".into())}Ok(Self{mean,sd})}
+ pub fn values(self)->(f64,f64){(self.mean,self.sd)}
  pub fn normalize(self,y:[f64;LEADS])->Result<[f64;LEADS],String>{let a=y.map(|v|(v-self.mean)/self.sd);if a.iter().any(|v|!v.is_finite()){return Err("invalid target".into())}Ok(a)}
 }
 pub struct Forecast{pub point:[f64;LEADS],pub support:Option<[[f64;SUPPORT];LEADS]>}
@@ -26,7 +27,7 @@ pub trait ModelAdapter{
  fn predict(&self,input:&Input)->Result<Forecast,String>;
  fn save(&self)->Result<Vec<u8>,String>;
 }
-fn valid_input(track:Track,x:&Input)->Result<(),String>{
+pub(crate) fn valid_input(track:Track,x:&Input)->Result<(),String>{
  if x.origin<0||x.origin%60!=0||x.origin>=crate::weather::minute_limit()-1440||x.values.len()!=track.width()||x.values.iter().any(|v|!v.is_finite()){return Err("invalid input".into())}Ok(())
 }
 #[derive(Clone,Copy,Debug)]
