@@ -138,3 +138,6 @@ pub mod electricity;
 pub mod electricity_fit;
 
 pub mod electricity_boosting;
+
+pub mod c024_features;
+pub mod c024_score;
