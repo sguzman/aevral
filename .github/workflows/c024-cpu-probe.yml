@@ -1,0 +1,32 @@
+name: C024 synthetic CPU feasibility
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-cpu-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and time synthetic control probe
+        run: |
+          set -euo pipefail
+          out=results/C024/cpu-probe
+          mkdir -p "$out"
+          rustc -Vv > "$out/environment.txt"
+          lscpu >> "$out/environment.txt"
+          git rev-parse HEAD >> "$out/environment.txt"
+          cargo build --locked --release --bin c024_cpu_probe
+          /usr/bin/time -v -o "$out/resources.txt" target/release/c024_cpu_probe | tee "$out/timing.csv"
+          test "$(wc -l < "$out/timing.csv")" -eq 4
+          (cd "$out" && sha256sum timing.csv environment.txt resources.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive C024 synthetic CPU control feasibility"
+          git pull --rebase origin main
+          git push origin HEAD:main
