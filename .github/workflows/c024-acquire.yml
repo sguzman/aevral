@@ -1,0 +1,53 @@
+name: C024 bounded observation acquisition
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-acquire.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify accepted metadata and acquire
+        run: |
+          set -euo pipefail
+          (cd results/C024/metadata && sha256sum -c EVIDENCE.sha256)
+          bash -n scripts/c024-acquire.sh
+          bash scripts/c024-acquire.sh snapshot | tee acquisition.log
+      - uses: actions/upload-artifact@v4
+        id: snapshot
+        if: always()
+        with:
+          name: c024-observation-extension
+          path: |
+            snapshot/
+            acquisition.log
+          if-no-files-found: error
+          retention-days: 90
+      - name: Persist acquisition inventory and artifact identity
+        if: always() && steps.snapshot.outcome == 'success'
+        env:
+          ARTIFACT_ID: ${{ steps.snapshot.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.snapshot.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          out=results/C024/acquisition
+          mkdir -p "$out"
+          cp snapshot/inventory.csv "$out/"
+          cp snapshot/SHA256SUMS "$out/source.sha256"
+          cp acquisition.log "$out/"
+          printf 'run_id,artifact_id,artifact_digest\n%s,%s,%s\n' "$GITHUB_RUN_ID" "$ARTIFACT_ID" "$ARTIFACT_DIGEST" > "$out/artifact.csv"
+          (cd "$out" && sha256sum *.csv *.log source.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive C024 acquisition inventory and snapshot identity"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Check complete acquisition
+        run: test "$(grep -c ',valid$' snapshot/inventory.csv)" -eq 42
