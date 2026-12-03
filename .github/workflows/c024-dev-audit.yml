@@ -1,0 +1,46 @@
+name: C024 independent first batch audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-dev-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all frozen artifacts and rescore matched predictions
+        run: |
+          set -euo pipefail
+          out=results/C024/transformer-dev
+          mkdir -p extracted
+          test "$(wc -l < "$out/artifacts.csv")" -eq 27
+          tail -n +2 "$out/artifacts.csv" | while IFS=, read -r run artifact name digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+            case "$name" in
+              c024-dev-KSEA-*) test "$(cat "extracted/$name/code-sha.txt")" = 6891fbb36d4f45d84c3c6dde05ed5ccdee179537;;
+              c024-dev-KORD-*) test "$(cat "extracted/$name/code-sha.txt")" = 8fd6b4c0bd603a72691b0c39af84835c9efe91fd;;
+              *) exit 1;;
+            esac
+            sha256sum -c "extracted/$name/protocol.sha256"
+          done
+          cargo build --locked --release --bin c024_dev_audit
+          target/release/c024_dev_audit extracted > "$out/paired-metrics.csv"
+          test "$(wc -l < "$out/paired-metrics.csv")" -eq 651
+          awk -F, 'NR==1 || $3==0' "$out/paired-metrics.csv" > "$out/overall.csv"
+          (cd "$out" && sha256sum artifacts.csv paired-metrics.csv overall.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independently paired first transformer tournament scores"
+          git pull --rebase origin main
+          git push origin HEAD:main
