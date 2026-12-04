@@ -4,6 +4,7 @@ use aevral::c024_mixer::{MixerAdapter,Recipe as MixerRecipe};
 use aevral::c024_timemixer::{TimeMixerAdapter,Recipe as TimeMixerRecipe};
 use aevral::c024_timesnet::{TimesNetAdapter,Recipe as TimesNetRecipe};
 use aevral::c024_fits::{FitsAdapter,Recipe as FitsRecipe};
+use aevral::c024_s4d::{S4dAdapter,Recipe as S4dRecipe};
 use aevral::c024_moderntcn::{ModernTcnAdapter,Recipe as ModernTcnRecipe};
 use std::{path::PathBuf,io::{Write,BufWriter,BufReader},fs::File,time::{Duration,Instant}};
 fn run()->Result<(),String>{
@@ -11,9 +12,10 @@ fn run()->Result<(),String>{
  if args.len()!=17{return Err("usage: c024_dev ICAO model output-dir frozen-probe-log 12 annual files".into())}
  let id=&args[1];let model=args[2].as_str();let out=PathBuf::from(&args[3]);
  let (provider,policy)=match id.as_str(){"KSEA"=>("SEA",ConflictPolicy::LegacyExposed),"KORD"=>("ORD",ConflictPolicy::GlobalPilot),_=>return Err("development station not locked".into())};
- let track=match model{"FI-A"|"TN-A"|"TM-A"|"IT-A"|"dense-A"|"ridge-A"|"incumbent"|"persistence"|"daily"=>Track::A,"MC-B"|"FI-B"|"TN-B"|"MM-B"|"TM-B"|"IT-B"|"PT-B"|"dense-B"|"ridge-B"=>Track::B,"MC-C"|"MM-C"|"PT-C"|"dense-C"|"ridge-C"=>Track::C,_=>return Err("unknown locked model".into())};
+ let track=match model{"FI-A"|"TN-A"|"TM-A"|"IT-A"|"dense-A"|"ridge-A"|"incumbent"|"persistence"|"daily"=>Track::A,"SD-B"|"MC-B"|"FI-B"|"TN-B"|"MM-B"|"TM-B"|"IT-B"|"PT-B"|"dense-B"|"ridge-B"=>Track::B,"SD-C"|"MC-C"|"MM-C"|"PT-C"|"dense-C"|"ridge-C"=>Track::C,_=>return Err("unknown locked model".into())};
  let recipe=match model{"IT-A"=>Some(Recipe::ItA),"IT-B"=>Some(Recipe::ItB),"PT-B"=>Some(Recipe::PtB),"PT-C"=>Some(Recipe::PtC),_=>None};
  let mixer=match model{"TM-A"=>Some(MixerRecipe::TmA),"TM-B"=>Some(MixerRecipe::TmB),_=>None};
+ let ssm=match model{"SD-B"=>Some(S4dRecipe::SdB),"SD-C"=>Some(S4dRecipe::SdC),_=>None};
  let convolutional=match model{"MC-B"=>Some(ModernTcnRecipe::McB),"MC-C"=>Some(ModernTcnRecipe::McC),_=>None};
  let spectral=match model{"FI-A"=>Some(FitsRecipe::FiA),"FI-B"=>Some(FitsRecipe::FiB),_=>None};
  let periodic=match model{"TN-A"=>Some(TimesNetRecipe::TnA),"TN-B"=>Some(TimesNetRecipe::TnB),_=>None};
@@ -47,8 +49,8 @@ fn run()->Result<(),String>{
   let m=Incumbent::fit(&train,v[0],v[1],42)?;let b=m.model_bytes()?;incumbent=Some(Incumbent::from_model_bytes(&b,v[0],v[1])?);std::fs::write(out.join("model.bin"),b).map_err(io)?;
  }else if model!="daily"&&model!="persistence"{
   let rows=indices.iter().map(|&i|Ok(TrainRow{input:encode(&train[i].input)?,target:train[i].normalized_target})).collect::<Result<Vec<_>,String>>()?;
-  let m:Box<dyn ModelAdapter>=if let Some(r)=recipe{Box::new(TransformerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=convolutional{Box::new(ModernTcnAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=spectral{Box::new(FitsAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=periodic{Box::new(TimesNetAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=multiscale{Box::new(TimeMixerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=mixer{Box::new(MixerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if model.starts_with("dense-"){Box::new(DenseControl::fit(track,cutoff,scale,&rows,cfg)?)}else{Box::new(Ridge::fit(track,cutoff,scale,&rows,cfg.time_limit)?)};
-  let b=m.save()?;let restored:Box<dyn ModelAdapter>=if let Some(r)=recipe{Box::new(TransformerAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=convolutional{Box::new(ModernTcnAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=spectral{Box::new(FitsAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=periodic{Box::new(TimesNetAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=multiscale{Box::new(TimeMixerAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=mixer{Box::new(MixerAdapter::load(&b,r,cutoff,scale)?)}else if model.starts_with("dense-"){Box::new(DenseControl::load(&b,track,cutoff,scale)?)}else{Box::new(Ridge::load(&b,track,cutoff,scale)?)};
+  let m:Box<dyn ModelAdapter>=if let Some(r)=recipe{Box::new(TransformerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=ssm{Box::new(S4dAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=convolutional{Box::new(ModernTcnAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=spectral{Box::new(FitsAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=periodic{Box::new(TimesNetAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=multiscale{Box::new(TimeMixerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=mixer{Box::new(MixerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if model.starts_with("dense-"){Box::new(DenseControl::fit(track,cutoff,scale,&rows,cfg)?)}else{Box::new(Ridge::fit(track,cutoff,scale,&rows,cfg.time_limit)?)};
+  let b=m.save()?;let restored:Box<dyn ModelAdapter>=if let Some(r)=recipe{Box::new(TransformerAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=ssm{Box::new(S4dAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=convolutional{Box::new(ModernTcnAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=spectral{Box::new(FitsAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=periodic{Box::new(TimesNetAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=multiscale{Box::new(TimeMixerAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=mixer{Box::new(MixerAdapter::load(&b,r,cutoff,scale)?)}else if model.starts_with("dense-"){Box::new(DenseControl::load(&b,track,cutoff,scale)?)}else{Box::new(Ridge::load(&b,track,cutoff,scale)?)};
   let sample=encode(&eval[0].input)?;if m.predict(&sample)?.point!=restored.predict(&sample)?.point||b!=restored.save()?{return Err("model reload mismatch".into())}
   writeln!(meta,"parameters={}",m.parameters()).map_err(io)?;std::fs::write(out.join("model.bin"),b).map_err(io)?;fitted=Some(restored);
  }
