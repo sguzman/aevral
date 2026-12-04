@@ -44,13 +44,18 @@ fn run()->Result<(),String>{
  if selected.iter().map(String::as_str).collect::<Vec<_>>()!=frozen.lines().filter(|l|l.starts_with("selected,")).collect::<Vec<_>>()||!frozen.lines().any(|l|l==format!("cohort,{id},{},8192,{}",train.len(),eval.len())){return Err("frozen cohort mismatch".into())}
  let history=if track==Track::A{None}else{Some(HistoryScales::fit(&data,&data.station,track,cutoff,&origins)?)};
  let encode=|x:&tournament::OriginInput|->Result<Input,String>{Ok(Input{origin:x.origin,values:match &history{Some(s)=>s.encode(&data,x.origin)?,None=>x.x.to_vec()}})};
- let v=a.values();let scale=TargetScale::new(v[0],v[1])?;
+ let v=a.values();if !frozen.lines().any(|l|l==format!("a_scales,{v:?}")){return Err("frozen A scales mismatch".into())}
+ if let Some(h)=&history{for (j,m) in h.moments.iter().enumerate(){if !frozen.lines().any(|l|l==format!("scale,{id},{track:?},{j},{},{:.17},{:.17}",m.n,m.mean,m.sd())){return Err("frozen history scales mismatch".into())}}}
+ let scale=TargetScale::new(v[0],v[1])?;
  let io=|e:std::io::Error|e.to_string();
  std::fs::create_dir(&out).map_err(io)?;
  let mut meta=File::create(out.join("metadata.txt")).map_err(io)?;
  writeln!(meta,"station={id}\nmodel={model}\ntrack={track:?}\ncutoff={cutoff}\nend={end}\nseed=42\nfull_train={}\nselected_train={}\neval={}\na_scales={v:?}",train.len(),if model.starts_with("E08-"){32768}else if model=="incumbent"{train.len()}else if ["daily","persistence"].contains(&model){0}else{8192},eval.len()).map_err(io)?;
  for s in &sources{writeln!(meta,"{s}").map_err(io)?;}
  if let Some(s)=&history{for (j,m) in s.moments.iter().enumerate(){writeln!(meta,"history_scale,{j},{},{:.17},{:.17}",m.n,m.mean,m.sd()).map_err(io)?;}}
+ let actual_indices:Vec<usize>=if model.starts_with("E08-"){tournament::optimization::indices(train.len(),32768)?}else if model=="incumbent"{(0..train.len()).collect()}else if ["daily","persistence"].contains(&model){Vec::new()}else{indices.clone()};
+ let mut origin_file=BufWriter::new(File::create(out.join("fit-origins.txt")).map_err(io)?);
+ for i in actual_indices{writeln!(origin_file,"{}",train[i].input.origin).map_err(io)?;}origin_file.flush().map_err(io)?;
  let now=Instant::now();let cfg=FitConfig{seed:42,epochs:12,time_limit:Duration::from_secs(1800)};
  let mut fitted:Option<Box<dyn ModelAdapter>>=None;let mut incumbent=None;let mut extra:Option<Vec<[f64;24]>>=None;
  if model=="incumbent"{
