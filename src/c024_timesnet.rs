@@ -168,7 +168,7 @@ impl TimesNetAdapter{
   if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin){return Err("invalid TimesNet fit contract".into())}
   let deadline=Instant::now()+cfg.time_limit;
   for r in rows{valid_input(recipe.track(),&r.input)?;if r.input.origin+1440>=cutoff||r.target.iter().any(|v|!v.is_finite()){return Err("invalid TimesNet training row or cutoff".into())}}
-  let mut model=TimesNet::new(recipe,cfg.seed);let mut opt=Adam::new(model.parameters(),0.001);
+  let mut model=TimesNet::new(recipe,cfg.seed);let mut opt=crate::adam::Adam::new(model.parameters(),0.001);
   let mut order:Vec<_>=(0..rows.len()).collect();let mut rng=cfg.seed;
   for _ in 0..cfg.epochs{
    for i in (1..order.len()).rev(){rng^=rng<<13;rng^=rng>>7;rng^=rng<<17;order.swap(i,(rng%(i as u64+1))as usize);}
