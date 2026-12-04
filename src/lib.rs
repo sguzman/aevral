@@ -148,3 +148,4 @@ pub mod c024_transformer_model;
 pub mod c024_ridge;
 pub mod c024_mixer;
 pub mod c024_timemixer;
+pub mod c024_timesnet;
