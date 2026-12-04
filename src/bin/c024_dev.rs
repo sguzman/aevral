@@ -1,15 +1,17 @@
 //! One locked development recipe/station per invocation. No assessment years.
 use aevral::{c024_features::{Track,HistoryScales},c024_model::{Input,TrainRow,TargetScale,FitConfig,ModelAdapter,DenseControl},c024_ridge::Ridge,c024_tokens::Recipe,c024_transformer_model::TransformerAdapter,features::tournament::{self,deploy,station::ConflictPolicy,Incumbent,Predictor},weather::{self,Station},c024_score};
 use aevral::c024_mixer::{MixerAdapter,Recipe as MixerRecipe};
+use aevral::c024_timemixer::{TimeMixerAdapter,Recipe as TimeMixerRecipe};
 use std::{path::PathBuf,io::{Write,BufWriter,BufReader},fs::File,time::{Duration,Instant}};
 fn run()->Result<(),String>{
  let args:Vec<_>=std::env::args().collect();
  if args.len()!=17{return Err("usage: c024_dev ICAO model output-dir frozen-probe-log 12 annual files".into())}
  let id=&args[1];let model=args[2].as_str();let out=PathBuf::from(&args[3]);
  let (provider,policy)=match id.as_str(){"KSEA"=>("SEA",ConflictPolicy::LegacyExposed),"KORD"=>("ORD",ConflictPolicy::GlobalPilot),_=>return Err("development station not locked".into())};
- let track=match model{"TM-A"|"IT-A"|"dense-A"|"ridge-A"|"incumbent"|"persistence"|"daily"=>Track::A,"TM-B"|"IT-B"|"PT-B"|"dense-B"|"ridge-B"=>Track::B,"PT-C"|"dense-C"|"ridge-C"=>Track::C,_=>return Err("unknown locked model".into())};
+ let track=match model{"TM-A"|"IT-A"|"dense-A"|"ridge-A"|"incumbent"|"persistence"|"daily"=>Track::A,"MM-B"|"TM-B"|"IT-B"|"PT-B"|"dense-B"|"ridge-B"=>Track::B,"MM-C"|"PT-C"|"dense-C"|"ridge-C"=>Track::C,_=>return Err("unknown locked model".into())};
  let recipe=match model{"IT-A"=>Some(Recipe::ItA),"IT-B"=>Some(Recipe::ItB),"PT-B"=>Some(Recipe::PtB),"PT-C"=>Some(Recipe::PtC),_=>None};
  let mixer=match model{"TM-A"=>Some(MixerRecipe::TmA),"TM-B"=>Some(MixerRecipe::TmB),_=>None};
+ let multiscale=match model{"MM-B"=>Some(TimeMixerRecipe::MmB),"MM-C"=>Some(TimeMixerRecipe::MmC),_=>None};
  let paths:Vec<PathBuf>=args[5..].iter().map(PathBuf::from).collect();
  let first=weather::minute("2015-01-01 00:00")?+60;let cutoff=weather::minute("2024-01-01 00:00")?;let end=weather::minute("2025-01-01 00:00")?;
  let frozen=std::fs::read_to_string(&args[4]).map_err(|e|e.to_string())?;
@@ -39,8 +41,8 @@ fn run()->Result<(),String>{
   let m=Incumbent::fit(&train,v[0],v[1],42)?;let b=m.model_bytes()?;incumbent=Some(Incumbent::from_model_bytes(&b,v[0],v[1])?);std::fs::write(out.join("model.bin"),b).map_err(io)?;
  }else if model!="daily"&&model!="persistence"{
   let rows=indices.iter().map(|&i|Ok(TrainRow{input:encode(&train[i].input)?,target:train[i].normalized_target})).collect::<Result<Vec<_>,String>>()?;
-  let m:Box<dyn ModelAdapter>=if let Some(r)=recipe{Box::new(TransformerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=mixer{Box::new(MixerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if model.starts_with("dense-"){Box::new(DenseControl::fit(track,cutoff,scale,&rows,cfg)?)}else{Box::new(Ridge::fit(track,cutoff,scale,&rows,cfg.time_limit)?)};
-  let b=m.save()?;let restored:Box<dyn ModelAdapter>=if let Some(r)=recipe{Box::new(TransformerAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=mixer{Box::new(MixerAdapter::load(&b,r,cutoff,scale)?)}else if model.starts_with("dense-"){Box::new(DenseControl::load(&b,track,cutoff,scale)?)}else{Box::new(Ridge::load(&b,track,cutoff,scale)?)};
+  let m:Box<dyn ModelAdapter>=if let Some(r)=recipe{Box::new(TransformerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=multiscale{Box::new(TimeMixerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if let Some(r)=mixer{Box::new(MixerAdapter::fit(r,cutoff,scale,&rows,cfg)?)}else if model.starts_with("dense-"){Box::new(DenseControl::fit(track,cutoff,scale,&rows,cfg)?)}else{Box::new(Ridge::fit(track,cutoff,scale,&rows,cfg.time_limit)?)};
+  let b=m.save()?;let restored:Box<dyn ModelAdapter>=if let Some(r)=recipe{Box::new(TransformerAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=multiscale{Box::new(TimeMixerAdapter::load(&b,r,cutoff,scale)?)}else if let Some(r)=mixer{Box::new(MixerAdapter::load(&b,r,cutoff,scale)?)}else if model.starts_with("dense-"){Box::new(DenseControl::load(&b,track,cutoff,scale)?)}else{Box::new(Ridge::load(&b,track,cutoff,scale)?)};
   let sample=encode(&eval[0].input)?;if m.predict(&sample)?.point!=restored.predict(&sample)?.point||b!=restored.save()?{return Err("model reload mismatch".into())}
   writeln!(meta,"parameters={}",m.parameters()).map_err(io)?;std::fs::write(out.join("model.bin"),b).map_err(io)?;fitted=Some(restored);
  }
