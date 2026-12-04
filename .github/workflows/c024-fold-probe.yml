@@ -1,0 +1,87 @@
+name: C024 OOF fold qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-fold-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/lax
+          key: lax-routine-utc-2000-2025-v1
+          fail-on-cache-miss: true
+      - name: Recover immutable observations and audit all folds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out=results/C024/fold-probe
+          mkdir -p "$out" extension
+          (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
+          echo "$digest  extension.zip" | sha256sum -c -
+          unzip -q extension.zip -d extension
+          cd extension/snapshot
+          cmp SHA256SUMS ../../results/C024/acquisition/source.sha256
+          sha256sum -c SHA256SUMS
+          cmp inventory.csv ../../results/C024/acquisition/inventory.csv
+          cd ../..
+          (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+          (cd data/raw/lax && sha256sum -c ../../../results/C018/snapshot.sha256)
+          cargo build --locked --release --bin c024_fold_probe
+          for row in 'KSEA SEA' 'KLAX LAX' 'PHNL PHNL' 'KPHX PHX' 'KORD ORD' 'KLGA LGA' 'KMIA MIA' 'KDEN DEN'; do
+            read -r id provider <<< "$row"
+            files=()
+            case "$id" in
+              KSEA) for y in $(seq 2015 2026); do files+=("data/raw/ksea/SEA-$y.csv"); done;;
+              KLAX) for y in $(seq 2015 2025); do files+=("data/raw/lax/LAX-$y-01-01-$((y+1))-01-01.csv"); done; files+=("extension/snapshot/$id/$provider-2026.csv");;
+              KLGA|KMIA|KDEN) for y in $(seq 2015 2026); do files+=("extension/snapshot/$id/$provider-$y.csv"); done;;
+              *)
+                IFS=, read -r station prov artifact digest rest < <(grep "^$id," campaigns/019-global-pilot/cohort-lock.csv)
+                test "$station" = "$id" && test "$prov" = "$provider"
+                mkdir -p "original/$id"
+                gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$id.zip"
+                echo "$digest  $id.zip" | sha256sum -c -
+                unzip -q "$id.zip" -d "original/$id"
+                (cd "original/$id" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+                cmp "original/$id/SHA256SUMS" "results/C019/coverage/$id/SHA256SUMS"
+                for y in $(seq 2015 2025); do files+=("original/$id/$provider-$y.csv"); done
+                files+=("extension/snapshot/$id/$provider-2026.csv");;
+            esac
+            for year in 2023 2024; do
+              log="$out/$id-$year.log"
+              target/release/c024_fold_probe "$id" "$provider" "$year" "${files[@]}" > "$log"
+              test "$(grep -c '^selected,' "$log")" -eq 8192
+              test "$(grep -c '^pass,' "$log")" -eq 1
+              diff <(grep '^source,' "$log") <(grep '^source,' "results/C024/coverage/$id.log")
+              expected=$(awk -F, -v s="$id" -v y="$year" '$1==s && $2==y {print $5 "," $8}' results/C024/coverage/folds.csv)
+              actual=$(grep '^cohort,' "$log" | cut -d, -f3,5)
+              test "$expected" = "$actual"
+              test "$(grep -c '^eval_origin,' "$log")" -eq "${actual#*,}"
+              if [[ "$year" == 2024 ]]; then
+                diff <(grep '^selected,' "$log") <(grep '^selected,' "results/C024/feature-probe/$id.log")
+              fi
+            done
+          done
+          test "$(find "$out" -name '*.log' | wc -l)" -eq 16
+          (cd "$out" && sha256sum *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive C024 OOF fold qualification evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
