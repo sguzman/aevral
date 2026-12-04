@@ -1,0 +1,71 @@
+name: C024 TimesNet development tournament
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-timesnet-dev.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        station: [KSEA, KORD]
+        model: [TN-A, TN-B]
+    env:
+      ID: ${{ matrix.station }}
+      MODEL: ${{ matrix.model }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Recover locked sources and execute exactly one recipe
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd results/C024/feature-probe && sha256sum -c EVIDENCE.sha256)
+          files=()
+          if [[ "$ID" == KSEA ]]; then
+            (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+            for y in $(seq 2015 2026); do files+=("data/raw/ksea/SEA-$y.csv"); done
+          else
+            (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
+            IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
+            echo "$digest  extension.zip" | sha256sum -c -
+            unzip -q extension.zip -d extension
+            (cd extension/snapshot && cmp SHA256SUMS ../../results/C024/acquisition/source.sha256 && sha256sum -c SHA256SUMS && cmp inventory.csv ../../results/C024/acquisition/inventory.csv)
+            IFS=, read -r station prov artifact digest rest < <(grep '^KORD,' campaigns/019-global-pilot/cohort-lock.csv)
+            test "$station" = KORD && test "$prov" = ORD
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > KORD.zip
+            echo "$digest  KORD.zip" | sha256sum -c -
+            mkdir -p original/KORD
+            unzip -q KORD.zip -d original/KORD
+            (cd original/KORD && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+            cmp original/KORD/SHA256SUMS results/C019/coverage/KORD/SHA256SUMS
+            for y in $(seq 2015 2025); do files+=("original/KORD/ORD-$y.csv"); done
+            files+=("extension/snapshot/KORD/ORD-2026.csv")
+          fi
+          cargo build --locked --release --bin c024_dev
+          mkdir -p evidence
+          /usr/bin/time -v -o evidence/resources.txt target/release/c024_dev "$ID" "$MODEL" evidence/output "results/C024/feature-probe/$ID.log" "${files[@]}"
+          git rev-parse HEAD > evidence/code-sha.txt
+          rustc -Vv > evidence/compiler.txt
+          sha256sum "results/C024/feature-probe/$ID.log" campaigns/024-multicity-exotics/P02-timesnet.md > evidence/protocol.sha256
+          cp evidence/output/metrics.csv evidence/metrics.csv
+          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-dev-${{ matrix.station }}-${{ matrix.model }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
