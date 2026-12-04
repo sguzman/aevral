@@ -1,0 +1,3 @@
+recipe,parameters,steps,seconds,projected_seconds_2x,model_bytes,status
+TnA,2034,128,0.012116454,18.611,16282,feasible
+TnB,2676,128,0.034821031,53.485,21418,feasible
