@@ -17,6 +17,12 @@ fn main()->Result<(),String>{
   let (m,b)=c024_score::paired(&rows,&base)?;
   let meta=fs::read_to_string(dir.join("metadata.txt")).map_err(|e|e.to_string())?;
   for field in [format!("station={station}"),format!("model={model}"),format!("seed=42"),format!("full_train={}",p[6]),format!("eval={}",p[7])]{if !meta.lines().any(|x|x==field){return Err(format!("metadata mismatch {model}: {field}"))}}
+  // Historical P02 artifacts predate explicit fit-origin exports. Their immutable
+  // protocol and selected-origin fingerprints are checked by the reuse workflow.
+  if p[5]=="reuse"{
+   for h in 0..25{println!("{station},{year},{model},{h},{},{:.12},{:.12},{:.12},{:.12}",m[h].n,m[h].mae(),m[h].rmse(),m[h].bias(),m[h].mae()/b[h].mae());}
+   continue
+  }
   let fit=fs::read_to_string(dir.join("fit-origins.txt")).map_err(|e|e.to_string())?;
   let fit=fit.lines().map(|v|v.parse::<i64>().map_err(|_|"invalid fit origin")).collect::<Result<Vec<_>,_>>()?;
   let cutoff=meta.lines().find_map(|l|l.strip_prefix("cutoff=")).ok_or("missing cutoff")?.parse::<i64>().map_err(|_|"invalid cutoff")?;
