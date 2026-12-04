@@ -1,0 +1,3 @@
+recipe,parameters,steps,seconds,projected_seconds_2x,model_bytes,status
+FiA,632,128,0.002826520,4.342,5066,feasible
+FiB,3992,128,0.010236205,15.723,31946,feasible
