@@ -1,0 +1,54 @@
+name: C024 independent Phoenix and Honolulu 2023 OOF audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-oof-batch06-part2-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify all frozen artifacts and rescore matched predictions
+        run: |
+          set -euo pipefail
+          out=results/C024/p03/batch06-part2-audit
+          mkdir -p "$out"
+          cp results/C024/p03/batch06-part2-artifacts.csv "$out/artifacts.csv"
+          mkdir -p extracted
+          test "$(wc -l < "$out/artifacts.csv")" -eq 29
+          tail -n +2 "$out/artifacts.csv" | while IFS=, read -r run artifact name digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+            test "$run" = 47389912110
+            test "$(cat "extracted/$name/code-sha.txt")" = 8d48e444aeaa81eebbfac4924276b6444916f77c
+            revision=$(cat "extracted/$name/code-sha.txt")
+            git worktree add --detach protocol-check "$revision"
+            (cd protocol-check && sha256sum -c "../extracted/$name/protocol.sha256")
+            git worktree remove protocol-check
+          done
+          cargo build --locked --release --bin c024_oof_audit
+          for id in KPHX PHNL; do
+            target/release/c024_oof_audit extracted "$id" 2023 "results/C024/fold-probe/$id-2023.log" > "$out/$id-paired.csv"
+            test "$(wc -l < "$out/$id-paired.csv")" -eq 351
+          done
+          { cat "$out/KPHX-paired.csv"; tail -n +2 "$out/PHNL-paired.csv"; } > "$out/paired-metrics.csv"
+          test "$(wc -l < "$out/paired-metrics.csv")" -eq 701
+          awk -F, 'NR==1 || $4==0' "$out/paired-metrics.csv" > "$out/overall.csv"
+          (cd "$out" && sha256sum artifacts.csv *-paired.csv paired-metrics.csv overall.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independently audited Los Angeles and Chicago 2023 OOF scores"
+          git pull --rebase origin main
+          git push origin HEAD:main
