@@ -1,0 +1,62 @@
+name: C024 development ensemble diagnostics
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-ensemble-dev.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify registry and evaluate each development fold
+        run: |
+          set -euo pipefail
+          out=results/C024/p07/development
+          mkdir -p "$out"
+          registry=results/C024/p07/development-artifacts.csv
+          test "$(wc -l < "$registry")" -eq 161
+          test "$(tail -n +2 "$registry" | cut -d, -f3 | sort -u | wc -l)" -eq 160
+          cargo build --locked --release --bin c024_ensemble_dev
+          for year in 2023 2024; do
+            for id in KDEN KLAX KLGA KMIA KORD KPHX KSEA PHNL; do
+              rm -rf extracted
+              mkdir extracted
+              grep ",c024-oof-$year-$id-" "$registry" > fold.csv
+              test "$(wc -l < fold.csv)" -eq 10
+              while IFS=, read -r run artifact name digest; do
+                gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+                echo "$digest  artifact.zip" | sha256sum -c -
+                mkdir -p "extracted/$name"
+                unzip -q artifact.zip -d "extracted/$name"
+                (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+                rm artifact.zip
+              done < fold.csv
+              target/release/c024_ensemble_dev extracted "$id" "$year" > "$out/$id-$year.csv"
+              test "$(grep -c '^metric,' "$out/$id-$year.csv")" -eq 450
+              test "$(grep -c '^correlation,' "$out/$id-$year.csv")" -eq 55
+              rm -rf extracted
+            done
+          done
+          echo 'station,year,recipe,lead,n,mae,rmse,bias,relative_mae_E08' > "$out/metrics.csv"
+          echo 'station,year,member_a,member_b,n,correlation' > "$out/correlations.csv"
+          for f in "$out"/K*-20*.csv "$out"/PHNL-20*.csv; do
+            grep '^metric,' "$f" | cut -d, -f2- >> "$out/metrics.csv"
+            grep '^correlation,' "$f" | cut -d, -f2- >> "$out/correlations.csv"
+          done
+          test "$(wc -l < "$out/metrics.csv")" -eq 7201
+          test "$(wc -l < "$out/correlations.csv")" -eq 881
+          awk -F, 'NR==1 || $4==0' "$out/metrics.csv" > "$out/overall.csv"
+          cp "$registry" "$out/artifacts.csv"
+          (cd "$out" && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive sixteen development ensemble and residual-diversity diagnostics"
+          git pull --rebase origin main
+          git push origin HEAD:main
