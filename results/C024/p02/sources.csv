@@ -1,0 +1,9 @@
+path,git_blob_sha
+results/C024/transformer-dev/overall.csv,3e1dd058b59f52150220913cc5e019f06dc755fa
+results/C024/mixer-dev/overall.csv,56ea253bb4d96a9633ba8ad6872815ca9a95741f
+results/C024/timemixer-dev/overall.csv,a79da045d0454a933b0c890ae4fd409bf149e65d
+results/C024/timesnet-dev/overall.csv,8255a609397d7b9d5127f017c2ea1b3d7836d0f4
+results/C024/fits-dev/overall.csv,c20fc7b0e8a1146e82920021462904fd2bc3d3e2
+results/C024/moderntcn-dev/overall.csv,5a0064550c9ee99b42c3f677c9bb94e95c76d1b6
+results/C024/s4d-dev/overall.csv,3994beb0481f1395d6ebb92a2e4913d08a180c32
+results/C024/mamba-dev/overall.csv,adc93937442601a36a60836dab8811ba255993c3
