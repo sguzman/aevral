@@ -73,3 +73,105 @@ mod spectral_tests{
  for j in 0..5{let mut hi=u;let mut lo=u;hi[j]+=1e-6;lo[j]-=1e-6;assert!(((loss(p,hi)-loss(p,lo))/2e-6-gu[j]).abs()<1e-8);}
  }
 }
+
+use crate::{adam::Adam,c024_features::Track};
+const H:usize=4;const M:usize=4;const S:usize=H*M;const V:usize=10;
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Recipe{SdB,SdC}
+impl Recipe{
+ pub fn track(self)->Track{match self{Self::SdB=>Track::B,Self::SdC=>Track::C}}
+ fn hours(self)->usize{match self{Self::SdB=>72,Self::SdC=>168}}
+}
+#[derive(Clone,Copy)]
+struct Aff{off:usize,n:usize,m:usize}
+impl Aff{
+ fn alloc(o:&mut usize,n:usize,m:usize)->Self{let a=Self{off:*o,n,m};*o+=m*(n+1);a}
+ fn f(self,w:&[f64],x:&[f64],y:&mut[f64]){
+ for j in 0..self.m{let mut s=w[self.off+self.n*self.m+j];for i in 0..self.n{s+=w[self.off+j*self.n+i]*x[i];}y[j]=s;}
+ }
+ fn b(self,w:&[f64],g:&mut[f64],x:&[f64],dy:&[f64],dx:&mut[f64]){
+ for j in 0..self.m{g[self.off+self.n*self.m+j]+=dy[j];for i in 0..self.n{let k=self.off+j*self.n+i;g[k]+=dy[j]*x[i];dx[i]+=dy[j]*w[k];}}
+ }
+ fn init(self,w:&mut[f64],rng:&mut u64){let s=(6./(self.n+self.m)as f64).sqrt();for v in &mut w[self.off..self.off+self.n*self.m]{*v=rand(rng)*s;}}
+}
+fn rand(s:&mut u64)->f64{*s^=*s<<13;*s^=*s>>7;*s^=*s<<17;2.*(*s>>11)as f64/(1u64<<53)as f64-1.}
+
+struct Layout{stem:Aff,dt:usize,poles:usize,skip:usize,glu:Aff,head:Aff,end:usize}
+impl Layout{
+ fn new(r:Recipe)->Self{let mut o=0;let stem=Aff::alloc(&mut o,V,H);let dt=o;o+=H;let poles=o;o+=4*S;let skip=o;o+=H;let glu=Aff::alloc(&mut o,H,2*H);let head=Aff::alloc(&mut o,r.hours()*H+4,24);Self{stem,dt,poles,skip,glu,head,end:o}}
+ fn mode(&self,m:usize)->usize{self.poles+4*m}
+}
+fn gelu(x:f64)->(f64,f64){
+ let k=(2./std::f64::consts::PI).sqrt();let t=(k*(x+0.044715*x*x*x)).tanh();
+ (0.5*x*(1.+t),0.5*(1.+t)+0.5*x*(1.-t*t)*k*(1.+3.*0.044715*x*x))
+}
+fn sigmoid(x:f64)->f64{if x>=0.{1./(1.+(-x).exp())}else{let e=x.exp();e/(1.+e)}}
+#[derive(Clone)]
+pub struct S4d{pub recipe:Recipe,pub weights:Vec<f64>}
+struct Tape{d:[Discrete;S],c:[Z;S],state:Vec<Z>,u:Vec<f64>,z:Vec<f64>,act:Vec<f64>,glu:Vec<f64>,flat:Vec<f64>,point:[f64;24]}
+impl S4d{
+ pub fn new(recipe:Recipe,seed:u64)->Self{
+ let l=Layout::new(recipe);let mut w=vec![0.;l.end];let mut rng=seed.max(1);
+ l.stem.init(&mut w,&mut rng);
+ for h in 0..H{w[l.dt+h]=0.001_f64.ln()+0.5*(rand(&mut rng)+1.)*(0.1_f64.ln()-0.001_f64.ln());w[l.skip+h]=1.;
+ for m in 0..M{let o=l.mode(h*M+m);w[o]=0.5_f64.ln();w[o+1]=std::f64::consts::PI*m as f64;w[o+2]=rand(&mut rng)*(3.0_f64/4.).sqrt();w[o+3]=rand(&mut rng)*(3.0_f64/4.).sqrt();}}
+ l.glu.init(&mut w,&mut rng);l.head.init(&mut w,&mut rng);Self{recipe,weights:w}
+ }
+ pub fn parameters(&self)->usize{self.weights.len()}
+ fn tape(&self,x:&[f64])->Result<Tape,String>{
+ let l=Layout::new(self.recipe);let n=self.recipe.hours();let w=&self.weights;
+ if x.len()!=self.recipe.track().width()||w.len()!=l.end||x.iter().chain(w).any(|v|!v.is_finite()){return Err("invalid S4D input or weights".into())}
+ let mut d=Vec::with_capacity(S);let mut c=[Z::default();S];
+ for m in 0..S{let o=l.mode(m);d.push(discretize(w[l.dt+m/M],w[o],w[o+1])?);c[m]=Z::new(w[o+2],w[o+3]);}
+ let d:[Discrete;S]=d.try_into().map_err(|_|"invalid S4D mode count")?;
+ let mut state=vec![Z::default();(n+1)*S];let mut u=vec![0.;n*H];let mut z=vec![0.;n*H];let mut act=vec![0.;n*H];let mut glu=vec![0.;n*2*H];let mut flat=vec![0.;n*H+4];
+ for t in 0..n{let j=t*H;let k=t*2*H;l.stem.f(w,&x[t*V..(t+1)*V],&mut u[j..j+H]);
+ for h in 0..H{let mut y=w[l.skip+h]*u[j+h];for m in h*M..(h+1)*M{let next=d[m].a*state[t*S+m]+d[m].b*u[j+h];state[(t+1)*S+m]=next;y+=2.*(c[m]*next).r;}z[j+h]=y;act[j+h]=gelu(y).0;}
+ l.glu.f(w,&act[j..j+H],&mut glu[k..k+2*H]);for h in 0..H{flat[j+h]=u[j+h]+glu[k+h]*sigmoid(glu[k+H+h]);}}
+ flat[n*H..].copy_from_slice(&x[n*V..]);let mut point=[0.;24];l.head.f(w,&flat,&mut point);
+ if state.iter().any(|v|!v.finite())||u.iter().chain(&z).chain(&act).chain(&glu).chain(&flat).chain(&point).any(|v|!v.is_finite()){return Err("nonfinite S4D forward".into())}
+ Ok(Tape{d,c,state,u,z,act,glu,flat,point})
+ }
+ pub fn forward(&self,x:&[f64])->Result<[f64;24],String>{Ok(self.tape(x)?.point)}
+ pub fn gradient(&self,x:&[f64],y:&[f64;24])->Result<(f64,Vec<f64>),String>{
+ let l=Layout::new(self.recipe);let n=self.recipe.hours();let w=&self.weights;let t=self.tape(x)?;
+ let mut loss=0.;let dy:[f64;24]=std::array::from_fn(|i|{let e=t.point[i]-y[i];loss+=e*e/24.;2.*e/24.});
+ let mut g=vec![0.;l.end];let mut df=vec![0.;l.head.n];l.head.b(w,&mut g,&t.flat,&dy,&mut df);
+ let mut adj=[Z::default();S];
+ for i in (0..n).rev(){let j=i*H;let k=i*2*H;let mut dg=[0.;2*H];let mut du=[0.;H];let mut da=[0.;H];
+ for h in 0..H{let gate=sigmoid(t.glu[k+H+h]);let d=df[j+h];du[h]=d;dg[h]=d*gate;dg[H+h]=d*t.glu[k+h]*gate*(1.-gate);}
+ l.glu.b(w,&mut g,&t.act[j..j+H],&dg,&mut da);
+ for h in 0..H{let dz=da[h]*gelu(t.z[j+h]).1;g[l.skip+h]+=dz*t.u[j+h];du[h]+=dz*w[l.skip+h];
+ for m in h*M..(h+1)*M{let o=l.mode(m);let state=t.state[(i+1)*S+m];g[o+2]+=2.*dz*state.r;g[o+3]-=2.*dz*state.i;let bh=adj[m]+t.c[m].conj()*(2.*dz);
+ let(prev,bu,dp)=recur_backward(t.d[m],t.state[i*S+m],t.u[j+h],bh);adj[m]=prev;du[h]+=bu;g[l.dt+h]+=dp[0];g[o]+=dp[1];g[o+1]+=dp[2];}}
+ let mut dx=[0.;V];l.stem.b(w,&mut g,&x[i*V..(i+1)*V],&du,&mut dx);}
+ if !loss.is_finite()||g.iter().any(|v|!v.is_finite()){return Err("nonfinite S4D gradient".into())}Ok((loss,g))
+ }
+ pub fn step(&mut self,x:&[f64],y:&[f64;24],opt:&mut Adam)->Result<f64,String>{
+ let(loss,g)=self.gradient(x,y)?;let norm=g.iter().fold(0.0_f64,|a,&v|a.hypot(v));if !norm.is_finite(){return Err("nonfinite gradient norm".into())}
+ let s=if norm>5.{5./norm}else{1.};opt.begin();for(w,d)in self.weights.iter_mut().zip(g){opt.update(w,d*s);}opt.finish();Ok(loss)
+ }
+}
+#[cfg(test)]
+mod model_tests{
+ use super::*;
+ #[test]fn nonzero_reference_and_counts(){
+ for r in [Recipe::SdB,Recipe::SdC]{let l=Layout::new(r);assert_eq!(l.end,if r==Recipe::SdB{7188}else{16404});let mut model=S4d{recipe:r,weights:vec![0.;l.end]};
+ let mut x=vec![0.;r.track().width()];x[0]=1.2;x[V]=-0.7;
+ let w=&mut model.weights;w[l.stem.off]=1.;w[l.dt]=0.1_f64.ln();w[l.mode(0)]=0.5_f64.ln();w[l.mode(0)+1]=2.;w[l.mode(0)+2]=0.8;w[l.mode(0)+3]=-0.4;w[l.skip]=0.3;
+ w[l.glu.off]=1.;w[l.head.off+H]=1.;w[l.head.off+r.hours()*H]=0.4;x[r.hours()*V]=0.5;
+ let response=|t:f64|{let e=(-0.5*t).exp();let(c,s)=((2.*t).cos(),(2.*t).sin());((e*(-0.5*c+2.*s)+0.5)/4.25,(e*(-0.5*s-2.*c)+2.)/4.25)};
+ let (r1,i1)=response(0.1);let (r2,i2)=response(0.2);
+ let hr=1.2*(r2-r1)-0.7*r1;let hi=1.2*(i2-i1)-0.7*i1;let z=2.*(0.8*hr+0.4*hi)-0.21;
+ let a=0.5*z*(1.+((2./std::f64::consts::PI).sqrt()*(z+0.044715*z.powi(3))).tanh());let expected=-0.7+0.5*a+0.2;
+ let pred=model.forward(&x).unwrap();assert!((pred[0]-expected).abs()<1e-12,"{pred:?} {expected}");assert!(pred[1..].iter().all(|&v|v==0.));
+ }}
+ #[test]fn full_gradient_and_learning(){
+ for r in [Recipe::SdB,Recipe::SdC]{let mut m=S4d::new(r,42);let l=Layout::new(r);
+ let x:Vec<_>=(0..r.track().width()).map(|i|((i*17)%97)as f64/48.-1.).collect();let y=std::array::from_fn(|i|i as f64/24.-0.5);
+ let(initial,g)=m.gradient(&x,&y).unwrap();let mut ids:Vec<_>=(l.dt..l.glu.off).collect();
+ for a in [l.stem,l.glu,l.head]{ids.extend([a.off,a.off+a.n*a.m-1,a.off+a.n*a.m,a.off+a.n*a.m+a.m-1]);}
+ for i in ids{let old=m.weights[i];m.weights[i]=old+1e-6;let p=m.gradient(&x,&y).unwrap().0;m.weights[i]=old-1e-6;let q=m.gradient(&x,&y).unwrap().0;m.weights[i]=old;assert!(((p-q)/2e-6-g[i]).abs()<4e-6,"{r:?} {i} numeric={} analytic={}",(p-q)/2e-6,g[i]);}
+ let mut opt=Adam::new(m.parameters(),0.001);for _ in 0..150{m.step(&x,&y,&mut opt).unwrap();}assert!(m.gradient(&x,&y).unwrap().0<initial*0.05);
+ }}
+}
