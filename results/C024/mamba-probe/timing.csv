@@ -1,0 +1,3 @@
+recipe,parameters,steps,seconds,projected_seconds_2x,model_bytes,status
+MbB,7369,128,0.034627367,53.188,58972,feasible
+MbC,16585,128,0.088281932,135.601,132700,feasible
