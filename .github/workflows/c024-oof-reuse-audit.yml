@@ -2,7 +2,7 @@ name: C024 independent Seattle and Chicago 2024 reuse OOF audit
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/c024-oof-reuse-audit-audit.yml']
+    paths: ['.github/workflows/c024-oof-reuse-audit.yml']
 permissions:
   contents: write
   actions: read
@@ -19,7 +19,7 @@ jobs:
       - name: Verify all frozen artifacts and rescore matched predictions
         run: |
           set -euo pipefail
-          out=results/C024/p03/reuse-audit-audit
+          out=results/C024/p03/reuse-audit
           mkdir -p "$out"
           { echo run,artifact,name,digest; tail -n +2 results/C024/p03/batch08-artifacts.csv; awk -F, '$2==2024 && $6=="reuse"{print $9 "," $10 ",c024-oof-2024-" $1 "-" $4 "," $11}' campaigns/024-multicity-exotics/P03-matrix.csv; } > "$out/artifacts.csv"
           mkdir -p extracted
