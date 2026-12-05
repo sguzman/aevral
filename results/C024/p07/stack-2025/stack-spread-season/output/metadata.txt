@@ -1,0 +1,5 @@
+recipe=stack-spread-season
+assessment_year=2025
+cutoff=13150080
+rows=3109560
+spread_threshold=0.97915580893578991

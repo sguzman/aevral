@@ -1,0 +1,5 @@
+5e548ca0ac5e4956a00e0c3ede882949b08fb283dd93363b7f4a546d052ec067  campaigns/024-multicity-exotics/P07.md
+ff2b50ba03d315725f63b1d68bca314c7875615094ec25203ff5bf8022d57e0d  campaigns/024-multicity-exotics/P07-P08-fit-budget.csv
+cea297e03c70e90223c8523e6e00f62f6d87944c5a0a4ccd7635e1fbeec00f94  results/C024/p07/development-artifacts.csv
+8ead15e97cca5fb52561f0680112460c7f0e69a95848fd57d7d2cb6d4f4c9740  src/c024_stack.rs
+d5f84e01a7d2322fd166a90477f94e2966e690bcdc33ac833c52c44f4064b949  src/bin/c024_stack_fit.rs
