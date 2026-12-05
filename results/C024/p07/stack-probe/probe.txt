@@ -1,0 +1,6 @@
+rows=32768
+sample_bytes=128
+accumulation_seconds=0.011046
+solve_seconds=0.013617
+global_steps=933
+shared_steps=9552
