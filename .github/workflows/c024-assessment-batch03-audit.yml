@@ -40,7 +40,7 @@ jobs:
           git worktree remove protocol-check
           for batch in 01 02; do
             base=results/C024/p03/assessment-batch$batch-audit
-            (cd "$base" && sha256sum -c EVIDENCE.sha256)
+            (cd "$base" && sha256sum -c EVIDENCE.sha256) >&2
             awk -F, 'NR>1 && $3 ~ /-persistence$/' "$base/artifacts.csv"
           done > "$out/persistence-artifacts.csv"
           test "$(wc -l < "$out/persistence-artifacts.csv")" -eq 8
