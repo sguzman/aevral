@@ -1,0 +1,40 @@
+name: C024 P05 runtime source audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-runtime-source.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recover bounded crate sources without building or downloading weights
+        run: |
+          set -euo pipefail
+          out=results/C024/p05/runtime-source
+          mkdir -p "$out" sources
+          for row in 'zsfm-chronos 0.2.2' 'zsfm-timesfm 0.2.6' 'lattice-inference 0.15.0'; do
+            read -r crate version <<< "$row"
+            key="$crate-$version"
+            curl -fsSL --max-time 60 --retry 1 "https://crates.io/api/v1/crates/$crate/$version" -o "$out/$key.json"
+            digest=$(jq -er '.version.checksum | select(test("^[a-f0-9]{64}$"))' "$out/$key.json")
+            curl -fsSL --max-time 90 --retry 1 --max-filesize 25000000 "https://static.crates.io/crates/$crate/$key.crate" -o "$key.crate"
+            echo "$digest  $key.crate" | sha256sum -c -
+            tar -tzf "$key.crate" > "$out/$key-files.txt"
+            tar -xzf "$key.crate" -C sources
+            cp "sources/$key/Cargo.toml" "$out/$key-Cargo.toml"
+            (cd "sources/$key" && grep -rnEi 'pub fn (load|predict|convert|from_)|chronos.?2|timesfm.?2.5|quantiz|safetensors|f32|parity' src --include='*.rs' | head -n 500) > "$out/$key-review.txt" || true
+            test -s "$out/$key-review.txt"
+          done
+          (cd "$out" && sha256sum *.json *.txt *.toml > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive pinned runtime package metadata and source interface inventory"
+          git pull --rebase origin main
+          git push origin HEAD:main
