@@ -44,6 +44,7 @@ jobs:
           for cal in p13-2026 stack-2026; do
             (cd "results/C024/p07/$cal" && sha256sum -c EVIDENCE.sha256)
           done
+          test -s campaigns/024-multicity-exotics/ASSESSMENT-2026-READY.md
           files=()
           (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
           IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
@@ -89,7 +90,7 @@ jobs:
           fi
           git rev-parse HEAD > evidence/code-sha.txt
           rustc -Vv > evidence/compiler.txt
-          sha256sum "results/C024/assessment-probe/$ID-2026.log" campaigns/024-multicity-exotics/P03.md campaigns/024-multicity-exotics/P03-assessment-matrix.csv campaigns/024-multicity-exotics/P03-scoring-lock.md campaigns/024-multicity-exotics/P07.md campaigns/024-multicity-exotics/P08-center.md campaigns/024-multicity-exotics/P07-P08-fit-budget.csv results/C024/p07/p13-2026/EVIDENCE.sha256 results/C024/p07/stack-2026/EVIDENCE.sha256 src/bin/c024_assessment.rs > evidence/protocol.sha256
+          sha256sum "results/C024/assessment-probe/$ID-2026.log" campaigns/024-multicity-exotics/P03.md campaigns/024-multicity-exotics/P03-assessment-matrix.csv campaigns/024-multicity-exotics/P03-scoring-lock.md campaigns/024-multicity-exotics/P07.md campaigns/024-multicity-exotics/P08-center.md campaigns/024-multicity-exotics/P07-P08-fit-budget.csv campaigns/024-multicity-exotics/ASSESSMENT-2026-READY.md results/C024/p07/p13-2026/EVIDENCE.sha256 results/C024/p07/stack-2026/EVIDENCE.sha256 src/bin/c024_assessment.rs > evidence/protocol.sha256
           cp evidence/output/metrics.csv evidence/metrics.csv
           (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
       - uses: actions/upload-artifact@v4
