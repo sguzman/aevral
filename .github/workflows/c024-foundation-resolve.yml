@@ -1,0 +1,43 @@
+name: C024 P05 isolated runtime dependency resolution
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-resolve.yml']
+permissions:
+  contents: write
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve pinned CPU runtime candidates without weights
+        run: |
+          set -euo pipefail
+          out="$PWD/results/C024/p05/runtime-resolve"
+          mkdir -p "$out"
+          for row in 'zsfm-chronos 0.2.2' 'zsfm-timesfm 0.2.6' 'lattice-inference 0.15.0'; do
+            read -r crate version <<< "$row"
+            work=$(mktemp -d)
+            mkdir "$work/src"
+            printf '[package]\nname = "runtime-probe"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n%s = { version = "=%s", default-features = false }\n' "$crate" "$version" > "$work/Cargo.toml"
+            echo 'fn main() {}' > "$work/src/main.rs"
+            cp "$work/Cargo.toml" "$out/$crate.toml"
+            if (cd "$work" && CARGO_NET_RETRY=0 timeout 120 cargo generate-lockfile && cargo tree --locked) > "$out/$crate.log" 2>&1; then
+              cp "$work/Cargo.lock" "$out/$crate.lock"
+              echo "$crate,resolved" >> "$out/status.csv"
+            else
+              echo "$crate,blocked" >> "$out/status.csv"
+            fi
+            rm -rf "$work"
+          done
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git diff --exit-code -- Cargo.lock Cargo.toml
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive bounded isolated runtime dependency resolution outcomes"
+          git pull --rebase origin main
+          git push origin HEAD:main
