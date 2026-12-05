@@ -11,6 +11,22 @@ fn weighted_median(rows:&[Sample])->Result<f64,String>{
  let mut a:Vec<_>=rows.iter().map(|r|(r.spread,r.mass)).collect();a.sort_by(|x,y|x.0.total_cmp(&y.0));
  let half=a.iter().map(|x|x.1).sum::<f64>()/2.;let mut c=0.;for(x,w)in a{c+=w;if c>=half{return Ok(x)}}Err("empty spread calibration".into())
 }
+fn reload(bytes:&[u8],year:i64,recipe:&str)->Result<(f64,Vec<Weights>),String>{
+ let mut r=bytes.strip_prefix(b"C024STACK\x01").ok_or("stack magic")?;
+ fn take(r:&mut &[u8])->Result<[u8;8],String>{let v=r.get(..8).ok_or("truncated stack")?.try_into().unwrap();*r=&r[8..];Ok(v)}
+ if i64::from_le_bytes(take(&mut r)?)!=year{return Err("stack cutoff mismatch".into())}
+ let threshold=f64::from_le_bytes(take(&mut r)?);
+ let n=u64::from_le_bytes(take(&mut r)?);
+ let expected=match recipe{"stack-global"=>1,"stack-lead"=>24,"stack-spread-season"=>8,"stack-city-shrinkage"=>9,_=>return Err("unknown recipe".into())};
+ if n!=expected||!threshold.is_finite()||threshold<0.||recipe!="stack-spread-season"&&threshold!=0.{return Err("invalid stack header".into())}
+ let mut weights=Vec::new();
+ for _ in 0..n{let mut w=[0.;10];for v in &mut w{*v=f64::from_le_bytes(take(&mut r)?);}c024_stack::predict(&w,&[0.;10])?;weights.push(w);}
+ if !r.is_empty(){return Err("trailing stack bytes".into())}Ok((threshold,weights))
+}
+fn infer(recipe:&str,threshold:f64,w:&[Weights],r:&Sample)->Result<f64,String>{
+ let k=match recipe{"stack-global"=>0,"stack-lead"=>r.lead-1,"stack-spread-season"=>2*r.season+usize::from(r.spread>threshold),"stack-city-shrinkage"=>1+r.site,_=>return Err("unknown recipe".into())};
+ c024_stack::predict(w.get(k).ok_or("missing block")?,&r.p)
+}
 fn run(root:&Path,year:i64,recipe:&str,out:&Path)->Result<(),String>{
  if ![2025,2026].contains(&year){return Err("invalid assessment cutoff".into())}
  if !["stack-global","stack-lead","stack-spread-season","stack-city-shrinkage"].contains(&recipe){return Err("invalid recipe".into())}
@@ -42,6 +58,9 @@ fn run(root:&Path,year:i64,recipe:&str,out:&Path)->Result<(),String>{
  let mut bytes=b"C024STACK\x01".to_vec();bytes.extend(year.to_le_bytes());bytes.extend(threshold.to_le_bytes());bytes.extend((weights.len()as u64).to_le_bytes());for w in &weights{for v in w{bytes.extend(v.to_le_bytes());}}
  let mut table=String::from("block,");table.push_str(&MEMBERS.join(","));table.push('\n');
  for(i,w)in weights.iter().enumerate(){table.push_str(&format!("{i},{}\n",w.iter().map(|x|format!("{x:.17}")).collect::<Vec<_>>().join(",")));}
+ let (rt,rw)=reload(&bytes,year,recipe)?;
+ if rt.to_bits()!=threshold.to_bits()||rw.iter().flatten().map(|v|v.to_bits()).ne(weights.iter().flatten().map(|v|v.to_bits())){return Err("stack reload mismatch".into())}
+ for r in &rows{if infer(recipe,threshold,&weights,r)?.to_bits()!=infer(recipe,rt,&rw,r)?.to_bits(){return Err("stack prediction reload mismatch".into())}}
  fs::write(out.join("model.bin"),bytes).map_err(|e|e.to_string())?;fs::write(out.join("weights.csv"),table).map_err(|e|e.to_string())?;fs::write(out.join("convergence.csv"),details).map_err(|e|e.to_string())?;
  fs::write(out.join("metadata.txt"),format!("recipe={recipe}\nassessment_year={year}\ncutoff={cutoff}\nrows={}\nspread_threshold={threshold:.17}\n",rows.len())).map_err(|e|e.to_string())?;
  Ok(())
@@ -49,6 +68,12 @@ fn run(root:&Path,year:i64,recipe:&str,out:&Path)->Result<(),String>{
 fn main()->Result<(),String>{let a:Vec<_>=std::env::args().collect();if a.len()!=5{return Err("usage: c024_stack_fit extracted-root assessment-year recipe output-dir".into())}run(Path::new(&a[1]),a[2].parse().map_err(|_|"invalid year")?,&a[3],Path::new(&a[4]))}
 #[cfg(test)]mod tests{
  use super::*;
+ #[test]fn reload_contract(){
+  let mut b=b"C024STACK\x01".to_vec();b.extend(2025i64.to_le_bytes());b.extend(0f64.to_le_bytes());b.extend(1u64.to_le_bytes());for v in c024_stack::U{b.extend(v.to_le_bytes());}
+  assert_eq!(reload(&b,2025,"stack-global").unwrap().1,vec![c024_stack::U]);
+  assert!(reload(&b,2026,"stack-global").is_err());assert!(reload(&b,2025,"stack-lead").is_err());assert!(reload(&b[..b.len()-1],2025,"stack-global").is_err());
+  b.push(0);assert!(reload(&b,2025,"stack-global").is_err());
+ }
  #[test]fn seasons(){for(m,s)in [(1,0),(3,1),(6,2),(9,3),(12,0)]{assert_eq!(season(weather::minute(&format!("2024-{m:02}-01 00:00")).unwrap()).unwrap(),s);}}
  #[test]fn weighted_threshold(){let rows:Vec<_>=[(1.,1.),(2.,3.),(3.,1.)].into_iter().map(|(spread,mass)|Sample{p:[0.;10],y:0.,lead:1,season:0,spread,mass,site:0}).collect();assert_eq!(weighted_median(&rows).unwrap(),2.);}
 }
