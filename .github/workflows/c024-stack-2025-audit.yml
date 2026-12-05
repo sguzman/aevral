@@ -1,0 +1,60 @@
+name: C024 independent 2025 stack calibration audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-stack-2025-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and preserve fitted stack evidence
+        run: |
+          set -euo pipefail
+          out=results/C024/p07/stack-2025
+          mkdir -p "$out"
+          cp results/C024/p07/stack-2025-artifacts.csv "$out/artifacts.csv"
+          test "$(wc -l < "$out/artifacts.csv")" -eq 5
+          revision=fa7b202d5d13ca10ef40746bef7db2623c9091bd
+          git worktree add --detach protocol-check "$revision"
+          while IFS=, read -r run artifact name digest; do
+            test "$run" = 47460337674
+            recipe="${name#c024-stack-2025-}"
+            case "$recipe" in
+              stack-global) blocks=1;;
+              stack-lead) blocks=24;;
+              stack-spread-season) blocks=8;;
+              stack-city-shrinkage) blocks=9;;
+              *) exit 1;;
+            esac
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "$out/$recipe"
+            unzip -q artifact.zip -d "$out/$recipe"
+            (cd "$out/$recipe" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "$out/$recipe/code-sha.txt")" = "$revision"
+            (cd protocol-check && sha256sum -c "../$out/$recipe/protocol.sha256")
+            grep -Fx "recipe=$recipe" "$out/$recipe/output/metadata.txt"
+            grep -Fx 'assessment_year=2025' "$out/$recipe/output/metadata.txt"
+            test "$(wc -l < "$out/$recipe/output/weights.csv")" -eq "$((blocks+1))"
+            test "$(wc -l < "$out/$recipe/output/convergence.csv")" -eq "$((blocks+1))"
+            awk -F, 'NR>1{if(NF!=11 || $1!=NR-2)exit 1;s=0;for(i=2;i<=11;i++){if($i!~/^[0-9]+([.][0-9]+)?$/ || $i<0 || $i>1)exit 1;s+=$i}if(s<1-1e-10||s>1+1e-10)exit 1}' "$out/$recipe/output/weights.csv"
+            awk -F, 'NR>1{if(NF!=5||$2<0||$3<0||$4<0||$4>200000||$5<0||$5>1e-8)exit 1}' "$out/$recipe/output/convergence.csv"
+            test "$(wc -c < "$out/$recipe/output/model.bin")" -eq "$((34+80*blocks))"
+          done < <(tail -n +2 "$out/artifacts.csv")
+          git worktree remove protocol-check
+          (cd "$out" && find . -type f ! -path './EVIDENCE.sha256' -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Preserve and independently verify four frozen 2025 stack models"
+          git pull --rebase origin main
+          git push origin HEAD:main
