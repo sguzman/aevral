@@ -1,0 +1,36 @@
+name: C024 P04 spatial metadata discovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-spatial-metadata.yml']
+permissions:
+  contents: write
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive bounded station network metadata
+        run: |
+          set -euo pipefail
+          out=results/C024/p04/metadata
+          mkdir -p "$out"
+          echo 'network,url' > "$out/sources.csv"
+          for state in WA OR IL IN WI MI IA; do
+            network="${state}_ASOS"
+            url="https://mesonet.agron.iastate.edu/geojson/network.py?network=$network"
+            curl -fsSL --max-time 60 --retry 1 "$url" -o "$out/$network.json"
+            jq -e '.features | type == "array" and length > 0' "$out/$network.json" >/dev/null
+            printf '%s,%s\n' "$network" "$url" >> "$out/sources.csv"
+            sleep 2
+          done
+          (cd "$out" && sha256sum *.json sources.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive P04 spatial network metadata before neighbor selection"
+          git pull --rebase origin main
+          git push origin HEAD:main
