@@ -1,0 +1,36 @@
+name: C024 P05 foundation metadata
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-metadata.yml']
+permissions:
+  contents: write
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive official model metadata without downloading weights
+        run: |
+          set -euo pipefail
+          out=results/C024/p05/metadata
+          mkdir -p "$out"
+          for row in 'chronos amazon/chronos-2' 'timesfm google/timesfm-2.5-200m-pytorch'; do
+            read -r id model <<< "$row"
+            curl -fsSL --max-time 60 --retry 1 "https://huggingface.co/api/models/$model?blobs=true" -o "$out/$id.json"
+            rev=$(jq -er '.sha | select(test("^[a-f0-9]{40}$"))' "$out/$id.json")
+            for file in README.md config.json; do
+              curl -fsSL --max-time 60 --retry 1 "https://huggingface.co/$model/resolve/$rev/$file" -o "$out/$id-$file"
+            done
+            jq -e '.siblings | length > 0' "$out/$id.json" >/dev/null
+          done
+          (cd "$out" && sha256sum *.json *.md > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive official foundation model checkpoint metadata"
+          git pull --rebase origin main
+          git push origin HEAD:main
