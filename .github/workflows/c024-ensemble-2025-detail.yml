@@ -1,0 +1,84 @@
+name: C024 independent 2025 ensemble detail
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-ensemble-2025-detail.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify archives and independently score paired forecasts
+        run: |
+          set -euo pipefail
+          out=results/C024/p07/ensemble-2025-detail
+          mkdir -p "$out" extracted bundles
+          cp results/C024/p07/ensemble-2025-artifacts.csv "$out/artifacts.csv"
+          test "$(wc -l < "$out/artifacts.csv")" -eq 9
+          revision=694f22d96a370c33a16eb561fa63fa04e4cf27f8
+          git worktree add --detach protocol-check "$revision"
+          sites=KDEN,KLAX,KLGA,KMIA,KORD,KPHX,KSEA,PHNL
+          recipes='E08 P13 E08-plus-MC-C E08-plus-PT-C E08-plus-MB-C E08-plus-SD-C E08-plus-MM-C E08-plus-TM-B stack-global stack-lead stack-spread-season stack-city-shrinkage'
+          for batch in 01 02; do
+            base=results/C024/p03/assessment-batch$batch-audit
+            (cd "$base" && sha256sum -c EVIDENCE.sha256) >&2
+            awk -F, 'NR>1 && $3 ~ /-persistence$/' "$base/artifacts.csv"
+          done > "$out/persistence-artifacts.csv"
+          test "$(wc -l < "$out/persistence-artifacts.csv")" -eq 8
+          while IFS=, read -r run artifact name digest; do
+            [[ "$name" =~ ^c024-assessment-2025-42-(KDEN|KLAX|KLGA|KMIA|KORD|KPHX|KSEA|PHNL)-persistence$ ]]
+            case "$run" in 47521066903|47524083018) ;; *) exit 1;; esac
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+          done < "$out/persistence-artifacts.csv"
+          while IFS=, read -r run artifact name digest; do
+            test "$run" = 47534054246
+            [[ "$name" =~ ^c024-ensemble-2025-(KDEN|KLAX|KLGA|KMIA|KORD|KPHX|KSEA|PHNL)$ ]]
+            id=${name##*-}
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir "bundles/$name"
+            unzip -q artifact.zip -d "bundles/$name"
+            (cd "bundles/$name" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "bundles/$name/code-sha.txt")" = "$revision"
+            (cd protocol-check && sha256sum -c "../bundles/$name/protocol.sha256")
+            base="extracted/c024-assessment-2025-42-$id-persistence/output/predictions.csv"
+            awk -F, -v s="$id" '$1=="eval_origin" && $2==s {print $3}' "results/C024/assessment-probe/$id-2025.log" > frozen.txt
+            test -s frozen.txt
+            cmp frozen.txt <(awk -F, 'NR>1 && $2==1 {print $1}' "$base")
+            test "$(find "bundles/$name/output" -name predictions.csv | wc -l)" -eq 12
+            for recipe in $recipes; do
+              key="c024-assessment-2025-42-$id-$recipe"
+              file="bundles/$name/output/$key/output/predictions.csv"
+              cmp <(cut -d, -f1-3 "$base") <(cut -d, -f1-3 "$file")
+              mv "bundles/$name/output/$key" extracted/
+            done
+            cp "bundles/$name/output/$id-P13-probability.csv" "$out/"
+            test "$(wc -l < "$out/$id-P13-probability.csv")" -eq 26
+          done < <(tail -n +2 "$out/artifacts.csv")
+          git worktree remove protocol-check
+          cargo build --locked --release --bin c024_ensemble_audit
+          for id in KDEN KLAX KLGA KMIA KORD KPHX KSEA PHNL; do
+            target/release/c024_ensemble_audit extracted "$id" 2025 "results/C024/assessment-probe/$id-2025.log" 42 > "$out/$id.csv"
+            test "$(wc -l < "$out/$id.csv")" -eq 1501
+          done
+          { head -n1 "$out/KDEN.csv"; for id in KDEN KLAX KLGA KMIA KORD KPHX KSEA PHNL; do tail -n+2 "$out/$id.csv"; done; } > "$out/metrics.csv"
+          test "$(wc -l < "$out/metrics.csv")" -eq 12001
+          (cd "$out" && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independently verified ensemble seasonal and lead metrics"
+          git pull --rebase origin main
+          git push origin HEAD:main
