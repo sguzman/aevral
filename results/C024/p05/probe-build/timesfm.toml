@@ -1,0 +1,10 @@
+[package]
+name = "runtime-probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+zsfm-timesfm = { version = "=0.2.6", default-features = false }
+zsfm-hub = "=0.2.7"
+zsfm-gguf = "=0.2.7"
+[features]
+timesfm = []
