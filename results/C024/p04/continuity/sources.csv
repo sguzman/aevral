@@ -1,0 +1,11 @@
+icao,url
+KSEA,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KSEA&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KORD,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KORD&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KTIW,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KTIW&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KPWT,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KPWT&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KTCM,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KTCM&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KPLU,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KPLU&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KPWK,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KPWK&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KMDW,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KMDW&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KDPA,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KDPA&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
+KLOT,https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:KLOT&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false
