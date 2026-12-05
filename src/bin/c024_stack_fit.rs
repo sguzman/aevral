@@ -11,21 +11,9 @@ fn weighted_median(rows:&[Sample])->Result<f64,String>{
  let mut a:Vec<_>=rows.iter().map(|r|(r.spread,r.mass)).collect();a.sort_by(|x,y|x.0.total_cmp(&y.0));
  let half=a.iter().map(|x|x.1).sum::<f64>()/2.;let mut c=0.;for(x,w)in a{c+=w;if c>=half{return Ok(x)}}Err("empty spread calibration".into())
 }
-fn reload(bytes:&[u8],year:i64,recipe:&str)->Result<(f64,Vec<Weights>),String>{
- let mut r=bytes.strip_prefix(b"C024STACK\x01").ok_or("stack magic")?;
- fn take(r:&mut &[u8])->Result<[u8;8],String>{let v=r.get(..8).ok_or("truncated stack")?.try_into().unwrap();*r=&r[8..];Ok(v)}
- if i64::from_le_bytes(take(&mut r)?)!=year{return Err("stack cutoff mismatch".into())}
- let threshold=f64::from_le_bytes(take(&mut r)?);
- let n=u64::from_le_bytes(take(&mut r)?);
- let expected=match recipe{"stack-global"=>1,"stack-lead"=>24,"stack-spread-season"=>8,"stack-city-shrinkage"=>9,_=>return Err("unknown recipe".into())};
- if n!=expected||!threshold.is_finite()||threshold<0.||recipe!="stack-spread-season"&&threshold!=0.{return Err("invalid stack header".into())}
- let mut weights=Vec::new();
- for _ in 0..n{let mut w=[0.;10];for v in &mut w{*v=f64::from_le_bytes(take(&mut r)?);}c024_stack::predict(&w,&[0.;10])?;weights.push(w);}
- if !r.is_empty(){return Err("trailing stack bytes".into())}Ok((threshold,weights))
-}
+use aevral::c024_stack_infer::reload;
 fn infer(recipe:&str,threshold:f64,w:&[Weights],r:&Sample)->Result<f64,String>{
- let k=match recipe{"stack-global"=>0,"stack-lead"=>r.lead-1,"stack-spread-season"=>2*r.season+usize::from(r.spread>threshold),"stack-city-shrinkage"=>1+r.site,_=>return Err("unknown recipe".into())};
- c024_stack::predict(w.get(k).ok_or("missing block")?,&r.p)
+ aevral::c024_stack_infer::infer(recipe,threshold,w,&r.p,r.lead,r.season,r.spread,r.site)
 }
 fn run(root:&Path,year:i64,recipe:&str,out:&Path)->Result<(),String>{
  if ![2025,2026].contains(&year){return Err("invalid assessment cutoff".into())}
