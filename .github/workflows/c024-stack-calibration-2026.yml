@@ -1,0 +1,62 @@
+name: C024 frozen 2026 stack calibration
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-stack-calibration-2026.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        recipe: [stack-global, stack-lead, stack-spread-season, stack-city-shrinkage]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RECIPE: ${{ matrix.recipe }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover verified development forecasts only
+        run: |
+          set -euo pipefail
+          registry=results/C024/p07/calibration-2026-artifacts.csv
+          test "$(wc -l < "$registry")" -eq 241
+          test "$(tail -n +2 "$registry" | cut -d, -f3 | sort -u | wc -l)" -eq 240
+          mkdir -p extracted
+          while IFS=, read -r run artifact name digest; do
+            [[ "$name" =~ ^(c024-oof-202[34]-|c024-assessment-2025-42-)[A-Z]{4}- ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+            find "extracted/$name" -type f ! -name predictions.csv -delete
+            if [[ "$name" == c024-assessment-2025-42-* ]]; then
+              alias="c024-oof-2025-${name#c024-assessment-2025-42-}"
+              test ! -e "extracted/$alias"
+              mv "extracted/$name" "extracted/$alias"
+            fi
+            rm artifact.zip
+          done < <(tail -n +2 "$registry")
+          test "$(find extracted -name predictions.csv | wc -l)" -eq 240
+      - name: Fit frozen pooled calibration and validate exact reload
+        run: |
+          set -euo pipefail
+          cargo build --locked --release --bin c024_stack_fit
+          mkdir -p evidence
+          /usr/bin/time -v -o evidence/resources.txt timeout 1200 target/release/c024_stack_fit extracted 2026 "$RECIPE" evidence/output
+          awk -F: '/Maximum resident set size/{if($2>=1953125)exit 1;ok=1}END{if(!ok)exit 1}' evidence/resources.txt
+          git rev-parse HEAD > evidence/code-sha.txt
+          rustc --version > evidence/compiler.txt
+          sha256sum campaigns/024-multicity-exotics/P07.md campaigns/024-multicity-exotics/P07-P08-fit-budget.csv results/C024/p07/calibration-2026-artifacts.csv src/c024_stack.rs src/bin/c024_stack_fit.rs > evidence/protocol.sha256
+          (cd evidence && sha256sum output/* resources.txt code-sha.txt compiler.txt protocol.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-stack-2026-${{ matrix.recipe }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
