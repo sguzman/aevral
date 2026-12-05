@@ -1,0 +1,7 @@
+station=synthetic
+assessment_year=2025
+cutoff=13150080
+origins=2048
+rows=49152
+model_bytes=80119
+fit_seconds=0.019907482
