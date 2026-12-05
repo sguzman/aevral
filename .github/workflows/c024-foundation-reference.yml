@@ -17,13 +17,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Install isolated CPU reference environment
         run: |
           set -euo pipefail
-          python3 -m venv refenv
+          mkdir -p reference
+          exec > >(tee reference/install.log) 2>&1
+          python --version
+          python -m venv refenv
           refenv/bin/pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
           refenv/bin/pip install --disable-pip-version-check chronos-forecasting==2.2.2 transformers==4.57.6
-          mkdir -p reference
           refenv/bin/pip freeze > reference/packages.txt
       - name: Verify reference implementation and compare Chronos outputs
         run: |
