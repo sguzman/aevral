@@ -1,0 +1,35 @@
+name: C024 P13 synthetic resource qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-p13-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qualify original P13 tree calibration and reload
+        run: |
+          set -euo pipefail
+          cargo build --locked --release --bin c024_p13_fit
+          out=results/C024/p07/p13-probe
+          mkdir -p "$out"
+          /usr/bin/time -v -o "$out/resources.txt" timeout 600 target/release/c024_p13_fit --probe "$out/output"
+          test "$(wc -l < "$out/output/calibration-origins.csv")" -eq 2049
+          grep -Fx 'origins=2048' "$out/output/metadata.txt"
+          grep -Fx 'rows=49152' "$out/output/metadata.txt"
+          awk -F: '/Maximum resident set size/{if($2*24*2/2.048>=1953125)exit 1;ok=1}END{if(!ok)exit 1}' "$out/resources.txt"
+          awk -F= '$1=="fit_seconds"{if($2*2*(24000/2048)^2>=1200)exit 1;ok=1}END{if(!ok)exit 1}' "$out/output/metadata.txt"
+          git rev-parse HEAD > "$out/code-sha.txt"
+          rustc --version > "$out/compiler.txt"
+          sha256sum campaigns/024-multicity-exotics/P07.md src/bin/c024_p13_fit.rs src/features/tournament/p13.rs campaigns/014-probabilistic/regression.rs > "$out/protocol.sha256"
+          (cd "$out" && sha256sum output/* resources.txt code-sha.txt compiler.txt protocol.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive synthetic P13 calibration resource measurements"
+          git pull --rebase origin main
+          git push origin HEAD:main
