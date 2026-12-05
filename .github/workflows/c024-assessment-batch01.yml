@@ -1,0 +1,97 @@
+name: C024 P03 assessment batch 01
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-assessment-batch01.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        station: [KSEA, KORD]
+        model: [MC-C, PT-C, MB-C, SD-C, MM-C, TM-B, incumbent, E08-L, E08-R, E08-M, dense-B, dense-C, ridge-B, ridge-C, persistence, daily]
+    env:
+      ID: ${{ matrix.station }}
+      MODEL: ${{ matrix.model }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KLAX'
+        with:
+          path: data/raw/lax
+          key: lax-routine-utc-2000-2025-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+        if: matrix.model == 'E08-L'
+      - name: Recover locked sources and execute exactly one recipe
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd results/C024/assessment-probe && sha256sum -c EVIDENCE.sha256)
+          files=()
+          (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
+          echo "$digest  extension.zip" | sha256sum -c -
+          unzip -q extension.zip -d extension
+          (cd extension/snapshot && cmp SHA256SUMS ../../results/C024/acquisition/source.sha256 && sha256sum -c SHA256SUMS && cmp inventory.csv ../../results/C024/acquisition/inventory.csv)
+          case "$ID" in
+            KSEA)
+              (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+              for y in $(seq 2015 2026); do files+=("data/raw/ksea/SEA-$y.csv"); done;;
+            KLAX)
+              (cd data/raw/lax && sha256sum -c ../../../results/C018/snapshot.sha256)
+              for y in $(seq 2015 2025); do files+=("data/raw/lax/LAX-$y-01-01-$((y+1))-01-01.csv"); done
+              files+=("extension/snapshot/KLAX/LAX-2026.csv");;
+            KLGA|KMIA|KDEN)
+              provider="${ID#K}"
+              for y in $(seq 2015 2026); do files+=("extension/snapshot/$ID/$provider-$y.csv"); done;;
+            KORD|KPHX|PHNL)
+              IFS=, read -r station provider artifact digest rest < <(grep "^$ID," campaigns/019-global-pilot/cohort-lock.csv)
+              test "$station" = "$ID"
+              mkdir -p "original/$ID"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$ID.zip"
+              echo "$digest  $ID.zip" | sha256sum -c -
+              unzip -q "$ID.zip" -d "original/$ID"
+              (cd "original/$ID" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+              cmp "original/$ID/SHA256SUMS" "results/C019/coverage/$ID/SHA256SUMS"
+              for y in $(seq 2015 2025); do files+=("original/$ID/$provider-$y.csv"); done
+              files+=("extension/snapshot/$ID/$provider-2026.csv");;
+            *) exit 1;;
+          esac
+          if [[ "$MODEL" == E08-L ]]; then
+            nix develop .#boosting --no-update-lock-file --command cargo build --locked --release --bin c024_assessment
+          else
+            cargo build --locked --release --bin c024_assessment
+          fi
+          mkdir -p evidence
+          if [[ "$MODEL" == E08-L ]]; then
+            nix develop .#boosting --no-update-lock-file --command /usr/bin/time -v -o evidence/resources.txt target/release/c024_assessment "$ID" "$MODEL" evidence/output "results/C024/assessment-probe/$ID-2025.log" 2025 42 "${files[@]}"
+            git diff --exit-code -- flake.lock
+          else
+            /usr/bin/time -v -o evidence/resources.txt target/release/c024_assessment "$ID" "$MODEL" evidence/output "results/C024/assessment-probe/$ID-2025.log" 2025 42 "${files[@]}"
+          fi
+          git rev-parse HEAD > evidence/code-sha.txt
+          rustc -Vv > evidence/compiler.txt
+          sha256sum "results/C024/assessment-probe/$ID-2025.log" campaigns/024-multicity-exotics/P03.md campaigns/024-multicity-exotics/P03-assessment-matrix.csv campaigns/024-multicity-exotics/P03-scoring-lock.md campaigns/024-multicity-exotics/P07.md campaigns/024-multicity-exotics/P08-center.md campaigns/024-multicity-exotics/P07-P08-fit-budget.csv src/bin/c024_assessment.rs > evidence/protocol.sha256
+          cp evidence/output/metrics.csv evidence/metrics.csv
+          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-assessment-2025-42-${{ matrix.station }}-${{ matrix.model }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
