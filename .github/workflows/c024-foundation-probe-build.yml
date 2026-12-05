@@ -1,0 +1,48 @@
+name: C024 P05 native inference probe build
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-probe-build.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compile actual adapter against pinned API without weights
+        run: |
+          set -euo pipefail
+          base="$PWD/results/C024/p05/runtime-resolve"
+          out="$PWD/results/C024/p05/probe-build"
+          mkdir -p "$out"
+          (cd "$base" && sha256sum -c EVIDENCE.sha256)
+          for row in 'chronos zsfm-chronos' 'timesfm zsfm-timesfm'; do
+            read -r feature crate <<< "$row"
+            work=$(mktemp -d)
+            mkdir "$work/src"
+            cp "$base/$crate.toml" "$work/Cargo.toml"
+            cp "$base/$crate.lock" "$work/Cargo.lock"
+            cp scripts/c024-foundation-probe.rs "$work/src/main.rs"
+            printf 'zsfm-hub = "=0.2.7"\nzsfm-gguf = "=0.2.7"\n[features]\n%s = []\n' "$feature" >> "$work/Cargo.toml"
+            if (cd "$work" && CARGO_NET_RETRY=0 cargo check --offline --features "$feature") > "$out/$feature.log" 2>&1; then
+              echo "$feature,compiled" >> "$out/status.csv"
+            elif (cd "$work" && CARGO_NET_RETRY=0 CARGO_BUILD_JOBS=2 timeout 480 cargo check --features "$feature" && cargo check --locked --features "$feature") >> "$out/$feature.log" 2>&1; then
+              echo "$feature,compiled" >> "$out/status.csv"
+            else
+              echo "$feature,blocked" >> "$out/status.csv"
+            fi
+            cp "$work/Cargo.toml" "$out/$feature.toml"
+            cp "$work/Cargo.lock" "$out/$feature.lock"
+            rm -rf "$work"
+          done
+          (cd "$out" && sha256sum *.log *.csv *.toml *.lock > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive actual native inference adapter compilation results"
+          git pull --rebase origin main
+          git push origin HEAD:main
