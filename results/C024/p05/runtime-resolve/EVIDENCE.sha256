@@ -1,0 +1,10 @@
+d20c569b4d4b8d60c71b625c9c2765297b11e0a5be0b8417119d662c32500939  ./lattice-inference.lock
+3c797ea811610f3f063cdc696f3fc0b7a7c183f8fb93fbd7c090038c32bbb35f  ./lattice-inference.log
+7d6b00a0033acbce0d5932bdcbe11e29abf99082eb5e45d2f1486cfdf6f9310b  ./lattice-inference.toml
+9c028c7c2c9492bebeeaa7e77b94ff3bc952760abb6bb3a99b135612382b42ee  ./status.csv
+9d389baa6477a4e595365d34801ef49ab5edead9ff1cbc23c02dd889029c9f8a  ./zsfm-chronos.lock
+c3df2b8cb767af5d3a4b9c1a4ab7f206fcb96eec21176603fe5e96a0b8ae917c  ./zsfm-chronos.log
+85f4d57b5450e8b51a9d2b3d7aa18120d3320e8005cebe216903e35a7ccc235e  ./zsfm-chronos.toml
+3f0294998c3c98c76dc736259d1259e6b9e2bb6ea1ae5537e3e1b13021c3b13a  ./zsfm-timesfm.lock
+8d83d6b19598f1f5e88794d1d98ef0277933f1f27742a2464cca05b93da8cd34  ./zsfm-timesfm.log
+259dc2f9abbc36a37f3f2db3da285a0ad0ca819a9ac37421f94e3b277b879a44  ./zsfm-timesfm.toml
