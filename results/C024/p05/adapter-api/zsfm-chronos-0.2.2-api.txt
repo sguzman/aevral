@@ -1,0 +1,176 @@
+=== src/lib.rs ===
+6:pub use config::Chronos2Config;
+7:pub use infer::{ChronosModel, ChronosModelBuilder, InferConfig};
+=== src/config.rs ===
+6:pub struct Chronos2Config {
+7-    pub d_model: u32,
+8-    #[serde(default = "default_u32::<64>")]
+9-    pub d_kv: u32,
+10-    pub d_ff: u32,
+11-    pub num_layers: u32,
+12-    pub num_heads: u32,
+13-    #[serde(default = "default_layer_norm_eps")]
+14-    pub layer_norm_epsilon: f64,
+15-    #[serde(default = "default_f64_ten_thousand")]
+16-    pub rope_theta: f64,
+17-    #[serde(default = "default_str_relu")]
+18-    pub feed_forward_proj: String,
+19-    pub chronos_config: ChronosInnerConfig,
+20-}
+--
+25:pub struct ChronosInnerConfig {
+26-    pub context_length: u32,
+27-    pub input_patch_size: u32,
+28-    pub output_patch_size: u32,
+29-    pub input_patch_stride: u32,
+30-    pub quantiles: Vec<f32>,
+31-    #[serde(default)]
+32-    pub use_reg_token: bool,
+33-    #[serde(default)]
+34-    pub use_arcsinh: bool,
+35-    #[serde(default = "default_u32::<1>")]
+36-    pub max_output_patches: u32,
+37-    pub time_encoding_scale: Option<u32>,
+38-}
+39-
+--
+41:    pub fn from_json(s: &str) -> anyhow::Result<Self> {
+42-        Ok(serde_json::from_str(s)?)
+43-    }
+44-
+45-    /// Effective time_encoding_scale: falls back to context_length if not set.
+46-    pub fn time_encoding_scale(&self) -> u32 {
+47-        self.chronos_config
+48-            .time_encoding_scale
+49-            .unwrap_or(self.chronos_config.context_length)
+50-    }
+51-
+52-    /// Dense activation function name (e.g. "relu").
+53-    pub fn dense_act_fn(&self) -> &str {
+54-        // feed_forward_proj may be "relu", "gelu", or "gated-gelu" etc.
+55-        // Chronos-2 asserts not gated, so just split on '-' and take the last part.
+=== src/convert.rs ===
+17:pub struct ConvertOptions {
+18-    pub output_dtype: GGMLType,
+19-}
+20-
+21-/// Read `files`, convert every tensor, and write a GGUF file to `output_path`.
+22:pub fn convert(
+23-    model_id: &str,
+24-    files: &ModelFiles,
+25-    config: &Chronos2Config,
+26-    opts: &ConvertOptions,
+27-    output_path: &Path,
+28-) -> anyhow::Result<()> {
+29-    let mut writer = GGUFWriter::new();
+30-
+31-    write_metadata(&mut writer, model_id, config);
+32-
+33-    let shard_bytes = load_shard_bytes(&files.safetensors_shards)?;
+34-    let shard_views: Vec<SafeTensors> = shard_bytes
+35-        .iter()
+36-        .map(|b| SafeTensors::deserialize(b).context("deserialize shard"))
+=== src/infer/mod.rs ===
+29:pub struct InferConfig {
+30-    d_model: usize,
+31-    d_kv: usize,
+32-    d_ff: usize,
+33-    num_layers: usize,
+34-    num_heads: usize,
+35-    layer_norm_eps: f64,
+36-    rope_theta: f64,
+37-    patch_size: usize,
+38-    patch_stride: usize,
+39-    context_length: usize,
+40-    quantiles: Vec<f32>,
+41-    use_reg_token: bool,
+42-    use_arcsinh: bool,
+43-    time_encoding_scale: usize,
+--
+98:pub struct ChronosModelBuilder {
+99-    gguf_path: PathBuf,
+100-    config: Option<InferConfig>,
+101-}
+102-
+103-impl ChronosModelBuilder {
+104-    fn new(gguf_path: impl Into<PathBuf>) -> Self {
+105-        Self { gguf_path: gguf_path.into(), config: None }
+106-    }
+107-
+108-    pub fn config(mut self, config: InferConfig) -> Self {
+109-        self.config = Some(config);
+110-        self
+111-    }
+112-
+113:    pub fn config_from(mut self, c2: &Chronos2Config) -> Self {
+114-        self.config = Some(InferConfig::from(c2));
+115-        self
+116-    }
+117-
+118:    pub fn build(self) -> Result<ChronosModel> {
+119-        let config = self
+120-            .config
+121-            .context("ChronosModelBuilder: no config set — call .config(...) or .config_from(...)")?;
+122-        ChronosModel::load(&self.gguf_path, config)
+123-    }
+124-}
+125-
+126-// ---------------------------------------------------------------------------
+127-// Weight structs
+128-// ---------------------------------------------------------------------------
+129-
+130-struct ResidualBlockWeights {
+131-    /// hidden_layer weight: (h_dim, in_dim) in PyTorch order
+132-    hidden_w: Tensor,
+--
+164:pub struct ChronosModel {
+165-    device: Device,
+166-    pub config: InferConfig,
+167-    rope: RopeCache,
+168-    /// Token embedding (for [PAD]/[REG] special tokens).
+169-    token_embd: Tensor,
+170-    input_patch: ResidualBlockWeights,
+171-    blocks: Vec<BlockWeights>,
+172-    enc_norm: Tensor,
+173-    output_patch: ResidualBlockWeights,
+174-}
+175-
+176-// ---------------------------------------------------------------------------
+177-// GGUF loading helpers
+178-// ---------------------------------------------------------------------------
+--
+234:    pub fn builder(gguf_path: impl Into<PathBuf>) -> ChronosModelBuilder {
+235-        ChronosModelBuilder::new(gguf_path)
+236-    }
+237-
+238:    pub fn load(gguf_path: &Path, config: InferConfig) -> Result<Self> {
+239-        let device = Device::Cpu;
+240-        let file = std::fs::File::open(gguf_path)
+241-            .with_context(|| format!("open {}", gguf_path.display()))?;
+242-        let mut reader = BufReader::with_capacity(zsfm_gguf::READ_BUF_CAPACITY, file);
+243-        let content = gguf_file::Content::read(&mut reader).context("parse GGUF header")?;
+244-
+245-        let d = config.d_model;
+246-        let ff = config.d_ff;
+247-        let id = config.inner_dim();
+248-        let ps = config.patch_size;
+249-        let nq = config.quantiles.len();
+250-
+251-        let token_embd = load_tensor(&content, &mut reader, "token_embd.weight", &device)?;
+252-
+--
+292:    pub fn forecast(&self, context: &[f32], prediction_length: usize) -> Result<Vec<Vec<f32>>> {
+293-        let cfg = &self.config;
+294-        let ps = cfg.patch_size;
+295-        let stride = cfg.patch_stride;
+296-        let n_quantiles = cfg.quantiles.len();
+297-
+298-        // Number of output patches needed (ceiling division)
+299-        let n_out_patches = (prediction_length + ps - 1) / ps;
+300-
+301-        // --- 1. InstanceNorm ---
+302-        let (normalized, loc, scale) = instance_norm(context, cfg.use_arcsinh);
+303-
+304-        // --- 2. Patch context ---
+305-        let padded = pad_for_patching(&normalized, ps);
+306-        let n_ctx_patches = (padded.len() - ps) / stride + 1;

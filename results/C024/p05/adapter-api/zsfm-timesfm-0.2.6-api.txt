@@ -1,0 +1,92 @@
+=== src/lib.rs ===
+6:pub use config::TimesFMConfig;
+7:pub use infer::TimesFMModel;
+=== src/config.rs ===
+6:pub struct TimesFMConfig {
+7-    /// Input patch length (p = 32).
+8-    pub input_patch_len: usize,
+9-    /// Output patch length (o = 128).
+10-    pub output_patch_len: usize,
+11-    /// Output quantile length for the continuous quantile head (os = 1024).
+12-    pub output_quantile_len: usize,
+13-    /// Number of stacked transformer layers.
+14-    pub num_layers: usize,
+15-    /// Transformer model dimension.
+16-    pub d_model: usize,
+17-    /// Feed-forward hidden dimension.
+18-    pub d_ff: usize,
+19-    /// Number of attention heads.
+20-    pub num_heads: usize,
+--
+61:    pub fn new() -> Self {
+62-        Self::default()
+63-    }
+64-}
+=== src/convert.rs ===
+16:pub struct ConvertOptions {
+17-    pub output_dtype: GGMLType,
+18-}
+19-
+20:pub fn convert(
+21-    model_id: &str,
+22-    files: &ModelFiles,
+23-    config: &TimesFMConfig,
+24-    opts: &ConvertOptions,
+25-    output_path: &Path,
+26-) -> anyhow::Result<()> {
+27-    let mut writer = GGUFWriter::new();
+28-    write_metadata(&mut writer, model_id, config);
+29-
+30-    let safetensors_path = files
+31-        .safetensors_shards
+32-        .first()
+33-        .context("no safetensors file downloaded")?;
+34-    let raw = std::fs::read(safetensors_path)
+=== src/infer/mod.rs ===
+71:pub struct TimesFMModel {
+72-    device: Device,
+73-    rope: RopeCache,
+74-    tokenizer: ResidualBlockW,
+75-    blocks: Vec<BlockW>,
+76-    out_point: ResidualBlockW,
+77-    causal_mask_cache: Mutex<HashMap<usize, Tensor>>,
+78-}
+79-
+80-// ---------------------------------------------------------------------------
+81-// GGUF loading helpers
+82-// ---------------------------------------------------------------------------
+83-
+84-fn load_tensor(
+85-    content: &gguf_file::Content,
+--
+133:    pub fn load(gguf_path: &Path) -> Result<Self> {
+134-        let device = Device::Cpu;
+135-        let file = std::fs::File::open(gguf_path)
+136-            .with_context(|| format!("open {}", gguf_path.display()))?;
+137-        let mut reader = BufReader::with_capacity(zsfm_gguf::READ_BUF_CAPACITY, file);
+138-        let content = gguf_file::Content::read(&mut reader).context("parse GGUF header")?;
+139-
+140-        // Tokenizer ResidualBlock: in=64, hidden=1280, out=1280, bias=true
+141-        let tokenizer = load_residual_block(
+142-            &content, &mut reader, "tokenizer", D_MODEL, D_MODEL, true, &device,
+143-        )?;
+144-
+145-        // 20 transformer blocks
+146-        let mut blocks = Vec::with_capacity(N_LAYERS);
+147-        for n in 0..N_LAYERS {
+--
+201:    pub fn forecast(&self, context: &[f32], prediction_length: usize) -> Result<Vec<Vec<f32>>> {
+202-        let p = INPUT_PATCH;
+203-        let o = OUTPUT_PATCH;
+204-        let q = N_OUTPUTS;
+205-        let m = M_PATCHES;
+206-
+207-        // Pad front so len is divisible by p
+208-        let len_front = if context.len() % p == 0 { 0 } else { p - context.len() % p };
+209-        let mut vals = vec![0.0f32; len_front + context.len()];
+210-        vals[len_front..].copy_from_slice(context);
+211-        let mut mask = vec![true; len_front]; // True = masked (padding)
+212-        mask.extend(vec![false; context.len()]);
+213-
+214-        let n_ctx = (len_front + context.len()) / p;
+215-

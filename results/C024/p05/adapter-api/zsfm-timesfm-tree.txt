@@ -1,0 +1,5 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded zsfm-timesfm v0.2.6
+runtime-probe v0.1.0 (/tmp/tmp.U1UsxaBmVs)
+└── zsfm-timesfm v0.2.6

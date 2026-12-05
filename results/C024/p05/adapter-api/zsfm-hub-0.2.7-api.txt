@@ -1,0 +1,36 @@
+=== src/lib.rs ===
+6:pub use discover::{download_any_format, list_repo_files, DownloadedRepo, FORMAT_PRIORITY};
+7:pub use download::{canonical_gguf_path, download_file, download_model, download_model_prefixed, ModelFiles};
+8:pub use upload::run as upload_repo;
+=== src/download.rs ===
+16:pub struct ModelFiles {
+17-    pub config_json: PathBuf,
+18-    /// Ordered list of safetensors shard paths, already downloaded locally.
+19-    pub safetensors_shards: Vec<PathBuf>,
+20-}
+21-
+22-impl ModelFiles {
+23-    /// Delete the (potentially large) weight shards once they've been converted into a
+24-    /// GGUF, leaving `config_json` in place — several `infer` commands read it directly
+25-    /// (architecture parameters not embedded in the GGUF), and it's tiny, so there's no
+26-    /// disk-space reason to remove it. Best-effort: a failed delete is not fatal, since
+27-    /// the GGUF conversion has already succeeded by the time this is called.
+28-    pub fn cleanup_weights(&self) {
+29-        for f in &self.safetensors_shards {
+30-            if let Err(e) = std::fs::remove_file(f) {
+--
+41:pub fn canonical_gguf_path(model_dir: &Path, repo_id: &str) -> PathBuf {
+42-    model_dir.join(repo_id.replace('/', "__")).join("model-f32.gguf")
+43-}
+44-
+45-/// Download (or locate from cache) `config.json` + `model.safetensors[.index.json]`
+46-/// for `repo_id` into `model_dir`.
+47-pub async fn download_model(
+48-    repo_id: &str,
+49-    hf_token: Option<&str>,
+50-    model_dir: &Path,
+51-) -> anyhow::Result<ModelFiles> {
+52-    download_model_prefixed(repo_id, "", hf_token, model_dir).await
+53-}
+54-
+55-/// Download (or locate from cache) a single arbitrary file from `repo_id`, resuming a partial
