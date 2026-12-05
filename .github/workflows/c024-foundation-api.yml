@@ -1,0 +1,48 @@
+name: C024 P05 exact adapter API inventory
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-api.yml']
+permissions:
+  contents: write
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Inspect exact pinned API signatures without checkpoint downloads
+        run: |
+          set -euo pipefail
+          base="$PWD/results/C024/p05/runtime-resolve"
+          out="$PWD/results/C024/p05/adapter-api"
+          mkdir -p "$out"
+          for crate in zsfm-chronos zsfm-timesfm; do
+            work=$(mktemp -d)
+            mkdir "$work/src"
+            cp "$base/$crate.toml" "$work/Cargo.toml"
+            cp "$base/$crate.lock" "$work/Cargo.lock"
+            echo 'fn main() {}' > "$work/src/main.rs"
+            (cd "$work" && CARGO_NET_RETRY=0 cargo fetch --locked && cargo tree --locked --depth 1) > "$out/$crate-tree.txt" 2>&1
+            rm -rf "$work"
+          done
+          find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -maxdepth 2 -type d \( -name 'zsfm-chronos-0.2.2' -o -name 'zsfm-timesfm-0.2.6' -o -name 'zsfm-hub-*' \) -print0 | while IFS= read -r -d '' dir; do
+            key=$(basename "$dir")
+            (cd "$dir" && for f in src/lib.rs src/config.rs src/convert.rs src/download.rs src/infer/mod.rs; do
+              if test -f "$f"; then
+                echo "=== $f ==="
+                grep -n -A 14 -E '^pub (struct|enum|fn|use)|^    pub fn (load|forecast|build|config_from|new|from_json)' "$f" || true
+              fi
+            done) > "$out/$key-api.txt"
+          done
+          test -s "$out/zsfm-chronos-0.2.2-api.txt"
+          test -s "$out/zsfm-timesfm-0.2.6-api.txt"
+          (cd "$out" && sha256sum *.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive precise native adapter API signatures"
+          git pull --rebase origin main
+          git push origin HEAD:main
