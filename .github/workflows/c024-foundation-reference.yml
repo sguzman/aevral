@@ -1,0 +1,51 @@
+name: C024 P05 official CPU reference parity
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-reference.yml']
+permissions:
+  contents: write
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: 2
+      MKL_NUM_THREADS: 2
+      HF_HUB_OFFLINE: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install isolated CPU reference environment
+        run: |
+          set -euo pipefail
+          python3 -m venv refenv
+          refenv/bin/pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          refenv/bin/pip install --disable-pip-version-check chronos-forecasting==2.2.2 transformers==4.57.6
+          mkdir -p reference
+          refenv/bin/pip freeze > reference/packages.txt
+      - name: Verify reference implementation and compare Chronos outputs
+        run: |
+          set -euo pipefail
+          mkdir -p reference/chronos model
+          cp results/C024/p05/metadata/chronos-config.json model/config.json
+          curl -fsSL --max-time 300 --max-filesize 477930472 https://huggingface.co/amazon/chronos-2/resolve/29ec3766d36d6f73f0696f85560a422f50e8498c/model.safetensors -o model/model.safetensors
+          test "$(stat -c %s model/model.safetensors)" -eq 477930472
+          echo 'ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42  model/model.safetensors' | sha256sum -c -
+          refenv/bin/python scripts/c024-foundation-reference.py > reference/chronos/compare.log 2>&1
+      - name: Persist reference evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C024/p05/reference
+          mkdir -p "$out"
+          test ! -d reference || cp -r reference/. "$out/"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 -r sha256sum > EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive Chronos official CPU reference parity evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
