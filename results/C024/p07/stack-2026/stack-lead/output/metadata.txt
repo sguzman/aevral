@@ -1,0 +1,5 @@
+recipe=stack-lead
+assessment_year=2026
+cutoff=13675680
+rows=4604112
+spread_threshold=0.00000000000000000

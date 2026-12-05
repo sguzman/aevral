@@ -1,0 +1,5 @@
+5e548ca0ac5e4956a00e0c3ede882949b08fb283dd93363b7f4a546d052ec067  campaigns/024-multicity-exotics/P07.md
+ff2b50ba03d315725f63b1d68bca314c7875615094ec25203ff5bf8022d57e0d  campaigns/024-multicity-exotics/P07-P08-fit-budget.csv
+5c4d289f427cda9d884e2f8b48d26ff11ed726c9a83795f6ce3ab5e8be8cea80  results/C024/p07/calibration-2026-artifacts.csv
+8ead15e97cca5fb52561f0680112460c7f0e69a95848fd57d7d2cb6d4f4c9740  src/c024_stack.rs
+83b9ad6b5b79511d9c31b0b86a6c146a10ea3982a0d5f7317e882a652ed47117  src/bin/c024_stack_fit.rs
