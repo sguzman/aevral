@@ -1,0 +1,8 @@
+network,url
+WA_ASOS,https://mesonet.agron.iastate.edu/geojson/network.py?network=WA_ASOS
+OR_ASOS,https://mesonet.agron.iastate.edu/geojson/network.py?network=OR_ASOS
+IL_ASOS,https://mesonet.agron.iastate.edu/geojson/network.py?network=IL_ASOS
+IN_ASOS,https://mesonet.agron.iastate.edu/geojson/network.py?network=IN_ASOS
+WI_ASOS,https://mesonet.agron.iastate.edu/geojson/network.py?network=WI_ASOS
+MI_ASOS,https://mesonet.agron.iastate.edu/geojson/network.py?network=MI_ASOS
+IA_ASOS,https://mesonet.agron.iastate.edu/geojson/network.py?network=IA_ASOS
