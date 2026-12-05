@@ -1,0 +1,7 @@
+station=KDEN
+assessment_year=2025
+cutoff=13150080
+origins=16317
+rows=391608
+model_bytes=80119
+fit_seconds=0.212120223

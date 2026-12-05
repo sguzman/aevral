@@ -1,0 +1,7 @@
+station=KSEA
+assessment_year=2025
+cutoff=13150080
+origins=15756
+rows=378144
+model_bytes=80119
+fit_seconds=0.225581837

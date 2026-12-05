@@ -1,0 +1,7 @@
+station=KORD
+assessment_year=2025
+cutoff=13150080
+origins=16804
+rows=403296
+model_bytes=80119
+fit_seconds=0.226034931

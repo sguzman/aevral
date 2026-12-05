@@ -1,0 +1,7 @@
+station=KLGA
+assessment_year=2025
+cutoff=13150080
+origins=16508
+rows=396192
+model_bytes=80119
+fit_seconds=0.233042114
