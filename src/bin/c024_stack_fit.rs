@@ -65,7 +65,17 @@ fn run(root:&Path,year:i64,recipe:&str,out:&Path)->Result<(),String>{
  fs::write(out.join("metadata.txt"),format!("recipe={recipe}\nassessment_year={year}\ncutoff={cutoff}\nrows={}\nspread_threshold={threshold:.17}\n",rows.len())).map_err(|e|e.to_string())?;
  Ok(())
 }
-fn main()->Result<(),String>{let a:Vec<_>=std::env::args().collect();if a.len()!=5{return Err("usage: c024_stack_fit extracted-root assessment-year recipe output-dir".into())}run(Path::new(&a[1]),a[2].parse().map_err(|_|"invalid year")?,&a[3],Path::new(&a[4]))}
+fn probe()->Result<(),String>{
+ let start=std::time::Instant::now();let n=32768usize;let mut rows=Vec::with_capacity(n);
+ for i in 0..n{let y=15.+10.*((i as f64)*0.013).sin();let p=std::array::from_fn(|k|y+((i as f64)*0.017+(k as f64)*0.8).sin()+0.1*k as f64);rows.push(Sample{p,y,lead:i%24+1,season:i%4,spread:spread(&p),mass:1./n as f64,site:i%8});}
+ let threshold=weighted_median(&rows)?;
+ let mut g=Stats::default();let mut lead=vec![Stats::default();24];let mut gate=vec![Stats::default();8];let mut site=vec![Stats::default();8];
+ for r in &rows{g.add(r.p,r.y,r.mass)?;lead[r.lead-1].add(r.p,r.y,r.mass)?;gate[2*r.season+usize::from(r.spread>threshold)].add(r.p,r.y,r.mass)?;site[r.site].add(r.p,r.y,r.mass)?;}
+ let accumulate=start.elapsed().as_secs_f64();let solve=std::time::Instant::now();
+ let a=c024_stack::fit(&g)?;for s in lead.iter().chain(&gate){c024_stack::fit(s)?;}let b=c024_stack::fit_shared(&site)?;
+ println!("rows={n}");println!("sample_bytes={}",std::mem::size_of::<Sample>());println!("accumulation_seconds={accumulate:.6}");println!("solve_seconds={:.6}",solve.elapsed().as_secs_f64());println!("global_steps={}",a.steps);println!("shared_steps={}",b.steps);Ok(())
+}
+fn main()->Result<(),String>{let a:Vec<_>=std::env::args().collect();if a.len()==2&&a[1]=="--probe"{return probe()}if a.len()!=5{return Err("usage: c024_stack_fit extracted-root assessment-year recipe output-dir".into())}run(Path::new(&a[1]),a[2].parse().map_err(|_|"invalid year")?,&a[3],Path::new(&a[4]))}
 #[cfg(test)]mod tests{
  use super::*;
  #[test]fn reload_contract(){
