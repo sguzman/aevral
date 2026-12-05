@@ -1,0 +1,67 @@
+name: C024 independent 2026 P13 calibration audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-p13-2026-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and permanently preserve original P13 models
+        run: |
+          set -euo pipefail
+          out=results/C024/p07/p13-2026
+          mkdir -p "$out"
+          cp results/C024/p07/p13-2026-artifacts.csv "$out/artifacts.csv"
+          test "$(wc -l < "$out/artifacts.csv")" -eq 9
+          test "$(tail -n +2 "$out/artifacts.csv" | cut -d, -f3 | sort -u | wc -l)" -eq 8
+          revision=e2191215db8b5be10b73db43df6632f45aa49533
+          git worktree add --detach protocol-check "$revision"
+          while IFS=, read -r run artifact name digest; do
+            test "$run" = 47537490587
+            id="${name#c024-p13-2026-}"
+            case "$id" in KDEN|KLAX|KLGA|KMIA|KORD|KPHX|KSEA|PHNL) ;; *) exit 1;; esac
+            test "$name" = "c024-p13-2026-$id"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "$out/$id"
+            unzip -q artifact.zip -d "$out/$id"
+            (cd "$out/$id" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "$out/$id/code-sha.txt")" = "$revision"
+            (cd protocol-check && sha256sum -c "../$out/$id/protocol.sha256")
+            grep -Fx "station=$id" "$out/$id/output/metadata.txt"
+            grep -Fx 'assessment_year=2026' "$out/$id/output/metadata.txt"
+            grep -Fx 'cutoff=13675680' "$out/$id/output/metadata.txt"
+            { head -n 1 results/C024/p07/calibration-2026-artifacts.csv; awk -F, -v s="$id" '$3 ~ ("^(c024-oof-202[34]-|c024-assessment-2025-42-)" s "-(incumbent|E08-L|E08-R|E08-M)$")' results/C024/p07/calibration-2026-artifacts.csv; } > expected.csv
+            cmp expected.csv "$out/$id/artifacts.csv"
+            { echo origin,fit_cutoff; for y in 2023 2024 2025; do
+                probe="results/C024/fold-probe/$id-$y.log"
+                if [[ "$y" == 2025 ]]; then probe="results/C024/assessment-probe/$id-$y.log"; fi
+                awk -F, -v s="$id" '$1=="fold"{cutoff=$3}$1=="eval_origin" && $2==s{print $3 "," cutoff}' "$probe"
+              done; } > expected-origins.csv
+            cmp expected-origins.csv "$out/$id/output/calibration-origins.csv"
+            n=$(($(wc -l < expected-origins.csv)-1))
+            test "$n" -gt 0
+            grep -Fx "origins=$n" "$out/$id/output/metadata.txt"
+            grep -Fx "rows=$((n*24))" "$out/$id/output/metadata.txt"
+            bytes=$(wc -c < "$out/$id/output/model.bin")
+            grep -Fx "model_bytes=$bytes" "$out/$id/output/metadata.txt"
+            test "$bytes" -gt 0
+          done < <(tail -n +2 "$out/artifacts.csv")
+          git worktree remove protocol-check
+          (cd "$out" && find . -type f ! -path './EVIDENCE.sha256' -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independently verified eight city P13 calibrations"
+          git pull --rebase origin main
+          git push origin HEAD:main
