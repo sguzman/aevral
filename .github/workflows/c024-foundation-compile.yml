@@ -1,0 +1,49 @@
+name: C024 P05 CPU runtime compilation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-compile.yml']
+permissions:
+  contents: write
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compile pinned isolated dependencies and inspect recovered source
+        run: |
+          set -euo pipefail
+          base="$PWD/results/C024/p05/runtime-resolve"
+          out="$PWD/results/C024/p05/runtime-compile"
+          (cd "$base" && sha256sum -c EVIDENCE.sha256)
+          mkdir -p "$out"
+          rustc -Vv > "$out/toolchain.txt"
+          for crate in zsfm-chronos zsfm-timesfm lattice-inference; do
+            work=$(mktemp -d)
+            mkdir "$work/src"
+            cp "$base/$crate.toml" "$work/Cargo.toml"
+            cp "$base/$crate.lock" "$work/Cargo.lock"
+            echo 'fn main() {}' > "$work/src/main.rs"
+            if (cd "$work" && CARGO_NET_RETRY=0 CARGO_BUILD_JOBS=2 timeout 360 cargo check --locked) > "$out/$crate.log" 2>&1; then
+              echo "$crate,compiled" >> "$out/status.csv"
+            else
+              echo "$crate,blocked" >> "$out/status.csv"
+            fi
+            rm -rf "$work"
+            find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -maxdepth 2 -type d -name "$crate-*" -print0 | while IFS= read -r -d '' dir; do
+              key=$(basename "$dir")
+              cp "$dir/Cargo.toml" "$out/$key-Cargo.toml"
+              (cd "$dir" && grep -rnEi 'pub fn (load|predict|convert|from_)|chronos.?2|timesfm.?2.5|quantiz|safetensors|f32|parity' src --include='*.rs' | head -n 350) > "$out/$key-review.txt" || true
+            done
+          done
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git diff --exit-code -- Cargo.lock Cargo.toml
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive pinned CPU runtime compilation and source qualification"
+          git pull --rebase origin main
+          git push origin HEAD:main
