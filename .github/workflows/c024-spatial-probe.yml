@@ -1,0 +1,56 @@
+name: C024 P04 synchronized coverage gate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-spatial-probe.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Verify immutable source archives and synchronized cohorts
+        run: |
+          set -euo pipefail
+          out=results/C024/p04/coverage
+          mkdir -p "$out" spatial original/KORD
+          (cd results/C024/p04/acquisition && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest < <(tail -n1 results/C024/p04/acquisition/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > spatial.zip
+          echo "$digest  spatial.zip" | sha256sum -c -
+          unzip -q spatial.zip -d spatial
+          (cd spatial/snapshot && cmp SHA256SUMS ../../results/C024/p04/acquisition/source.sha256 && sha256sum -c SHA256SUMS && cmp inventory.csv ../../results/C024/p04/acquisition/inventory.csv)
+          (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+          IFS=, read -r station provider artifact digest rest < <(grep '^KORD,' campaigns/019-global-pilot/cohort-lock.csv)
+          test "$station" = KORD && test "$provider" = ORD
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > ord.zip
+          echo "$digest  ord.zip" | sha256sum -c -
+          unzip -q ord.zip -d original/KORD
+          (cd original/KORD && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+          cmp original/KORD/SHA256SUMS results/C019/coverage/KORD/SHA256SUMS
+          cargo build --locked --release --bin c024_spatial_probe
+          for year in 2024 2025; do
+            target/release/c024_spatial_probe KSEA "$year" data/raw/ksea spatial/snapshot SEA SEA > "$out/KSEA-$year.log"
+            target/release/c024_spatial_probe KORD "$year" original/KORD spatial/snapshot ORD ORD > "$out/KORD-$year.log"
+          done
+          grep -hE '^(cohort|quarter|neighbor|eligibility),' "$out"/*.log > "$out/summary.csv"
+          test "$(grep -c '^eligibility,' "$out/summary.csv")" -eq 4
+          (cd "$out" && sha256sum *.log summary.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive synchronized spatial coverage and eligibility before fits"
+          git pull --rebase origin main
+          git push origin HEAD:main
