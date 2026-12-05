@@ -1,0 +1,31 @@
+name: C024 stack resource qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-stack-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synthetic resource qualification
+        run: |
+          set -euo pipefail
+          cargo build --locked --release --bin c024_stack_fit
+          out=results/C024/p07/stack-probe
+          mkdir -p "$out"
+          /usr/bin/time -v -o "$out/resources.txt" timeout 600 target/release/c024_stack_fit --probe | tee "$out/probe.txt"
+          git rev-parse HEAD > "$out/code-sha.txt"
+          rustc --version > "$out/compiler.txt"
+          awk -F= '$1=="sample_bytes"{if($2*5000000*2>=2000000000)exit 1;ok=1}END{if(!ok)exit 1}' "$out/probe.txt"
+          awk -F= '$1=="accumulation_seconds"{a=$2;ok++}$1=="solve_seconds"{s=$2;ok++}END{if(ok!=2 || 2*(a*5000000/32768+s)>=1200)exit 1}' "$out/probe.txt"
+          (cd "$out" && sha256sum probe.txt resources.txt code-sha.txt compiler.txt > EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive synthetic pooled stack resource qualification"
+          git pull --rebase origin main
+          git push origin HEAD:main
