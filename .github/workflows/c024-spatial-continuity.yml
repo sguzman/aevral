@@ -1,0 +1,37 @@
+name: C024 P04 neighbor continuity metadata
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-spatial-continuity.yml']
+permissions:
+  contents: write
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Retrieve exact ICAO station history
+        run: |
+          set -euo pipefail
+          (cd results/C024/p04/metadata && sha256sum -c EVIDENCE.sha256)
+          out=results/C024/p04/continuity
+          mkdir -p "$out"
+          cp results/C024/p04/preliminary-neighbors.csv "$out/"
+          echo 'icao,url' > "$out/sources.csv"
+          for id in KSEA KORD KTIW KPWT KTCM KPLU KPWK KMDW KDPA KLOT; do
+            url="https://www.ncei.noaa.gov/access/homr/services/station/search?qid=ICAO:$id&begindate=2015-01-01&enddate=2025-12-31&phrData=false&definitions=false"
+            curl -fsSL --max-time 60 --retry 1 "$url" -o "$out/$id.json"
+            jq -e '.stationCollection.stations | type == "array"' "$out/$id.json" >/dev/null
+            printf '%s,%s\n' "$id" "$url" >> "$out/sources.csv"
+            sleep 2
+          done
+          (cd "$out" && sha256sum *.json *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive anchor and neighbor continuity metadata"
+          git pull --rebase origin main
+          git push origin HEAD:main
