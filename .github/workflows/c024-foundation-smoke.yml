@@ -1,0 +1,88 @@
+name: C024 P05 native checkpoint smoke inference
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-smoke.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - feature: chronos
+            model: amazon/chronos-2
+            revision: 29ec3766d36d6f73f0696f85560a422f50e8498c
+            size: 477930472
+            digest: ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42
+          - feature: timesfm
+            model: google/timesfm-2.5-200m-pytorch
+            revision: 1d952420fba87f3c6dee4f240de0f1a0fbc790e3
+            size: 925181104
+            digest: 2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8
+    env:
+      FEATURE: ${{ matrix.feature }}
+      MODEL: ${{ matrix.model }}
+      REVISION: ${{ matrix.revision }}
+      SIZE: ${{ matrix.size }}
+      DIGEST: ${{ matrix.digest }}
+      RAYON_NUM_THREADS: 2
+      OMP_NUM_THREADS: 2
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build locked release adapter
+        run: |
+          set -euo pipefail
+          base="$PWD/results/C024/p05/probe-build"
+          (cd "$base" && sha256sum -c EVIDENCE.sha256)
+          mkdir -p work/src evidence
+          cp "$base/$FEATURE.toml" work/Cargo.toml
+          cp "$base/$FEATURE.lock" work/Cargo.lock
+          cp scripts/c024-foundation-probe.rs work/src/main.rs
+          (cd work && CARGO_NET_RETRY=0 cargo build --release --locked --features "$FEATURE") > evidence/build.log 2>&1
+      - name: Verify official checkpoint and execute synthetic inference
+        run: |
+          set -euo pipefail
+          (cd results/C024/p05/metadata && sha256sum -c EVIDENCE.sha256)
+          cp "results/C024/p05/metadata/$FEATURE-config.json" work/config.json
+          test "$SIZE" -le 1000000000
+          curl -fsSL --max-time 300 --max-filesize "$SIZE" "https://huggingface.co/$MODEL/resolve/$REVISION/model.safetensors" -o work/model.safetensors
+          test "$(stat -c %s work/model.safetensors)" -eq "$SIZE"
+          echo "$DIGEST  work/model.safetensors" | sha256sum -c - | tee evidence/weight-verification.txt
+          printf '%s,%s,%s,%s\n' "$MODEL" "$REVISION" "$SIZE" "$DIGEST" > evidence/checkpoint.csv
+          # Limit addressable file output; actual source + converted files checked separately.
+          ulimit -f 1953125
+          /usr/bin/time -v -o evidence/resources.txt timeout 300 work/target/release/runtime-probe work/config.json work/model.safetensors work/model.gguf > evidence/predictions.csv 2> evidence/inference.log
+          test "$(( $(stat -c %s work/model.safetensors) + $(stat -c %s work/model.gguf) ))" -le 2000000000
+          sha256sum work/model.gguf > evidence/converted.sha256
+          test "$(grep -c '^shape,' evidence/predictions.csv)" -eq 2
+          printf 'smoke_passed\n' > evidence/status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c024-p05-${{ matrix.feature }}-smoke
+          path: evidence/
+          retention-days: 90
+      - name: Persist evidence (including failures)
+        if: always()
+        run: |
+          set -euo pipefail
+          out="results/C024/p05/smoke/$FEATURE"
+          mkdir -p "$out"
+          cp evidence/* "$out/"
+          test -f "$out/status.txt" || echo blocked > "$out/status.txt"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive $FEATURE native checkpoint smoke evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
