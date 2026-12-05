@@ -1,0 +1,75 @@
+name: C024 frozen 2025 ensemble assessment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-ensemble-2025.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  infer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        station: [KDEN, KLAX, KLGA, KMIA, KORD, KPHX, KSEA, PHNL]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ID: ${{ matrix.station }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recover verified primary members and frozen calibration models
+        run: |
+          set -euo pipefail
+          mkdir -p extracted evidence
+          for batch in 01 02; do
+            base=results/C024/p03/assessment-batch$batch-audit
+            (cd "$base" && sha256sum -c EVIDENCE.sha256) >&2
+            awk -F, -v s="$ID" 'NR>1 && $3 ~ ("^c024-assessment-2025-42-" s "-(incumbent|E08-L|E08-R|E08-M|MC-C|PT-C|MB-C|SD-C|MM-C|TM-B)$")' "$base/artifacts.csv"
+          done > evidence/members.csv
+          test "$(wc -l < evidence/members.csv)" -eq 10
+          test "$(cut -d, -f3 evidence/members.csv | sort -u | wc -l)" -eq 10
+          while IFS=, read -r run artifact name digest; do
+            case "$run" in
+              47521066903) revision=7d979199471b962e2821d1ac9c4ddd037077a826;;
+              47524083018) revision=41b54c1df858fcadc93f8cf988c69dd517f1ba10;;
+              *) exit 1;;
+            esac
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "extracted/$name/code-sha.txt")" = "$revision"
+            git worktree add --detach protocol-check "$revision"
+            (cd protocol-check && sha256sum -c "../extracted/$name/protocol.sha256")
+            git worktree remove protocol-check
+          done < evidence/members.csv
+          for cal in stack-2025 p13-2025; do
+            (cd "results/C024/p07/$cal" && sha256sum -c EVIDENCE.sha256)
+          done
+          cargo build --locked --release --bin c024_ensemble_assessment
+          /usr/bin/time -v -o evidence/resources.txt target/release/c024_ensemble_assessment extracted results/C024/p07 2025 "$ID" evidence/output
+          test "$(find evidence/output -name predictions.csv | wc -l)" -eq 12
+          test "$(wc -l < "evidence/output/$ID-P13-probability.csv")" -eq 26
+          expected=$(awk -F, '$1=="cohort"{print $5*24+1}' "results/C024/assessment-probe/$ID-2025.log")
+          test "$expected" -gt 1
+          while IFS= read -r file; do
+            test "$(wc -l < "$file")" -eq "$expected"
+            cmp <(cut -d, -f1-3 "$file") <(cut -d, -f1-3 "extracted/c024-assessment-2025-42-$ID-incumbent/output/predictions.csv")
+          done < <(find evidence/output -name predictions.csv)
+          test "$(du -sb evidence | cut -f1)" -lt 2147483648
+          git rev-parse HEAD > evidence/code-sha.txt
+          rustc -Vv > evidence/compiler.txt
+          sha256sum campaigns/024-multicity-exotics/P07.md campaigns/024-multicity-exotics/P03-scoring-lock.md results/C024/p07/stack-2025/EVIDENCE.sha256 results/C024/p07/p13-2025/EVIDENCE.sha256 "results/C024/assessment-probe/$ID-2025.log" src/bin/c024_ensemble_assessment.rs src/c024_stack_infer.rs > evidence/protocol.sha256
+          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-ensemble-2025-${{ matrix.station }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
