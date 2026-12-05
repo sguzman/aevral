@@ -1,0 +1,7 @@
+station=PHNL
+assessment_year=2026
+cutoff=13675680
+origins=24731
+rows=593544
+model_bytes=80119
+fit_seconds=0.276341519

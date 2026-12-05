@@ -1,0 +1,7 @@
+station=KMIA
+assessment_year=2026
+cutoff=13675680
+origins=23805
+rows=571320
+model_bytes=80119
+fit_seconds=0.337209665

@@ -1,0 +1,7 @@
+station=KPHX
+assessment_year=2026
+cutoff=13675680
+origins=22935
+rows=550440
+model_bytes=80119
+fit_seconds=0.255441518

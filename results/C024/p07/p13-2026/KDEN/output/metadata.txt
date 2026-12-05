@@ -1,0 +1,7 @@
+station=KDEN
+assessment_year=2026
+cutoff=13675680
+origins=24253
+rows=582072
+model_bytes=80119
+fit_seconds=0.343036607
