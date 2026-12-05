@@ -1,0 +1,61 @@
+name: C024 frozen 2025 P13 calibration
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-p13-calibration-2025.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        station: [KDEN, KLAX, KLGA, KMIA, KORD, KPHX, KSEA, PHNL]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STATION: ${{ matrix.station }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover verified earlier OOF forecasts only
+        run: |
+          set -euo pipefail
+          registry=results/C024/p07/development-artifacts.csv
+          mkdir -p extracted evidence
+          { head -n 1 "$registry"; awk -F, -v s="$STATION" '$3 ~ ("^c024-oof-202[34]-" s "-(incumbent|E08-L|E08-R|E08-M)$")' "$registry"; } > evidence/artifacts.csv
+          test "$(wc -l < evidence/artifacts.csv)" -eq 9
+          test "$(tail -n +2 evidence/artifacts.csv | cut -d, -f3 | sort -u | wc -l)" -eq 8
+          while IFS=, read -r run artifact name digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+            find "extracted/$name" -type f ! -name predictions.csv -delete
+            rm artifact.zip
+          done < <(tail -n +2 evidence/artifacts.csv)
+          test "$(find extracted -name predictions.csv | wc -l)" -eq 8
+      - name: Fit original P13 and verify exact reload
+        run: |
+          set -euo pipefail
+          cargo build --locked --release --bin c024_p13_fit
+          /usr/bin/time -v -o evidence/resources.txt timeout 1200 target/release/c024_p13_fit extracted "$STATION" 2025 evidence/output
+          awk -F: '/Maximum resident set size/{if($2>=1953125)exit 1;ok=1}END{if(!ok)exit 1}' evidence/resources.txt
+          expected=$(awk -F, -v s="$STATION" '$1==s && ($2==2023 || $2==2024) && $3==42 && $4=="incumbent"{n+=$8}END{print n}' campaigns/024-multicity-exotics/P03-matrix.csv)
+          test "$expected" -gt 0
+          grep -Fx "origins=$expected" evidence/output/metadata.txt
+          grep -Fx "rows=$((expected*24))" evidence/output/metadata.txt
+          test "$(wc -l < evidence/output/calibration-origins.csv)" -eq "$((expected+1))"
+          git rev-parse HEAD > evidence/code-sha.txt
+          rustc --version > evidence/compiler.txt
+          sha256sum campaigns/024-multicity-exotics/P07.md campaigns/024-multicity-exotics/P07-P08-fit-budget.csv results/C024/p07/development-artifacts.csv src/bin/c024_p13_fit.rs src/features/tournament/p13.rs campaigns/014-probabilistic/regression.rs campaigns/014-probabilistic/residual.rs campaigns/014-probabilistic/core.rs > evidence/protocol.sha256
+          (cd evidence && sha256sum output/* artifacts.csv resources.txt code-sha.txt compiler.txt protocol.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-p13-2025-${{ matrix.station }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
