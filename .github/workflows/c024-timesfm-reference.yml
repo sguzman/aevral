@@ -1,0 +1,56 @@
+name: C024 P05 TimesFM official CPU reference
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-timesfm-reference.yml']
+permissions:
+  contents: write
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: 2
+      MKL_NUM_THREADS: 2
+      HF_HUB_OFFLINE: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install and qualify official reference API before download
+        run: |
+          set -euo pipefail
+          mkdir -p reference/timesfm
+          exec > >(tee reference/timesfm/install.log) 2>&1
+          python -m venv refenv
+          refenv/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          refenv/bin/pip install 'timesfm[torch]==2.0.2'
+          refenv/bin/pip freeze > reference/timesfm/packages.txt
+          refenv/bin/python -c 'import timesfm; assert hasattr(timesfm,"TimesFM_2p5_200M_torch"); timesfm.ForecastConfig(max_context=192,max_horizon=128,normalize_inputs=False,use_continuous_quantile_head=False,force_flip_invariance=False,infer_is_positive=False,fix_quantile_crossing=False)'
+      - name: Download pinned checkpoint once and compare raw forecasts
+        run: |
+          set -euo pipefail
+          mkdir -p model
+          cp results/C024/p05/metadata/timesfm-config.json model/config.json
+          curl -fsSL --max-time 300 --max-filesize 925181104 https://huggingface.co/google/timesfm-2.5-200m-pytorch/resolve/1d952420fba87f3c6dee4f240de0f1a0fbc790e3/model.safetensors -o model/model.safetensors
+          test "$(stat -c %s model/model.safetensors)" -eq 925181104
+          echo '2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8  model/model.safetensors' | sha256sum -c - | tee reference/timesfm/weight-verification.txt
+          refenv/bin/python scripts/c024-timesfm-reference.py > reference/timesfm/compare.log 2>&1
+      - name: Persist evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C024/p05/reference/timesfm
+          mkdir -p "$out"
+          cp -r reference/timesfm/. "$out/"
+          test -f "$out/status.txt" || echo blocked > "$out/status.txt"
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive TimesFM official reference parity evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
