@@ -1,0 +1,249 @@
+src/bin/qwen35_generate.rs:9://! `Qwen35Model::from_safetensors` + `Qwen35Model::generate_streaming_with_cancel`,
+src/bin/qwen35_generate.rs:67:    let temperature: Option<f32> = parse_arg(&args, "--temperature").and_then(|s| s.parse().ok());
+src/bin/qwen35_generate.rs:74:    let model = match lattice_inference::model::qwen35::Qwen35Model::from_safetensors(&model_dir) {
+src/bin/qwen35_generate.rs:96:    // sampling distributions. See scripts/e2e_parity_check.py, which passes
+src/bin/qwen35_generate.rs:290:        match lattice_inference::model::qwen35::Qwen35Model::from_safetensors(&model_dir) {
+src/bin/bench_decode_slopefit.rs:120:    // Unknown falls through to the safetensors branch below, matching this
+src/bin/bench_decode_slopefit.rs:123:    // model.safetensors, never model.safetensors.index.json, so a directory
+src/bin/bench_decode_slopefit.rs:126:    // safetensors instead (the precedence this binary inherits going
+src/bin/bench_decode_slopefit.rs:136:        if is_q4 { "Q4" } else { "safetensors" }
+src/bin/bench_decode_slopefit.rs:181:        let model = Qwen35Model::from_safetensors(dir).map_err(|e| format!("load model: {e}"))?;
+src/bin/bench_gdn_prefill_ab.rs:73:/// differently-quantized variant of the same checkpoint distributed under a
+src/bin/bench_gdn_prefill_ab.rs:180:/// different quantization's kernels/dispatch and has no calibrated band.
+src/bin/bench_gdn_prefill_ab.rs:198:/// a band calibrated for a different checkpoint, a different quantization,
+src/bin/bench_gdn_prefill_ab.rs:238:    /// `Some((1.00, 1.47))` here regardless of which quantization produced
+src/bin/bench_gdn_prefill_ab.rs:292:    /// is a differently-quantized variant of it, the second merely contains
+src/bin/bench_gdn_prefill_ab.rs:417:    let model = Qwen35Model::from_safetensors(dir).map_err(|e| format!("load model: {e}"))?;
+src/bin/bench_gdn_prefill_ab.rs:517:            // gdn_chunked_prefill_vs_serial_prefill_logit_parity).
+src/bin/bench_lora_mixture.rs:165:                            let seed = (adapter_idx * cfg.num_hidden_layers + layer_idx) as f32;
+src/bin/bench_lora_mixture.rs:171:                                    .map(|i| (i as f32 + seed) * 0.001)
+src/bin/bench_lora_mixture.rs:174:                                    .map(|i| (i as f32 + seed) * 0.0005)
+src/bin/bench_lora_mixture.rs:185:                                    .map(|i| (i as f32 + seed + 1.0) * 0.001)
+src/bin/bench_lora_mixture.rs:188:                                    .map(|i| (i as f32 + seed + 1.0) * 0.0005)
+src/bin/bench_lora_mixture.rs:200:            let weight = 1.0 / k as f32;
+src/bin/bench_lora_mixture.rs:201:            let refs: Vec<(&[LoraLayerData], f32)> =
+src/bin/bench_lora_mixture.rs:291:                            let seed = (adapter_idx * num_layers + layer_idx) as f32;
+src/bin/bench_lora_mixture.rs:296:                                a: vec![0.0f32; rank * D_IN],
+src/bin/bench_lora_mixture.rs:307:            let weight = 1.0 / k as f32;
+src/bin/bench_lora_mixture.rs:308:            let refs: Vec<(&[LoraLayerData], f32)> =
+src/bin/eval_perplexity.rs:6://! - `--model-dir <PATH>`: CPU forward path on a BF16/F16/F32 safetensors
+src/bin/eval_perplexity.rs:7://!   checkpoint via [`Qwen35Model::from_safetensors`] (the baseline shipped in
+src/bin/eval_perplexity.rs:9://! - `--metal-model-dir <PATH>`: Metal GPU forward path on a BF16/F16/F32
+src/bin/eval_perplexity.rs:10://!   safetensors checkpoint (same directory layout as `--model-dir`), via
+src/bin/eval_perplexity.rs:12://!   [`Qwen35Model::from_safetensors`]. This is the full-precision
+src/bin/eval_perplexity.rs:20://!   `bin/quantize_q4` (unrotated 4-bit weights).
+src/bin/eval_perplexity.rs:22://!   runs perplexity on both an unrotated `quantize_q4` directory and a
+src/bin/eval_perplexity.rs:23://!   `quantize_quarot` directory, prints both reports, then the
+src/bin/eval_perplexity.rs:27://!   ONLY thing that can advance a `quantize_quarot` artifact's promotion
+src/bin/eval_perplexity.rs:29://!   delta/verdict into `<quarot-q4-dir>/quantize_index.json`'s
+src/bin/eval_perplexity.rs:43://! # Metal BF16 safetensors (full-precision Metal serving path)
+src/bin/eval_perplexity.rs:64://! - `--model-dir <PATH>`: CPU mode. Directory with `config.json` + safetensors
+src/bin/eval_perplexity.rs:65://!   + `tokenizer.json`. Loaded via [`Qwen35Model::from_safetensors`].
+src/bin/eval_perplexity.rs:66://! - `--metal-model-dir <PATH>`: Metal BF16/F16/F32 mode. Same directory
+src/bin/eval_perplexity.rs:67://!   layout as `--model-dir` (`config.json` + safetensors + `tokenizer.json`).
+src/bin/eval_perplexity.rs:68://!   Loaded via [`Qwen35Model::from_safetensors`], then its weights and config
+src/bin/eval_perplexity.rs:73://!   `config.json` / `quantize_index.json` produced by `bin/quantize_q4`.
+src/bin/eval_perplexity.rs:74://! - `--quarot-q4-dir <PATH>`: Metal Q4 mode on a `bin/quantize_quarot`
+src/bin/eval_perplexity.rs:78://!   `quantize_q4` and `quantize_quarot` ship the model weights but NOT the
+src/bin/eval_perplexity.rs:79://!   BPE tokenizer, so this typically points at the source safetensors
+src/bin/eval_perplexity.rs:167:    lora_scale: Option<f32>,
+src/bin/eval_perplexity.rs:191:    let mut lora_scale: Option<f32> = None;
+src/bin/eval_perplexity.rs:315:                lora_scale = Some(match v.parse::<f32>() {
+src/bin/eval_perplexity.rs:317:                    Err(e) => return Err(format!("--lora-scale: invalid f32: {e}")),
+src/bin/eval_perplexity.rs:343:    // since neither `quantize_q4` nor `quantize_quarot` output ships a
+src/bin/eval_perplexity.rs:487:    // Mode 1: CPU forward path on a safetensors checkpoint (step 4a).
+src/bin/eval_perplexity.rs:491:        let model = match Qwen35Model::from_safetensors(&model_dir) {
+src/bin/eval_perplexity.rs:515:        print_report("CPU safetensors", &report, elapsed.as_secs_f64());
+src/bin/eval_perplexity.rs:524:    // Mode 2: Metal GPU forward path on a BF16/F16/F32 safetensors checkpoint
+src/bin/eval_perplexity.rs:620:    // This IS the ADR-044 step-4 acceptance measurement `quantize_quarot`
+src/bin/eval_perplexity.rs:645:            "Promotion:        {:?} (recorded to {}/quantize_index.json)",
+src/bin/eval_perplexity.rs:715:    lora_scale: f32,
+src/bin/eval_perplexity.rs:753:/// Load a BF16/F16/F32 safetensors checkpoint (the same directory layout
+src/bin/eval_perplexity.rs:755:/// instead of the CPU path. Reuses [`Qwen35Model::from_safetensors`] for
+src/bin/eval_perplexity.rs:773:    lora_scale: f32,
+src/bin/eval_perplexity.rs:777:    let label = "Metal BF16 safetensors";
+src/bin/eval_perplexity.rs:783:    let model = match Qwen35Model::from_safetensors(metal_model_dir) {
+src/bin/eval_perplexity.rs:837:    lora_scale: f32,
+src/bin/eval_perplexity.rs:900:    let mut next_f32 = || -> f32 {
+src/bin/eval_perplexity.rs:904:        ((rng_state >> 11) as u32 as f32 / u32::MAX as f32) - 0.5
+src/bin/eval_perplexity.rs:932:            let a: Vec<f32> = (0..rank * d_in).map(|_| next_f32() * 0.02).collect();
+src/bin/eval_perplexity.rs:933:            let b: Vec<f32> = (0..d_out * rank).map(|_| next_f32() * 0.02).collect();
+src/bin/eval_perplexity.rs:961:  CPU safetensors (step 4a):
+src/bin/eval_perplexity.rs:962:    --model-dir <PATH>     Directory with config.json + safetensors + tokenizer.json.
+src/bin/eval_perplexity.rs:964:  Metal BF16 safetensors (full-precision Metal serving path):
+src/bin/eval_perplexity.rs:970:    --q4-dir <PATH>        bin/quantize_q4 output dir (unrotated 4-bit weights).
+src/bin/eval_perplexity.rs:974:    --q4-dir <Q4>          bin/quantize_q4 output dir (unrotated baseline).
+src/bin/eval_perplexity.rs:975:    --quarot-q4-dir <QR>   bin/quantize_quarot output dir (rotated 4-bit weights).
+src/bin/eval_perplexity.rs:981:    from the same source safetensors checkpoint.
+src/bin/bench_vision_prefill_ab.rs:44://!                        (safetensors format; Q4 vision loading is out of
+src/bin/bench_vision_prefill_ab.rs:157:    eprintln!("[bench] loading {model_dir_str} (safetensors)");
+src/bin/bench_vision_prefill_ab.rs:158:    let model = Qwen35Model::from_safetensors(dir).map_err(|e| format!("load model: {e}"))?;
+src/bin/chat_metal.rs:8://! chat_metal --model qwen3.5-0.8b --lora adapter.safetensors --prompt "..." --json
+src/bin/chat_metal.rs:35://! Loads PEFT-format or MLX-format `.safetensors` adapters inline using `SafetensorsFile`.
+src/bin/chat_metal.rs:105:use lattice_inference::lora_file::load_lora_safetensors;
+src/bin/chat_metal.rs:237:    // pass vacuously. See scripts/e2e_parity_check.py for the fail-closed parser.
+src/bin/chat_metal.rs:269:    temperature: f32,
+src/bin/chat_metal.rs:271:    top_p: f32,
+src/bin/chat_metal.rs:272:    repetition_penalty: f32,
+src/bin/chat_metal.rs:285:    temperature: f32,
+src/bin/chat_metal.rs:287:    top_p: f32,
+src/bin/chat_metal.rs:288:    repetition_penalty: f32,
+src/bin/chat_metal.rs:324:        .map(|v| v as f32)
+src/bin/chat_metal.rs:332:        .map(|v| v as f32)
+src/bin/chat_metal.rs:336:        .map(|v| v as f32)
+src/bin/chat_metal.rs:385:    let temperature: f32 = parse_arg(&args, "--temperature")
+src/bin/chat_metal.rs:395:    let top_p: f32 = parse_arg(&args, "--top-p")
+src/bin/chat_metal.rs:399:    let repetition_penalty: f32 = parse_arg(&args, "--repetition-penalty")
+src/bin/chat_metal.rs:487:        ModelFormat::Safetensors => {
+src/bin/chat_metal.rs:490:            let model = Qwen35Model::from_safetensors(dir)
+src/bin/chat_metal.rs:524:        let (layers, descriptor) = load_lora_safetensors(lp)?;
+src/bin/chat_metal.rs:772:    fn write_lora_safetensors(path: &std::path::Path, tensors: &[(&str, Vec<usize>)]) {
+src/bin/chat_metal.rs:778:            let byte_len = shape.iter().product::<usize>() * std::mem::size_of::<f32>();
+src/bin/chat_metal.rs:783:                    "dtype": "F32",
+src/bin/chat_metal.rs:802:                "peft.safetensors",
+src/bin/chat_metal.rs:823:                "mlx.safetensors",
+src/bin/chat_metal.rs:835:            write_lora_safetensors(&path, &tensors);
+src/bin/chat_metal.rs:837:            let (layers, _) = load_lora_safetensors(&path).unwrap();
+src/bin/chat_metal.rs:846:        let path = dir.path().join("peft_unknown_mlp.safetensors");
+src/bin/chat_metal.rs:847:        write_lora_safetensors(
+src/bin/chat_metal.rs:869:        let (layers, _) = load_lora_safetensors(&path).unwrap();
+src/bin/chat_metal.rs:877:        let path = dir.path().join("mlx_unknown_mlp.safetensors");
+src/bin/chat_metal.rs:878:        write_lora_safetensors(
+src/bin/chat_metal.rs:888:        let (layers, _) = load_lora_safetensors(&path).unwrap();
+src/bin/chat_metal.rs:899:        let path = dir.path().join("both_layouts.safetensors");
+src/bin/chat_metal.rs:900:        write_lora_safetensors(
+src/bin/chat_metal.rs:912:        let Err(err) = load_lora_safetensors(&path) else {
+src/bin/chat_metal.rs:930:        let path = dir.path().join("missing_b.safetensors");
+src/bin/chat_metal.rs:931:        write_lora_safetensors(
+src/bin/chat_metal.rs:946:        let Err(err) = load_lora_safetensors(&path) else {
+src/bin/chat_metal.rs:959:        let path = dir.path().join("language_model.safetensors");
+src/bin/chat_metal.rs:960:        write_lora_safetensors(
+src/bin/chat_metal.rs:982:        let (layers, descriptor) = load_lora_safetensors(&path).unwrap();
+src/bin/chat_metal.rs:994:        let path = dir.path().join("adapter_model.safetensors");
+src/bin/chat_metal.rs:995:        write_lora_safetensors(
+src/bin/chat_metal.rs:1014:        let (_, descriptor) = load_lora_safetensors(&path).unwrap();
+src/bin/chat_metal.rs:1024:        let Err(err) = load_lora_safetensors(&path) else {
+src/bin/chat_metal.rs:1033:        let path = dir.path().join("mixed_rank.safetensors");
+src/bin/chat_metal.rs:1034:        write_lora_safetensors(
+src/bin/chat_metal.rs:1056:        let Err(err) = load_lora_safetensors(&path) else {
+src/bin/chat_metal.rs:1158:    // This pins that resolution through `load_lora_safetensors` itself — the
+src/bin/chat_metal.rs:1167:        let path = dir.path().join("zero_rank.safetensors");
+src/bin/chat_metal.rs:1176:            serde_json::json!({"dtype": "F32", "shape": [0, 4], "data_offsets": [0, 0]}),
+src/bin/chat_metal.rs:1180:            serde_json::json!({"dtype": "F32", "shape": [4, 0], "data_offsets": [0, 0]}),
+src/bin/chat_metal.rs:1188:            load_lora_safetensors(&path).expect("zero-rank adapter must load");
+src/bin/chat_metal.rs:1200:    // `load_lora_safetensors`; covering its metadata-present/absent branches
+src/bin/bench_decode_ab.rs:61:    // Unknown falls through to the safetensors branch below, matching this
+src/bin/bench_decode_ab.rs:64:    // model.safetensors, never model.safetensors.index.json, so a directory
+src/bin/bench_decode_ab.rs:67:    // safetensors instead (the precedence this binary inherits going
+src/bin/bench_decode_ab.rs:77:        if is_q4 { "Q4" } else { "safetensors" }
+src/bin/bench_decode_ab.rs:80:    // Two ownership paths: Q4 owns a separately-loaded tokenizer; safetensors
+src/bin/bench_decode_ab.rs:94:        let model = Qwen35Model::from_safetensors(dir).expect("load model");
+src/bin/backfill_qwen3.rs:40:        t0.elapsed().as_secs_f32(),
+src/bin/backfill_qwen3.rs:114:                // Convert f32 vec to bytes (little-endian).
+src/bin/backfill_qwen3.rs:131:            let elapsed = start.elapsed().as_secs_f32();
+src/bin/backfill_qwen3.rs:132:            let rate = done as f32 / elapsed;
+src/bin/backfill_qwen3.rs:133:            let eta_secs = (actual - done) as f32 / rate;
+src/bin/backfill_qwen3.rs:146:        start.elapsed().as_secs_f32() / 60.0
+src/bin/qwen35_debug.rs:25:    let model = lattice_inference::model::qwen35::Qwen35Model::from_safetensors(&model_dir)
+src/bin/qwen35_debug.rs:67:    let sm: f32 = logits_single.iter().sum::<f32>() / logits_single.len() as f32;
+src/bin/qwen35_debug.rs:68:    let ss: f32 = (logits_single.iter().map(|x| (x - sm).powi(2)).sum::<f32>()
+src/bin/qwen35_debug.rs:69:        / logits_single.len() as f32)
+src/bin/qwen35_debug.rs:73:    let mut si: Vec<(usize, f32)> = logits_single
+src/bin/qwen35_debug.rs:91:    let logit_mean: f32 = logits.iter().sum::<f32>() / logits.len() as f32;
+src/bin/qwen35_debug.rs:92:    let logit_std: f32 =
+src/bin/qwen35_debug.rs:93:        (logits.iter().map(|x| (x - logit_mean).powi(2)).sum::<f32>() / logits.len() as f32).sqrt();
+src/bin/qwen35_debug.rs:98:    let mut indexed: Vec<(usize, f32)> = logits.iter().enumerate().map(|(i, &v)| (i, v)).collect();
+src/bin/gramperf_profile.rs:375:        let mut dummy_logits = vec![0.0f32; vocab_size];
+src/bin/gramperf_profile.rs:391:                .filter(|&&l| l == f32::NEG_INFINITY)
+src/bin/bench_logit_dump.rs:3://! Loads a safetensors Qwen3.5-0.8B model, runs prefill on a token sequence,
+src/bin/bench_logit_dump.rs:4://! and writes every position's full logit vector (f32 LE) to a binary file.
+src/bin/bench_logit_dump.rs:6://! Output format: seq_len × vocab_size f32 values, row-major (position-major).
+src/bin/bench_logit_dump.rs:60:    // Unknown falls through to the safetensors branch below, matching this
+src/bin/bench_logit_dump.rs:63:    // model.safetensors, never model.safetensors.index.json, so a directory
+src/bin/bench_logit_dump.rs:66:    // safetensors instead (the precedence this binary inherits going
+src/bin/bench_logit_dump.rs:79:        let model = Qwen35Model::from_safetensors(dir).map_err(|e| format!("load model: {e}"))?;
+src/bin/bench_logit_dump.rs:94:            "expected {} f32 values ({n_pos} × {vocab}), got {}",
+src/bin/bench_logit_dump.rs:101:    eprintln!("[bench_logit_dump] writing {n_pos}×{vocab} f32 → {out_path}");
+src/bin/dump_quarot_q4_golden.rs:4://! `quantize_quarot`) through the real Metal runtime loader
+src/bin/dump_quarot_q4_golden.rs:24://!   --converter target/release/quantize_quarot \
+src/bin/dump_quarot_q4_golden.rs:87:        get("--converter").unwrap_or_else(|| "target/release/quantize_quarot".to_string());
+src/bin/ppl_metal.rs:18:    let model = Qwen35Model::from_safetensors(dir).expect("load model");
+src/bin/bench_gemma4_driver_pair.rs:192:    let model = Gemma4Model::from_safetensors(&dir)
+src/vision/multimodal.rs:15:///     patch_embeddings: Vec<f32>,
+src/vision/checkpoint.rs:10:    load_qwen35_vision_weights_from_safetensors, open_qwen35_single_decoder_safetensors,
+src/vision/checkpoint.rs:11:    resolve_qwen35_single_decoder_safetensors, validate_qwen35_vision_weight_inventory,
+src/attention/standard.rs:39:    hidden_states: &[f32],
+src/attention/standard.rs:49:) -> Vec<f32> {
+src/attention/standard.rs:73:        hidden_states: &[f32],
+src/attention/standard.rs:75:        fused_qkv_weight: &[f32],
+src/attention/standard.rs:76:        fused_qkv_bias: &[f32],
+src/attention/standard.rs:81:        q: &mut [f32],
+src/attention/standard.rs:82:        k: &mut [f32],
+src/attention/standard.rs:83:        v: &mut [f32],
+src/attention/standard.rs:84:        qkv: &mut [f32],
+src/attention/standard.rs:85:        concat: &mut [f32],
+src/attention/standard.rs:86:        output: &mut [f32],
+src/attention/standard/tests.rs:10:fn values(len: usize, seed: usize) -> Vec<f32> {
+src/attention/standard/tests.rs:12:        .map(|i| (((i * 7919 + seed * 104_729) % 2003) as f32 / 2003.0 - 0.5) * 0.25)
+src/attention/standard/tests.rs:16:fn bits(values: &[f32]) -> Vec<u32> {
+src/attention/standard/tests.rs:20:fn matrix(data: &[f32], rows: usize, cols: usize) -> Tensor2D<'_> {
+src/attention/standard/tests.rs:24:fn vector(data: &[f32]) -> Tensor1D<'_> {
+src/attention/standard/tests.rs:36:    attention: [Vec<f32>; 8],
+src/attention/standard/tests.rs:37:    unused: Vec<f32>,
+src/attention/flash.rs:26:    hidden_states: &[f32],
+src/attention/flash.rs:37:) -> Vec<f32> {
+src/model_format/tests.rs:22:// fall back to the CPU safetensors loader. This test only compiles
+src/model_format/tests.rs:26:// never `Qwen35Model::from_safetensors`.
+src/model_format/tests.rs:35:    // fail-closed branch, never a safetensors load) and that the error
+src/forward/neon_forward.rs:23:pub use lattice_model_qwen35::forward::neon_forward::quantize_model;
+src/forward/mod.rs:14:// Host-side f32 chunkwise GDN parity oracle (issue #175). Test/bench-only —
+src/forward/bitnet_kernel.rs:7:    matmul_ternary, matvec_ternary_scalar, pack_ternary, packed_row_bytes, quantize_activation,
+src/forward/cpu_q8.rs:8:pub use lattice_model_qwen35::forward::cpu_q8::quantize_from_model;
+src/forward/neon.rs:9:    matmul_q8_neon, matmul_q8_neon_into, matvec_q8_scalar, pack_weights_q8, quantize_vec_q8,
+src/forward/neon.rs:10:    quantize_vec_q8_into,
+src/quant/quarot/mod.rs:1://! QuaRot: Hadamard-rotated 4-bit quantization (Ashkboos et al., NeurIPS 2024), re-exported from
+src/quant/quarot/mod.rs:4://! See [ADR-044](../../../../docs/adr/ADR-044-quarot-rotated-quantization.md).
+src/quant/q4_manifest.rs:1://! Bounded reader for `quantize_index.json`, the per-tensor manifest written next to a Q4
+src/quant/q4_manifest.rs:12:    MAX_QUANTIZE_INDEX_LEN, ManifestFlavor, Q4Manifest, Q4ManifestEntry, Q4ManifestError,
+src/quant/mod.rs:1://! Quantization, re-exported from `lattice-quant`.
+src/quant/mod.rs:3://! Pre-quantization transforms that improve quantizability (rotation,
+src/quant/mod.rs:8://!   quantizes rotated tensors with `quantize_f64_to_q4` and writes them
+src/quant/mod.rs:9://!   with `save_q4_file`, driven by the `bin/quantize_quarot` CLI.
+src/weights.rs:21:        F16MoeRouter, F16RoutedExperts, F16SharedExpert, f16_to_f32_slice, f32_to_f16_slice,
+src/weights.rs:25:pub mod f32_weights {
+src/weights.rs:27:    pub use lattice_weights::f32_weights::{
+src/weights.rs:28:        BertWeights, CrossEncoderWeights, QwenLayerWeights, QwenWeights, SafetensorsFile,
+src/weights.rs:29:        SafetensorsIndex, ShardedQwenBacking, ShardedSafetensors, Tensor, Tensor1D, Tensor2D,
+src/weights.rs:38:        Q3_BLOCK_BYTES, Q3Block, Q3FileHeader, Q3Tensor, dequantize_q3_to_f32, dequantize_row_q3_0,
+src/weights.rs:39:        gemm_q3_reference, gemv_q3_reference, load_q3_file, quantize_bf16_to_q3,
+src/weights.rs:40:        quantize_f32_to_q3, quantize_f32_to_q3_mode, quantize_row_q3_0, quantize_tensor_q3_0,
+src/weights.rs:48:        F16LoadError, Q4_BLOCK_BYTES, Q4Block, Q4FileHeader, Q4Tensor, dequantize_q4_to_f32,
+src/weights.rs:49:        dequantize_row_q4_0, load_f16_tensor_file, load_f16_tensor_file_expecting, load_q4_file,
+src/weights.rs:50:        quantize_bf16_to_q4, quantize_f32_to_q4, quantize_f64_to_q4, quantize_f64_to_q4_mode,
+src/weights.rs:51:        quantize_row_q4_0, quantize_tensor_q4_0, read_q4_header, save_q4_file,
+src/weights.rs:52:        stream_quantize_shard,
+src/weights.rs:61:        Q8GatedDeltaNetWeights, Q8ModelWeights, matmul_bt_q8, memory_report, quantize_gdn_weights,
+src/weights.rs:64:    pub use lattice_weights::q8_weights::{Q8Matrix, quantize_matrix};
+src/weights.rs:67:// Re-export from f32_weights (the primary/base weight types)
+src/weights.rs:69:pub use self::f32_weights::*;
+src/weights.rs:83:    /// Bench-only re-export of [`lattice_weights::half_bits::f16_bits_to_f32`].
+src/weights.rs:85:    pub fn f16_bits_to_f32(bits: u16) -> f32 {
+src/weights.rs:86:        lattice_weights::half_bits::f16_bits_to_f32(bits)
+src/weights.rs:89:    /// Bench-only re-export of [`lattice_weights::half_bits::f32_to_f16_bits`].
+src/weights.rs:91:    pub fn f32_to_f16_bits(v: f32) -> u16 {
+src/weights.rs:92:        lattice_weights::half_bits::f32_to_f16_bits(v)
+src/weights.rs:95:    /// Bench-only re-export of [`lattice_weights::half_bits::bf16_bits_to_f32`].
+src/weights.rs:97:    pub fn bf16_bits_to_f32(bits: u16) -> f32 {
+src/weights.rs:98:        lattice_weights::half_bits::bf16_bits_to_f32(bits)
+src/tokenizer/bpe/tests.rs:62:    assert_eq!(logits[99], f32::NEG_INFINITY);
+src/tokenizer/bpe/tests.rs:63:    assert_eq!(logits[100], f32::NEG_INFINITY);
+src/tokenizer/bpe/tests.rs:104:            .all(|logit| *logit == f32::NEG_INFINITY),
+src/tokenizer/bpe/tests.rs:185:        f32::NEG_INFINITY,
+src/lora_file.rs:13:    LoraLoadReport, load_lora_safetensors, load_lora_safetensors_with_report,
+src/lib.rs:35://! - [`weights`] — Weight storage formats (f32, f16, Q8)
+src/lib.rs:47:/// safetensors load path and forward-pass dispatch; see [`weights`], [`tokenizer`], and [`forward`].
+src/lib.rs:60:/// Safetensors-backed tensor storage and weight formats (f32, f16, Q8, Q4). See [`model`]
+src/lib.rs:145:/// PEFT/MLX LoRA safetensors loading: a path in, the `(layers, descriptor)` pair the
+src/lib.rs:190:/// Quantization and pre-transform primitives. See [`weights`] and [`forward`].
+src/forecast.rs:10:    Chronos2, Chronos2Config, Chronos2Series, PredictOptions, QuantileForecast, Reverso,
+src/forecast.rs:14:pub use lattice_forecast::{chronos2, prep, reverso, toto2};

@@ -1,0 +1,87 @@
+src/config.rs:1:/// Hardcoded architecture constants for TimesFM 2.5 200M.
+src/config.rs:3:/// These match `TimesFM_2p5_200M_Definition` in the Python source exactly.
+src/config.rs:24:    pub quantiles: Vec<f32>,
+src/tensor_map.rs:4:/// `TimesFM_2p5_200M_torch_module`. Returns `None` for any name that
+src/convert.rs:7:use safetensors::SafeTensors;
+src/convert.rs:8:use safetensors::Dtype as StDtype;
+src/convert.rs:20:pub fn convert(
+src/convert.rs:30:    let safetensors_path = files
+src/convert.rs:31:        .safetensors_shards
+src/convert.rs:33:        .context("no safetensors file downloaded")?;
+src/convert.rs:34:    let raw = std::fs::read(safetensors_path)
+src/convert.rs:35:        .with_context(|| format!("read {}", safetensors_path.display()))?;
+src/convert.rs:36:    let tensors = SafeTensors::deserialize(&raw).context("deserialize safetensors")?;
+src/convert.rs:77:                let data = cast_data(raw_data, src_dtype, GGMLType::F32)
+src/convert.rs:80:                (GGMLType::F32, gs, data)
+src/convert.rs:104:            "\nNote: {fallback_count} tensor(s) fell back to F32 (too small for Q8_0 blocks)."
+src/convert.rs:137:        StDtype::F32  => Ok(GGMLType::F32),
+src/convert.rs:140:        other => anyhow::bail!("unsupported safetensors dtype: {other:?}"),
+src/convert.rs:147:        let f32_values = decode_to_f32(data, src)?;
+src/convert.rs:148:        return quantize_q8_0(&f32_values);
+src/convert.rs:151:        (GGMLType::F32, GGMLType::F16) => {
+src/convert.rs:152:            let vals = parse_f32_le(data)?;
+src/convert.rs:154:            for v in vals { out.extend_from_slice(&f32_to_f16_bits(v).to_le_bytes()); }
+src/convert.rs:157:        (GGMLType::F32, GGMLType::BF16) => {
+src/convert.rs:158:            let vals = parse_f32_le(data)?;
+src/convert.rs:166:                let f32_val = f16_to_f32(u16::from_le_bytes([c[0], c[1]]));
+src/convert.rs:167:                out.extend_from_slice(&((f32_val.to_bits() >> 16) as u16).to_le_bytes());
+src/convert.rs:171:        (GGMLType::BF16, GGMLType::F32) => {
+src/convert.rs:183:                let f32_val = f32::from_bits((bf as u32) << 16);
+src/convert.rs:184:                out.extend_from_slice(&f32_to_f16_bits(f32_val).to_le_bytes());
+src/convert.rs:188:        (GGMLType::F16, GGMLType::F32) => {
+src/convert.rs:192:                out.extend_from_slice(&f16_to_f32(f16).to_bits().to_le_bytes());
+src/convert.rs:200:fn decode_to_f32(data: &[u8], src: GGMLType) -> anyhow::Result<Vec<f32>> {
+src/convert.rs:202:        GGMLType::F32  => parse_f32_le(data),
+src/convert.rs:204:            .map(|c| Ok(f16_to_f32(u16::from_le_bytes([c[0], c[1]]))))
+src/convert.rs:207:            .map(|c| Ok(f32::from_bits((u16::from_le_bytes([c[0], c[1]]) as u32) << 16)))
+src/convert.rs:209:        GGMLType::Q8_0 => anyhow::bail!("Q8_0 re-quantization not supported"),
+src/convert.rs:213:fn quantize_q8_0(values: &[f32]) -> anyhow::Result<Vec<u8>> {
+src/convert.rs:222:        let amax = blk.iter().copied().map(f32::abs).fold(0.0f32, f32::max);
+src/convert.rs:223:        let d = if amax == 0.0 { 0.0f32 } else { amax / 127.0 };
+src/convert.rs:224:        let d_inv = if d == 0.0 { 0.0f32 } else { 1.0 / d };
+src/convert.rs:226:        out[base..base + 2].copy_from_slice(&f32_to_f16_bits(d).to_le_bytes());
+src/convert.rs:234:fn parse_f32_le(data: &[u8]) -> anyhow::Result<Vec<f32>> {
+src/convert.rs:235:    if data.len() % 4 != 0 { anyhow::bail!("f32 length not divisible by 4"); }
+src/convert.rs:237:        .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+src/convert.rs:241:fn f32_to_f16_bits(v: f32) -> u16 {
+src/convert.rs:257:fn f16_to_f32(bits: u16) -> f32 {
+src/convert.rs:261:    let f32_bits = if exp == 0 {
+src/convert.rs:270:    f32::from_bits(f32_bits)
+src/infer/rope.rs:15:        let mut cos = vec![0.0f32; max_seq * head_dim];
+src/infer/rope.rs:16:        let mut sin = vec![0.0f32; max_seq * head_dim];
+src/infer/rope.rs:19:                let angle = (p as f64 * inv_freq[i]) as f32;
+src/infer/rope.rs:47:        let x32 = x.to_dtype(DType::F32)?;
+src/infer/mod.rs:9:use candle_core::quantized::gguf_file;
+src/infer/mod.rs:16:const REVIN_TOL: f32 = 1e-6;
+src/infer/mod.rs:19:// Architecture constants (TimesFM 2.5 200M)
+src/infer/mod.rs:68:/// TimesFM 2.5 200M's architecture is fixed (see the module-level `const`s above) — there is no
+src/infer/mod.rs:90:    zsfm_nn::load_tensor(content, reader, name, device, DType::F32)
+src/infer/mod.rs:123:fn softplus(x: f32) -> f32 {
+src/infer/mod.rs:124:    if x > 20.0 { x } else { (1.0f32 + x.exp()).ln() }
+src/infer/mod.rs:127:fn compute_q_scale(raw: Vec<f32>) -> Vec<f32> {
+src/infer/mod.rs:128:    let factor = 1.442695041f32 / (HEAD_DIM as f32).sqrt();
+src/infer/mod.rs:133:    pub fn load(gguf_path: &Path) -> Result<Self> {
+src/infer/mod.rs:154:                .to_vec1::<f32>()?;
+src/infer/mod.rs:201:    pub fn forecast(&self, context: &[f32], prediction_length: usize) -> Result<Vec<Vec<f32>>> {
+src/infer/mod.rs:209:        let mut vals = vec![0.0f32; len_front + context.len()];
+src/infer/mod.rs:219:        let (mut rs_n, mut rs_mu, mut rs_sigma) = (0.0f32, 0.0f32, 0.0f32);
+src/infer/mod.rs:235:        let mut all_outputs: Vec<Vec<[f32; N_OUTPUTS]>> = Vec::with_capacity(total_steps);
+src/infer/mod.rs:243:        let mut last_ar: Vec<f32> = ctx_denorm[n_ctx - 1].iter().map(|row| row[DECODE_IDX]).collect();
+src/infer/mod.rs:274:        let mut result: Vec<Vec<f32>> = vec![Vec::with_capacity(n_take); q];
+src/infer/mod.rs:483:    let data: Vec<f32> = (0..new_len).flat_map(|q_rel| {
+src/infer/mod.rs:485:            if k_abs <= cache_len + q_rel { 0.0f32 } else { f32::NEG_INFINITY }
+src/infer/mod.rs:496:fn update_running_stats(n: f32, mu: f32, sigma: f32, vals: &[f32], mask: &[bool]) -> (f32, f32, f32) {
+src/infer/mod.rs:497:    let mut inc_n = 0.0f32;
+src/infer/mod.rs:498:    let mut sum_x = 0.0f32;
+src/infer/mod.rs:510:            .sum::<f32>() / inc_n
+src/infer/mod.rs:534:    vals: &[f32],
+src/infer/mod.rs:538:    mus: &[f32],
+src/infer/mod.rs:539:    sigmas: &[f32],
+src/infer/mod.rs:541:    let mut data = vec![0.0f32; n_patches * 2 * p];
+src/infer/mod.rs:545:        let sigma_safe = if sigma < REVIN_TOL { 1.0f32 } else { sigma };
+src/infer/mod.rs:568:    mus: &[f32],
+src/infer/mod.rs:569:    sigmas: &[f32],
+src/infer/mod.rs:572:) -> Result<Vec<Vec<[f32; N_OUTPUTS]>>> {
+src/infer/mod.rs:573:    let flat = output.flatten_all()?.to_vec1::<f32>()?;
+src/infer/mod.rs:575:    let mut result: Vec<Vec<[f32; N_OUTPUTS]>> = vec![vec![[0.0f32; N_OUTPUTS]; o]; n];
+src/infer/mod.rs:605:        context: &[Vec<f32>],

@@ -1,0 +1,84 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded thiserror-impl v2.0.21
+  Downloaded lattice-forecast v0.15.0
+  Downloaded lattice-inference-core v0.15.0
+  Downloaded rustc-hash v2.1.4
+  Downloaded lattice-model-io v0.15.0
+  Downloaded thiserror v2.0.21
+  Downloaded lattice-lora v0.15.0
+  Downloaded lattice-tokenizer v0.15.0
+  Downloaded lattice-grammar v0.15.0
+  Downloaded lattice-quant v0.15.0
+  Downloaded lattice-router v0.15.0
+  Downloaded lattice-arch v0.15.0
+  Downloaded lattice-weights v0.15.0
+  Downloaded lattice-compute v0.15.0
+  Downloaded lattice-inference v0.15.0
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+    Checking typenum v1.20.1
+   Compiling syn v2.0.119
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling zmij v1.0.23
+   Compiling crossbeam-utils v0.8.23
+    Checking once_cell v1.21.4
+    Checking tracing-core v0.1.36
+   Compiling tracing-attributes v0.1.31
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+   Compiling libc v0.2.191
+    Checking pin-project-lite v0.2.19
+   Compiling serde_json v1.0.154
+    Checking cfg-if v1.0.5
+    Checking lattice-inference-core v0.15.0
+   Compiling crossbeam-epoch v0.9.21
+    Checking tracing v0.1.44
+    Checking digest v0.10.7
+    Checking itoa v1.0.19
+   Compiling serde v1.0.229
+    Checking cpufeatures v0.2.17
+   Compiling crossbeam-deque v0.8.8
+    Checking memchr v2.8.3
+    Checking sha2 v0.10.9
+   Compiling serde_derive v1.0.229
+   Compiling rayon-core v1.13.0
+    Checking memmap2 v0.9.12
+    Checking either v1.19.0
+   Compiling zerocopy v0.8.66
+    Checking rayon v1.12.0
+    Checking lattice-grammar v0.15.0
+    Checking lattice-weights v0.15.0
+   Compiling zerocopy-derive v0.8.66
+    Checking lattice-arch v0.15.0
+    Checking lattice-tokenizer v0.15.0
+    Checking lattice-lora v0.15.0
+   Compiling thiserror v2.0.21
+    Checking equivalent v1.0.3
+    Checking hashbrown v0.17.2
+    Checking indexmap v2.14.2
+   Compiling thiserror-impl v2.0.21
+    Checking rustc-hash v2.1.4
+    Checking lattice-router v0.15.0
+    Checking lattice-quant v0.15.0
+    Checking half v2.7.1
+    Checking lattice-compute v0.15.0
+    Checking lattice-model-io v0.15.0
+    Checking base64 v0.22.1
+    Checking lattice-forecast v0.15.0
+    Checking lattice-inference v0.15.0
+    Checking runtime-probe v0.1.0 (/tmp/tmp.cw5p8qfDgt)
+warning: unused dependency `lattice-inference`
+ --> Cargo.toml:6:1
+  |
+6 | lattice-inference = { version = "=0.15.0", default-features = false }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `lattice-inference`
+warning: `runtime-probe` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.68s

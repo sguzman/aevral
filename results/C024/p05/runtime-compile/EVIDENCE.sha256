@@ -1,0 +1,13 @@
+41220d43faf08df675f771e99125a50b6b68b777331ae89755eabdf9019468b3  ./lattice-inference-0.15.0-Cargo.toml
+4a6bf109983251e9d783e825607becb16e1cbf6b8de31b3ce73bad7a19a6b51f  ./lattice-inference-0.15.0-review.txt
+caa79e4e85627d163fa732fd400e82e4cb48c1abed058a4a2589e1e0901afb2a  ./lattice-inference-core-0.15.0-Cargo.toml
+476cbfd745c17c402a07cdae52135ed60b950a3cba3414185293deb1c2552d8d  ./lattice-inference-core-0.15.0-review.txt
+755a4da58ea3d347cdd1e7c6828caf7185b414b96266e71f00cecec9fa42920d  ./lattice-inference.log
+e36ddcfae42629abd07d7cd4a17a92b843c7c820a2eec84b247922c3856794fc  ./status.csv
+fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d  ./toolchain.txt
+a7865b8d5343dabfccb487342615ecca52c72a038a90385543fcaf6946c06b04  ./zsfm-chronos-0.2.2-Cargo.toml
+268bc8ac63662a4024a516fff6f94929ae0cfca66abdcd4006a69daa4a69ab76  ./zsfm-chronos-0.2.2-review.txt
+14fe4119f03b18361ba1343fa527b0137fd65dc821eabe1295cd38c026ec140c  ./zsfm-chronos.log
+07810f0125ec9a880d4147713f6b9ee78d0110df309d3e1e7c2f2b29b7789ec0  ./zsfm-timesfm-0.2.6-Cargo.toml
+438746123195160a6d71559ee0b516e6116691a96ce0422de656cf5eb5317463  ./zsfm-timesfm-0.2.6-review.txt
+936a99d0957bf7c4841bf333c9a9ca338829743995c5651bba9c4fcb5ab1038c  ./zsfm-timesfm.log

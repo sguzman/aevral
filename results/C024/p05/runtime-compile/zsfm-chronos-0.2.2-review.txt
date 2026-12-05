@@ -1,0 +1,128 @@
+src/config.rs:3:/// Top-level Chronos-2 `config.json`.
+src/config.rs:6:pub struct Chronos2Config {
+src/config.rs:30:    pub quantiles: Vec<f32>,
+src/config.rs:40:impl Chronos2Config {
+src/config.rs:41:    pub fn from_json(s: &str) -> anyhow::Result<Self> {
+src/config.rs:55:        // Chronos-2 asserts not gated, so just split on '-' and take the last part.
+src/tensor_map.rs:1:/// Convert a Chronos-2 HuggingFace tensor name to the GGUF naming convention.
+src/convert.rs:7:use safetensors::SafeTensors;
+src/convert.rs:8:use safetensors::Dtype as StDtype;
+src/convert.rs:13:use crate::config::Chronos2Config;
+src/convert.rs:22:pub fn convert(
+src/convert.rs:25:    config: &Chronos2Config,
+src/convert.rs:33:    let shard_bytes = load_shard_bytes(&files.safetensors_shards)?;
+src/convert.rs:34:    let shard_views: Vec<SafeTensors> = shard_bytes
+src/convert.rs:36:        .map(|b| SafeTensors::deserialize(b).context("deserialize shard"))
+src/convert.rs:89:                    let data = cast_data(raw_data, src_dtype, GGMLType::F32)
+src/convert.rs:92:                    (GGMLType::F32, gs, data)
+src/convert.rs:122:            "\nNote: {fallback_count} tensor(s) fell back to F32 (scalars/biases too \
+src/convert.rs:138:        StDtype::F32 => Ok(GGMLType::F32),
+src/convert.rs:141:        other => anyhow::bail!("unsupported safetensors dtype: {other:?}"),
+src/convert.rs:146:fn write_metadata(writer: &mut GGUFWriter, model_id: &str, config: &Chronos2Config) {
+src/convert.rs:149:    writer.add_metadata("general.architecture", GGUFMetaValue::String("chronos2".into()));
+src/convert.rs:151:    writer.add_metadata("chronos2.block_count",        GGUFMetaValue::Uint32(config.num_layers));
+src/convert.rs:152:    writer.add_metadata("chronos2.embedding_length",   GGUFMetaValue::Uint32(config.d_model));
+src/convert.rs:153:    writer.add_metadata("chronos2.feed_forward_length",GGUFMetaValue::Uint32(config.d_ff));
+src/convert.rs:154:    writer.add_metadata("chronos2.attention.head_count", GGUFMetaValue::Uint32(config.num_heads));
+src/convert.rs:155:    writer.add_metadata("chronos2.attention.head_dim",   GGUFMetaValue::Uint32(config.d_kv));
+src/convert.rs:156:    writer.add_metadata("chronos2.rope_theta",         GGUFMetaValue::Float64(config.rope_theta));
+src/convert.rs:157:    writer.add_metadata("chronos2.layer_norm_epsilon", GGUFMetaValue::Float64(config.layer_norm_epsilon));
+src/convert.rs:158:    writer.add_metadata("chronos2.context_length",     GGUFMetaValue::Uint32(cc.context_length));
+src/convert.rs:159:    writer.add_metadata("chronos2.patch_size",         GGUFMetaValue::Uint32(cc.input_patch_size));
+src/convert.rs:160:    writer.add_metadata("chronos2.patch_stride",       GGUFMetaValue::Uint32(cc.input_patch_stride));
+src/convert.rs:161:    writer.add_metadata("chronos2.quantile_count",     GGUFMetaValue::Uint32(cc.quantiles.len() as u32));
+src/convert.rs:162:    writer.add_metadata("chronos2.quantiles",          GGUFMetaValue::ArrayFloat32(cc.quantiles.clone()));
+src/convert.rs:163:    writer.add_metadata("chronos2.use_reg_token",      GGUFMetaValue::Bool(cc.use_reg_token));
+src/convert.rs:164:    writer.add_metadata("chronos2.use_arcsinh",        GGUFMetaValue::Bool(cc.use_arcsinh));
+src/convert.rs:165:    writer.add_metadata("chronos2.time_encoding_scale",GGUFMetaValue::Uint32(config.time_encoding_scale()));
+src/convert.rs:166:    writer.add_metadata("chronos2.dense_act_fn",       GGUFMetaValue::String(config.dense_act_fn().into()));
+src/convert.rs:182:        let f32_values = decode_to_f32(data, src)?;
+src/convert.rs:183:        return quantize_q8_0(&f32_values);
+src/convert.rs:186:        (GGMLType::F32, GGMLType::F16) => {
+src/convert.rs:187:            let f32_values = parse_f32_le(data)?;
+src/convert.rs:188:            let mut out = Vec::with_capacity(f32_values.len() * 2);
+src/convert.rs:189:            for v in f32_values {
+src/convert.rs:190:                let bits = f32_to_f16_bits(v);
+src/convert.rs:195:        (GGMLType::F32, GGMLType::BF16) => {
+src/convert.rs:196:            let f32_values = parse_f32_le(data)?;
+src/convert.rs:197:            let mut out = Vec::with_capacity(f32_values.len() * 2);
+src/convert.rs:198:            for v in f32_values {
+src/convert.rs:208:                let f32_val = f16_to_f32(f16_bits);
+src/convert.rs:209:                let bits = (f32_val.to_bits() >> 16) as u16;
+src/convert.rs:214:        (GGMLType::BF16, GGMLType::F32) => {
+src/convert.rs:218:                let f32_bits = (bf16_bits as u32) << 16;
+src/convert.rs:219:                out.extend_from_slice(&f32_bits.to_le_bytes());
+src/convert.rs:227:                let f32_bits = (bf16_bits as u32) << 16;
+src/convert.rs:228:                let f32_val = f32::from_bits(f32_bits);
+src/convert.rs:229:                let f16_bits = f32_to_f16_bits(f32_val);
+src/convert.rs:234:        (GGMLType::F16, GGMLType::F32) => {
+src/convert.rs:238:                let f32_val = f16_to_f32(f16_bits);
+src/convert.rs:239:                out.extend_from_slice(&f32_val.to_bits().to_le_bytes());
+src/convert.rs:247:fn decode_to_f32(data: &[u8], src: GGMLType) -> anyhow::Result<Vec<f32>> {
+src/convert.rs:249:        GGMLType::F32 => parse_f32_le(data),
+src/convert.rs:252:            .map(|c| Ok(f16_to_f32(u16::from_le_bytes([c[0], c[1]]))))
+src/convert.rs:258:                Ok(f32::from_bits((bf16_bits as u32) << 16))
+src/convert.rs:261:        GGMLType::Q8_0 => anyhow::bail!("Q8_0 → Q8_0 re-quantization not supported as source"),
+src/convert.rs:265:fn transpose_f32(data: &[f32], n_rows: usize, n_cols: usize) -> Vec<f32> {
+src/convert.rs:266:    let mut out = vec![0.0f32; n_rows * n_cols];
+src/convert.rs:275:/// Quantize a slice of f32 values to GGML Q8_0 block format.
+src/convert.rs:277:fn quantize_q8_0(values: &[f32]) -> anyhow::Result<Vec<u8>> {
+src/convert.rs:290:        let amax = blk.iter().copied().map(f32::abs).fold(0.0f32, f32::max);
+src/convert.rs:291:        let d = if amax == 0.0 { 0.0f32 } else { amax / 127.0 };
+src/convert.rs:292:        let d_inv = if d == 0.0 { 0.0f32 } else { 1.0 / d };
+src/convert.rs:295:        let d_f16 = f32_to_f16_bits(d);
+src/convert.rs:305:fn parse_f32_le(data: &[u8]) -> anyhow::Result<Vec<f32>> {
+src/convert.rs:307:        anyhow::bail!("f32 data length not divisible by 4");
+src/convert.rs:311:        .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+src/convert.rs:315:fn f32_to_f16_bits(v: f32) -> u16 {
+src/convert.rs:338:fn f16_to_f32(bits: u16) -> f32 {
+src/convert.rs:343:    let f32_bits = if exp == 0 {
+src/convert.rs:360:    f32::from_bits(f32_bits)
+src/lib.rs:6:pub use config::Chronos2Config;
+src/infer/rope.rs:21:        let inv_freq: Vec<f32> = (0..half)
+src/infer/rope.rs:22:            .map(|i| 1.0 / theta.powf(2.0 * i as f64 / head_dim as f64) as f32)
+src/infer/rope.rs:27:        let positions: Vec<f32> = (0..max_seq).map(|p| p as f32).collect();
+src/infer/rope.rs:39:        let cos = emb.cos()?.to_dtype(DType::F32)?;
+src/infer/rope.rs:40:        let sin = emb.sin()?.to_dtype(DType::F32)?;
+src/infer/rope.rs:51:        let x = x.to_dtype(DType::F32)?;
+src/infer/mod.rs:1://! Chronos-2 inference engine.
+src/infer/mod.rs:16:use candle_core::quantized::gguf_file;
+src/infer/mod.rs:22:use crate::config::Chronos2Config;
+src/infer/mod.rs:40:    quantiles: Vec<f32>,
+src/infer/mod.rs:47:/// `Chronos2Config` already resolved every default (via serde) or failed to parse if a
+src/infer/mod.rs:50:impl From<&Chronos2Config> for InferConfig {
+src/infer/mod.rs:51:    fn from(c2: &Chronos2Config) -> Self {
+src/infer/mod.rs:79:    pub fn quantiles(&self) -> &[f32] { &self.quantiles }
+src/infer/mod.rs:91:/// use zsfm_chronos::{Chronos2Config, ChronosModel};
+src/infer/mod.rs:94:/// let c2 = Chronos2Config::from_json(&std::fs::read_to_string("config.json")?)?;
+src/infer/mod.rs:113:    pub fn config_from(mut self, c2: &Chronos2Config) -> Self {
+src/infer/mod.rs:186:    zsfm_nn::load_tensor(content, reader, name, device, DType::F32)
+src/infer/mod.rs:238:    pub fn load(gguf_path: &Path, config: InferConfig) -> Result<Self> {
+src/infer/mod.rs:292:    pub fn forecast(&self, context: &[f32], prediction_length: usize) -> Result<Vec<Vec<f32>>> {
+src/infer/mod.rs:311:            -((n_ctx_patches * ps) as f32), 0.0,  // time enc: [-n*ps, ..., -1] / scale
+src/infer/mod.rs:312:            cfg.time_encoding_scale as f32,
+src/infer/mod.rs:320:            cfg.time_encoding_scale as f32,
+src/infer/mod.rs:371:        let data = quantile_raw.to_vec2::<f32>()?;
+src/infer/mod.rs:372:        let mut result = vec![vec![0.0f32; prediction_length]; n_quantiles];
+src/infer/mod.rs:377:                result[q][t] = (v as f32) * scale + loc;
+src/infer/mod.rs:529:fn instance_norm(x: &[f32], use_arcsinh: bool) -> (Vec<f32>, f32, f32) {
+src/infer/mod.rs:534:    let scale = (var.sqrt() as f32).max(1e-5);
+src/infer/mod.rs:536:    let mut out: Vec<f32> = x.iter().map(|&v| (v as f64 - loc) as f32 / scale).collect();
+src/infer/mod.rs:539:            *v = (*v as f64).asinh() as f32;
+src/infer/mod.rs:542:    (out, loc as f32, scale)
+src/infer/mod.rs:550:fn pad_for_patching(x: &[f32], patch_size: usize) -> Vec<f32> {
+src/infer/mod.rs:556:        let mut out = vec![f32::NAN; pad_len];
+src/infer/mod.rs:569:    padded: &[f32],
+src/infer/mod.rs:573:    time_start: f32,
+src/infer/mod.rs:574:    _time_end: f32,
+src/infer/mod.rs:575:    time_scale: f32,
+src/infer/mod.rs:577:) -> Vec<f32> {
+src/infer/mod.rs:579:    let mut out = vec![0.0f32; n_patches * feature_dim];
+src/infer/mod.rs:587:            let global_t = time_start + t as f32;
+src/infer/mod.rs:608:    time_start: f32,
+src/infer/mod.rs:609:    time_scale: f32,
+src/infer/mod.rs:610:) -> Vec<f32> {
+src/infer/mod.rs:612:    let mut out = vec![0.0f32; n_patches * feature_dim];
+src/infer/mod.rs:618:            let global_t = time_start + (offset + i) as f32;
+src/infer/mod.rs:637:    /// Chronos-2's `forecast()` is univariate-only; `context`/`mask` must carry exactly one
+src/infer/mod.rs:641:        context: &[Vec<f32>],

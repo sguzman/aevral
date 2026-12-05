@@ -1,0 +1,2 @@
+src/error.rs:13:    InvalidSafetensors(String),
+src/error.rs:50:            Self::InvalidSafetensors(msg) => write!(f, "Invalid safetensors file: {msg}"),
