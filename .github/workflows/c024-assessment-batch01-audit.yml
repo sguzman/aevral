@@ -1,0 +1,54 @@
+name: C024 independent assessment batch 01 audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-assessment-batch01-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify archive provenance and independently score paired predictions
+        run: |
+          set -euo pipefail
+          out=results/C024/p03/assessment-batch01-audit
+          mkdir -p "$out" extracted
+          cp results/C024/p03/assessment-batch01-artifacts.csv "$out/artifacts.csv"
+          test "$(wc -l < "$out/artifacts.csv")" -eq 33
+          test "$(tail -n +2 "$out/artifacts.csv" | cut -d, -f3 | sort -u | wc -l)" -eq 32
+          revision=7d979199471b962e2821d1ac9c4ddd037077a826
+          git worktree add --detach protocol-check "$revision"
+          while IFS=, read -r run artifact name digest; do
+            test "$run" = 47521066903
+            [[ "$name" =~ ^c024-assessment-2025-42-(KSEA|KORD)-(MC-C|PT-C|MB-C|SD-C|MM-C|TM-B|incumbent|E08-L|E08-R|E08-M|dense-B|dense-C|ridge-B|ridge-C|persistence|daily)$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir -p "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "extracted/$name/code-sha.txt")" = "$revision"
+            (cd protocol-check && sha256sum -c "../extracted/$name/protocol.sha256")
+          done < <(tail -n +2 "$out/artifacts.csv")
+          git worktree remove protocol-check
+          cargo build --locked --release --bin c024_assessment_audit
+          for id in KSEA KORD; do
+            target/release/c024_assessment_audit extracted "$id" 2025 "results/C024/assessment-probe/$id-2025.log" 42 > "$out/$id.csv"
+            test "$(wc -l < "$out/$id.csv")" -eq 2001
+          done
+          { head -n1 "$out/KSEA.csv"; tail -n+2 "$out/KSEA.csv"; tail -n+2 "$out/KORD.csv"; } > "$out/metrics.csv"
+          test "$(wc -l < "$out/metrics.csv")" -eq 4001
+          (cd "$out" && sha256sum artifacts.csv KSEA.csv KORD.csv metrics.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independently verified first 2025 assessment metrics"
+          git pull --rebase origin main
+          git push origin HEAD:main
