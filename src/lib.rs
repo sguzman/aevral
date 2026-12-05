@@ -154,3 +154,4 @@ pub mod c024_moderntcn;
 pub mod c024_s4d;
 pub mod c024_mamba;
 pub mod c024_stack;
+pub mod c024_bootstrap;
