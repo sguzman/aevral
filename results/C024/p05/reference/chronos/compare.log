@@ -1,0 +1,3 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+`torch_dtype` is deprecated! Use `dtype` instead!
+count=1008 max_abs=7.6298027345e-06 mean_abs=9.97297085216e-07
