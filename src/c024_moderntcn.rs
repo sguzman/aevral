@@ -129,7 +129,15 @@ use std::time::{Duration,Instant};
 pub struct ModernTcnAdapter{model:ModernTcn,cutoff:i64,scale:TargetScale}
 impl ModernTcnAdapter{
  pub fn fit(recipe:Recipe,cutoff:i64,scale:TargetScale,rows:&[TrainRow],cfg:FitConfig)->Result<Self,String>{
-  if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin){return Err("invalid ModernTcn fit contract".into())}
+  Self::fit_inner(recipe,cutoff,scale,rows,cfg,false)
+ }
+ pub fn fit_pooled(recipe:Recipe,cutoff:i64,scale:TargetScale,rows:&[TrainRow],cfg:FitConfig,sites:&[&str])->Result<Self,String>{
+  crate::c024_model::validate_pooled(rows,sites)?;
+  if !matches!(recipe,Recipe::McC){return Err("recipe not authorized for P06 pooled training".into())}
+  Self::fit_inner(recipe,cutoff,scale,rows,cfg,true)
+ }
+ fn fit_inner(recipe:Recipe,cutoff:i64,scale:TargetScale,rows:&[TrainRow],cfg:FitConfig,pooled:bool)->Result<Self,String>{
+  if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||(!pooled&&rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin)){return Err("invalid ModernTcn fit contract".into())}
   let deadline=Instant::now()+cfg.time_limit;
   for r in rows{valid_input(recipe.track(),&r.input)?;if r.input.origin+1440>=cutoff||r.target.iter().any(|v|!v.is_finite()){return Err("invalid ModernTcn training row or cutoff".into())}}
   let mut model=ModernTcn::new(recipe,cfg.seed);let mut opt=crate::adam::Adam::new(model.parameters(),0.001);
