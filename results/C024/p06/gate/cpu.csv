@@ -1,0 +1,4 @@
+recipe,parameters,train_seconds,eval_seconds,projected_fit_2x,projected_total_2x,bytes,status
+MC-C,5876,0.096961925,0.018321432,74.467,99.547,47051,feasible
+PT-C,14472,0.168262341,0.017866178,129.225,153.683,115819,feasible
+dense-C,109400,0.559426158,0.013722251,429.639,448.424,875259,feasible
