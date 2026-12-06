@@ -40,7 +40,10 @@ jobs:
           set -euo pipefail
           cargo build --locked --release --bin c024_transfer
           (cd results/C024/p06/gate && sha256sum -c EVIDENCE.sha256)
-          test "$(grep -c ',feasible          mkdir -p paths evidence
+          test "$(grep -c ',feasible$' results/C024/p06/gate/cpu.csv)" -eq 3
+          test "$(grep -c ',verified$' results/C024/p06/gate/reuse.csv)" -eq 48
+          grep -q 'Continuation authorization' campaigns/024-multicity-exotics/P06.md
+          mkdir -p paths evidence
           (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
           IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
@@ -93,113 +96,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: c024-p06-${{ matrix.year }}-${{ matrix.scope }}-${{ matrix.recipe }}
-          path: evidence/
-          if-no-files-found: error
-          retention-days: 90
- results/C024/p06/gate/cpu.csv)" -eq 3
-          test "$(grep -c ',verified          mkdir -p paths evidence
-          (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
-          IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
-          echo "$digest  extension.zip" | sha256sum -c -
-          unzip -q extension.zip -d extension
-          (cd extension/snapshot && cmp SHA256SUMS ../../results/C024/acquisition/source.sha256 && sha256sum -c SHA256SUMS && cmp inventory.csv ../../results/C024/acquisition/inventory.csv)
-          (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
-          (cd data/raw/lax && sha256sum -c ../../../results/C018/snapshot.sha256)
-          for ID in KDEN KLAX KLGA KMIA KORD KPHX KSEA PHNL NZAA WSSS; do
-            files=()
-            case "$ID" in
-              KSEA)
-                for y in $(seq 2015 2026); do files+=("data/raw/ksea/SEA-$y.csv"); done;;
-              KLAX)
-                for y in $(seq 2015 2025); do files+=("data/raw/lax/LAX-$y-01-01-$((y+1))-01-01.csv"); done
-                files+=("extension/snapshot/KLAX/LAX-2026.csv");;
-              KLGA|KMIA|KDEN)
-                provider="${ID#K}"
-                for y in $(seq 2015 2026); do files+=("extension/snapshot/$ID/$provider-$y.csv"); done;;
-              KORD|KPHX|PHNL|NZAA|WSSS)
-                IFS=, read -r station provider artifact digest rest < <(grep "^$ID," campaigns/019-global-pilot/cohort-lock.csv)
-                test "$station" = "$ID"
-                mkdir -p "original/$ID"
-                gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$ID.zip"
-                echo "$digest  $ID.zip" | sha256sum -c -
-                unzip -q "$ID.zip" -d "original/$ID"
-                (cd "original/$ID" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
-                cmp "original/$ID/SHA256SUMS" "results/C019/coverage/$ID/SHA256SUMS"
-                for y in $(seq 2015 2025); do files+=("original/$ID/$provider-$y.csv"); done
-                files+=("extension/snapshot/$ID/$provider-2026.csv");;
-            esac
-            test "${#files[@]}" -eq 12
-            for f in "${files[@]}"; do test -s "$f"; done
-            printf '%s\n' "${files[@]}" > "paths/$ID.paths"
-          done
-          for year in 2024 2025; do
-            for scope in pooled NZAA WSSS; do
-              key="$year-$scope"
-              /usr/bin/time -v -o "evidence/$key-resources.txt" target/release/c024_transfer preflight "$year" dense-C "$scope" paths "evidence/$key" unused
-              test -s "evidence/$key/cohort.log"
-            done
-          done
-          git rev-parse HEAD > evidence/code-sha.txt
-          sha256sum campaigns/024-multicity-exotics/P06.md campaigns/024-multicity-exotics/P06-matrix.csv src/bin/c024_transfer.rs src/c024_features.rs src/c024_model.rs src/c024_moderntcn.rs src/c024_transformer_model.rs > evidence/protocol.sha256
-          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: c024-p06-transfer-prefit
-          path: evidence/
-          if-no-files-found: error
-          retention-days: 90
- results/C024/p06/gate/reuse.csv)" -eq 48
-          grep -q 'Continuation authorization' campaigns/024-multicity-exotics/P06.md
-          mkdir -p paths evidence
-          (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
-          IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
-          echo "$digest  extension.zip" | sha256sum -c -
-          unzip -q extension.zip -d extension
-          (cd extension/snapshot && cmp SHA256SUMS ../../results/C024/acquisition/source.sha256 && sha256sum -c SHA256SUMS && cmp inventory.csv ../../results/C024/acquisition/inventory.csv)
-          (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
-          (cd data/raw/lax && sha256sum -c ../../../results/C018/snapshot.sha256)
-          for ID in KDEN KLAX KLGA KMIA KORD KPHX KSEA PHNL NZAA WSSS; do
-            files=()
-            case "$ID" in
-              KSEA)
-                for y in $(seq 2015 2026); do files+=("data/raw/ksea/SEA-$y.csv"); done;;
-              KLAX)
-                for y in $(seq 2015 2025); do files+=("data/raw/lax/LAX-$y-01-01-$((y+1))-01-01.csv"); done
-                files+=("extension/snapshot/KLAX/LAX-2026.csv");;
-              KLGA|KMIA|KDEN)
-                provider="${ID#K}"
-                for y in $(seq 2015 2026); do files+=("extension/snapshot/$ID/$provider-$y.csv"); done;;
-              KORD|KPHX|PHNL|NZAA|WSSS)
-                IFS=, read -r station provider artifact digest rest < <(grep "^$ID," campaigns/019-global-pilot/cohort-lock.csv)
-                test "$station" = "$ID"
-                mkdir -p "original/$ID"
-                gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$ID.zip"
-                echo "$digest  $ID.zip" | sha256sum -c -
-                unzip -q "$ID.zip" -d "original/$ID"
-                (cd "original/$ID" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
-                cmp "original/$ID/SHA256SUMS" "results/C019/coverage/$ID/SHA256SUMS"
-                for y in $(seq 2015 2025); do files+=("original/$ID/$provider-$y.csv"); done
-                files+=("extension/snapshot/$ID/$provider-2026.csv");;
-            esac
-            test "${#files[@]}" -eq 12
-            for f in "${files[@]}"; do test -s "$f"; done
-            printf '%s\n' "${files[@]}" > "paths/$ID.paths"
-          done
-          for year in 2024 2025; do
-            for scope in pooled NZAA WSSS; do
-              key="$year-$scope"
-              /usr/bin/time -v -o "evidence/$key-resources.txt" target/release/c024_transfer preflight "$year" dense-C "$scope" paths "evidence/$key" unused
-              test -s "evidence/$key/cohort.log"
-            done
-          done
-          git rev-parse HEAD > evidence/code-sha.txt
-          sha256sum campaigns/024-multicity-exotics/P06.md campaigns/024-multicity-exotics/P06-matrix.csv src/bin/c024_transfer.rs src/c024_features.rs src/c024_model.rs src/c024_moderntcn.rs src/c024_transformer_model.rs > evidence/protocol.sha256
-          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: c024-p06-transfer-prefit
           path: evidence/
           if-no-files-found: error
           retention-days: 90
