@@ -32,11 +32,28 @@ pub(crate) fn valid_input(track:Track,x:&Input)->Result<(),String>{
 }
 #[derive(Clone,Copy,Debug)]
 pub struct FitConfig{pub seed:u64,pub epochs:usize,pub time_limit:Duration}
+/// P06 pooled identity: core sites only, equal sample counts, actual UTC origins unchanged.
+pub const CORE_SITES:[&str;8]=["KDEN","KLAX","KLGA","KMIA","KORD","KPHX","KSEA","PHNL"];
+pub(crate) fn validate_pooled(rows:&[TrainRow],sites:&[&str])->Result<(),String>{
+ if rows.len()!=sites.len()||rows.is_empty()||rows.len()%8!=0||rows.len()>8192{return Err("invalid pooled count".into())}
+ let n=rows.len()/8;
+ for (i,site) in CORE_SITES.iter().enumerate(){
+  let range=i*n..(i+1)*n;
+  if sites[range.clone()].iter().any(|s|s!=site)||rows[range].windows(2).any(|w|w[0].input.origin>=w[1].input.origin){return Err("invalid pooled site/origin identity".into())}
+ }
+ Ok(())
+}
 pub struct DenseControl{track:Track,cutoff:i64,scale:TargetScale,model:Dense}
 impl DenseControl{
  fn dims(track:Track)->[usize;3]{[track.width(),64,LEADS]}
  pub fn fit(track:Track,cutoff:i64,scale:TargetScale,rows:&[TrainRow],cfg:FitConfig)->Result<Self,String>{
-  if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin){return Err("invalid fit contract".into())}
+  Self::fit_inner(track,cutoff,scale,rows,cfg,false)
+ }
+ pub fn fit_pooled(track:Track,cutoff:i64,scale:TargetScale,rows:&[TrainRow],sites:&[&str],cfg:FitConfig)->Result<Self,String>{
+  validate_pooled(rows,sites)?;if track!=Track::C{return Err("P06 requires track C".into())}Self::fit_inner(track,cutoff,scale,rows,cfg,true)
+ }
+ fn fit_inner(track:Track,cutoff:i64,scale:TargetScale,rows:&[TrainRow],cfg:FitConfig,pooled:bool)->Result<Self,String>{
+  if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||(!pooled&&rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin)){return Err("invalid fit contract".into())}
   let deadline=Instant::now()+cfg.time_limit;
   for r in rows{valid_input(track,&r.input)?;if r.input.origin+1440>=cutoff||r.target.iter().any(|v|!v.is_finite()){return Err("invalid training row or cutoff".into())}}
   let mut model=Dense::new(&Self::dims(track),cfg.seed);
@@ -98,3 +115,6 @@ mod tests{
   f.support.as_mut().unwrap()[0][1]=3.;assert!(f.validate().is_err());
  }
 }
+
+#[cfg(test)]
+#[test]fn pooled_identity_contract(){let rows:Vec<_>=(0..8).map(|_|TrainRow{input:Input{origin:60,values:vec![0.;Track::C.width()]},target:[0.;24]}).collect();assert!(validate_pooled(&rows,&CORE_SITES).is_ok());let mut sites=CORE_SITES;sites[7]="NZAA";assert!(validate_pooled(&rows,&sites).is_err());let cfg=FitConfig{seed:42,epochs:1,time_limit:Duration::from_secs(30)};let scale=TargetScale::new(0.,1.).unwrap();assert!(DenseControl::fit(Track::C,6000,scale,&rows,cfg).is_err());assert!(DenseControl::fit_pooled(Track::C,6000,scale,&rows,&CORE_SITES,cfg).is_ok());assert!(DenseControl::fit_pooled(Track::C,1500,scale,&rows,&CORE_SITES,cfg).is_err());}
