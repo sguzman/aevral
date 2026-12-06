@@ -1,0 +1,46 @@
+name: C024 P05 shared Chronos checkpoint
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-chronos-shared.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      RAYON_NUM_THREADS: 2
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build verified adapter before acquisition
+        run: |
+          set -euo pipefail
+          (cd results/C024/p05/probe-build && sha256sum -c EVIDENCE.sha256)
+          mkdir -p work/src checkpoint
+          cp results/C024/p05/probe-build/chronos.toml work/Cargo.toml
+          cp results/C024/p05/probe-build/chronos.lock work/Cargo.lock
+          cp scripts/c024-foundation-probe.rs work/src/main.rs
+          (cd work && CARGO_NET_RETRY=0 cargo build --locked --release --features chronos)
+      - name: Acquire once, verify and retain converted checkpoint
+        run: |
+          set -euo pipefail
+          cp results/C024/p05/metadata/chronos-config.json checkpoint/config.json
+          curl -fsSL --max-time 300 --max-filesize 477930472 https://huggingface.co/amazon/chronos-2/resolve/29ec3766d36d6f73f0696f85560a422f50e8498c/model.safetensors -o work/model.safetensors
+          test "$(stat -c %s work/model.safetensors)" -eq 477930472
+          echo 'ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42  work/model.safetensors' | sha256sum -c - | tee checkpoint/source-verification.txt
+          /usr/bin/time -v -o checkpoint/resources.txt timeout 300 work/target/release/runtime-probe checkpoint/config.json work/model.safetensors checkpoint/model.gguf > checkpoint/synthetic.csv 2> checkpoint/inference.log
+          echo 'd7a3828159cc0453b91cd27184aca2e56fa60dfcc99670c4a049648cf4747c79  checkpoint/model.gguf' | sha256sum -c -
+          test "$(( $(stat -c %s work/model.safetensors) + $(stat -c %s checkpoint/model.gguf) ))" -le 2000000000
+          rm work/model.safetensors
+          git rev-parse HEAD > checkpoint/code-sha.txt
+          printf '%s\n' 'Source: amazon/chronos-2 revision 29ec3766d36d6f73f0696f85560a422f50e8498c; Apache-2.0; F32 GGUF conversion by zsfm-chronos 0.2.2; original model card in repository.' > checkpoint/PROVENANCE.txt
+          (cd checkpoint && sha256sum * > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-p05-chronos-shared-f32
+          path: checkpoint/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
