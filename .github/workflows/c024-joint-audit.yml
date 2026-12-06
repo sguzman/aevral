@@ -1,0 +1,69 @@
+name: C024 P08 independent archived score audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-joint-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify archives and independently aggregate joint scores
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C024/p08/audit
+          mkdir -p "$out" extracted
+          cargo build --locked --release --bin c024_joint_audit
+          cp results/C024/p08/assessment-artifacts.csv "$out/artifacts.csv"
+          test "$(wc -l < "$out/artifacts.csv")" -eq 17
+          test "$(cut -d, -f3 "$out/artifacts.csv" | sort -u | wc -l)" -eq 17
+          revision=b07bc04b7647079f8c1aa7780d86832bdb70fc62
+          git worktree add --detach protocol-check "$revision"
+          while IFS=, read -r run artifact name digest; do
+            test "$run" = 47707028273
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            dir="extracted/$name"
+            mkdir "$dir"
+            unzip -q artifact.zip -d "$dir"
+            (cd "$dir" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "$dir/code-sha.txt")" = "$revision"
+            (cd protocol-check && sha256sum -c "../$dir/protocol.sha256")
+            rest="${name#c024-p08-}"
+            year="${rest%%-*}"
+            id="${rest#*-}"
+            grep -qx "station=$id" "$dir/output/metadata.txt"
+            grep -qx "year=$year" "$dir/output/metadata.txt"
+            n=$(sed -n 's/^eval_origins=//p' "$dir/output/metadata.txt")
+            test "$n" -gt 0
+            test "$(wc -l < "$dir/output/scores.csv")" -eq "$((n*8+1))"
+            test "$(stat -c%s "$dir/output/gaussian.bin")" -eq 9216
+            target/release/c024_joint_audit "$dir/output/scores.csv" "$id" "$year" > "$out/$name.csv"
+            test "$(wc -l < "$out/$name.csv")" -eq 9
+            awk -F, -v n="$n" 'NR>1 && $5!=n {exit 1}' "$out/$name.csv"
+            cp "$dir/output/metadata.txt" "$out/$name-metadata.txt"
+            cp "$dir/resources.txt" "$out/$name-resources.txt"
+            sha256sum "$dir/output/gaussian.bin" >> "$out/gaussian-hashes.txt"
+          done < <(tail -n+2 "$out/artifacts.csv")
+          git worktree remove protocol-check
+          first=1
+          for file in "$out"/c024-p08-*.csv; do
+            if [[ "$first" == 1 ]]; then cat "$file"; first=0; else tail -n+2 "$file"; fi
+          done > "$out/overall.csv"
+          test "$(wc -l < "$out/overall.csv")" -eq 129
+          (cd "$out" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independent P08 score aggregation and integrity audit"
+          git pull --rebase origin main
+          git push origin HEAD:main
