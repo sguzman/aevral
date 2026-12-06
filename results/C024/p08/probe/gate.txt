@@ -1,0 +1,2 @@
+combined_projected_seconds=37.8648
+gate=eligible
