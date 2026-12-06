@@ -1,0 +1,87 @@
+name: C024 P05 corrected missing-temperature coverage
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-coverage-v2.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        station: [KSEA, KORD, KDEN, KMIA, KLAX, KPHX]
+    env:
+      ID: ${{ matrix.station }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KLAX'
+        with:
+          path: data/raw/lax
+          key: lax-routine-utc-2000-2025-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Recover locked sources and measure context availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd results/C024/assessment-probe && sha256sum -c EVIDENCE.sha256)
+          for cal in p13-2026 stack-2026; do
+            (cd "results/C024/p07/$cal" && sha256sum -c EVIDENCE.sha256)
+          done
+          test -s campaigns/024-multicity-exotics/ASSESSMENT-2026-READY.md
+          files=()
+          (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
+          echo "$digest  extension.zip" | sha256sum -c -
+          unzip -q extension.zip -d extension
+          (cd extension/snapshot && cmp SHA256SUMS ../../results/C024/acquisition/source.sha256 && sha256sum -c SHA256SUMS && cmp inventory.csv ../../results/C024/acquisition/inventory.csv)
+          case "$ID" in
+            KSEA)
+              (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+              for y in $(seq 2015 2026); do files+=("data/raw/ksea/SEA-$y.csv"); done;;
+            KLAX)
+              (cd data/raw/lax && sha256sum -c ../../../results/C018/snapshot.sha256)
+              for y in $(seq 2015 2025); do files+=("data/raw/lax/LAX-$y-01-01-$((y+1))-01-01.csv"); done
+              files+=("extension/snapshot/KLAX/LAX-2026.csv");;
+            KLGA|KMIA|KDEN)
+              provider="${ID#K}"
+              for y in $(seq 2015 2026); do files+=("extension/snapshot/$ID/$provider-$y.csv"); done;;
+            KORD|KPHX|PHNL)
+              IFS=, read -r station provider artifact digest rest < <(grep "^$ID," campaigns/019-global-pilot/cohort-lock.csv)
+              test "$station" = "$ID"
+              mkdir -p "original/$ID"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$ID.zip"
+              echo "$digest  $ID.zip" | sha256sum -c -
+              unzip -q "$ID.zip" -d "original/$ID"
+              (cd "original/$ID" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+              cmp "original/$ID/SHA256SUMS" "results/C019/coverage/$ID/SHA256SUMS"
+              for y in $(seq 2015 2025); do files+=("original/$ID/$provider-$y.csv"); done
+              files+=("extension/snapshot/$ID/$provider-2026.csv");;
+            *) exit 1;;
+          esac
+          cargo build --locked --release --bin c024_foundation_coverage_v2
+          mkdir -p evidence
+          for year in 2025 2026; do
+            /usr/bin/time -v -o "evidence/$year-resources.txt" target/release/c024_foundation_coverage_v2 "$ID" "$year" "results/C024/assessment-probe/$ID-$year.log" "${files[@]}" > "evidence/$year.csv"
+          done
+          git rev-parse HEAD > evidence/code-sha.txt
+          (cd evidence && sha256sum *.csv *.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-p05-coverage-v2-${{ matrix.station }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
