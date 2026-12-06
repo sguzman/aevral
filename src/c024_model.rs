@@ -14,6 +14,21 @@ impl TargetScale{
  pub fn values(self)->(f64,f64){(self.mean,self.sd)}
  pub fn normalize(self,y:[f64;LEADS])->Result<[f64;LEADS],String>{let a=y.map(|v|(v-self.mean)/self.sd);if a.iter().any(|v|!v.is_finite()){return Err("invalid target".into())}Ok(a)}
 }
+/// P06 target moments in deterministic core-site / origin / lead order.
+pub fn pooled_target_scale(cutoff:i64,sites:&[(&str,&[(i64,[f64;LEADS])])])->Result<TargetScale,String>{
+ if sites.len()!=8||cutoff<=0||cutoff%60!=0{return Err("invalid pooled target scale contract".into())}
+ let n=sites[0].1.len();if n==0||n>1024{return Err("invalid target sample count".into())}
+ let(mut count,mut mean,mut m2)=(0usize,0f64,0f64);
+ for(i,(site,rows))in sites.iter().enumerate(){
+  if *site!=CORE_SITES[i]||rows.len()!=n||rows.windows(2).any(|w|w[0].0>=w[1].0){return Err("invalid pooled target identity".into())}
+  for(o,y)in *rows{
+   if *o<0||*o%60!=0||o.checked_add(1440).ok_or("origin overflow")?>=cutoff{return Err("pooled targets cross cutoff".into())}
+   for &v in y{if !v.is_finite(){return Err("nonfinite pooled target".into())}count+=1;let d=v-mean;mean+=d/count as f64;m2+=d*(v-mean);}
+  }
+ }
+ if !m2.is_finite(){return Err("nonfinite pooled target moment".into())}
+ TargetScale::new(mean,if m2<=0.{1.}else{(m2/count as f64).sqrt()})
+}
 pub struct Forecast{pub point:[f64;LEADS],pub support:Option<[[f64;SUPPORT];LEADS]>}
 impl Forecast{
  pub fn validate(&self)->Result<(),String>{
@@ -118,3 +133,6 @@ mod tests{
 
 #[cfg(test)]
 #[test]fn pooled_identity_contract(){let rows:Vec<_>=(0..8).map(|_|TrainRow{input:Input{origin:60,values:vec![0.;Track::C.width()]},target:[0.;24]}).collect();assert!(validate_pooled(&rows,&CORE_SITES).is_ok());let mut sites=CORE_SITES;sites[7]="NZAA";assert!(validate_pooled(&rows,&sites).is_err());let cfg=FitConfig{seed:42,epochs:1,time_limit:Duration::from_secs(30)};let scale=TargetScale::new(0.,1.).unwrap();assert!(DenseControl::fit(Track::C,6000,scale,&rows,cfg).is_err());assert!(DenseControl::fit_pooled(Track::C,6000,scale,&rows,&CORE_SITES,cfg).is_ok());assert!(DenseControl::fit_pooled(Track::C,1500,scale,&rows,&CORE_SITES,cfg).is_err());}
+
+#[cfg(test)]
+#[test]fn pooled_target_moments(){let data:Vec<_>=(0..8).map(|i|vec![(60,[i as f64;24])]).collect();let sites:Vec<_>=CORE_SITES.iter().zip(&data).map(|(id,r)|(*id,r.as_slice())).collect();let s=pooled_target_scale(6000,&sites).unwrap();assert!((s.values().0-3.5).abs()<1e-12);assert!((s.values().1-5.25f64.sqrt()).abs()<1e-12);assert!(pooled_target_scale(1500,&sites).is_err());let mut bad=sites.clone();bad[0].0="WSSS";assert!(pooled_target_scale(6000,&bad).is_err());}
