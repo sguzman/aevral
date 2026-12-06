@@ -1,0 +1,71 @@
+name: C024 P08 no-refit replay audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-joint-replay.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  trajectory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        year: [2025, 2026]
+        station: [KDEN, KLAX, KLGA, KMIA, KORD, KPHX, KSEA, PHNL]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      YEAR: ${{ matrix.year }}
+      ID: ${{ matrix.station }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover immutable inputs and execute frozen joint recipes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p members ensemble evidence
+          (cd results/C024/p08/probe && sha256sum -c EVIDENCE.sha256)
+          grep -qx 'gate=eligible' results/C024/p08/probe/gate.txt
+          (cd "results/C024/p07/p13-$YEAR" && sha256sum -c EVIDENCE.sha256)
+          awk -F, -v s="$ID" -v y="$YEAR" 'NR>1 && $1==s && (($5 !~ /ensemble/ && $2<=y && ($5 !~ /TM-B$/ || $2==y)) || ($5 ~ /ensemble/ && $2==y))' results/C024/p08/input-artifacts.csv > evidence/inputs.csv
+          expected=14
+          if [[ "$YEAR" == 2026 ]]; then expected=18; fi
+          test "$(wc -l < evidence/inputs.csv)" -eq "$expected"
+          test "$(cut -d, -f5 evidence/inputs.csv | sort -u | wc -l)" -eq "$expected"
+          while IFS=, read -r station year run artifact name digest; do
+            test "$station" = "$ID"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            if [[ "$name" == c024-ensemble-* ]]; then
+              dir="ensemble"
+            else
+              dir="members/$name"
+            fi
+            mkdir -p "$dir"
+            unzip -q artifact.zip -d "$dir"
+            (cd "$dir" && sha256sum -c EVIDENCE.sha256)
+          done < evidence/inputs.csv
+          cargo build --locked --release --bin c024_joint_replay
+          IFS=, read -r run artifact name digest < <(awk -F, -v n="c024-p08-$YEAR-$ID" '$3==n' results/C024/p08/assessment-artifacts.csv)
+          test "$run" = 47707028273
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > archived.zip
+          echo "$digest  archived.zip" | sha256sum -c -
+          unzip -q archived.zip -d archived
+          (cd archived && sha256sum -c EVIDENCE.sha256)
+          cmp evidence/inputs.csv archived/inputs.csv
+          /usr/bin/time -v -o evidence/resources.txt target/release/c024_joint_replay members results/C024/p07 ensemble/output "$YEAR" "$ID" archived/output > evidence/replay.csv
+          test "$(wc -l < evidence/replay.csv)" -eq 2
+          grep -q ',pass$' evidence/replay.csv
+          git rev-parse HEAD > evidence/code-sha.txt
+          rustc -Vv > evidence/compiler.txt
+          sha256sum campaigns/024-multicity-exotics/P08.md campaigns/024-multicity-exotics/P08-matrix.csv results/C024/p08/input-artifacts.csv src/c024_joint.rs src/c024_joint_score.rs src/c024_joint_input.rs src/bin/c024_joint_run.rs src/bin/c024_joint_replay.rs results/C024/p08/assessment-artifacts.csv > evidence/protocol.sha256
+          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-p08-replay-${{ matrix.year }}-${{ matrix.station }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
