@@ -52,3 +52,52 @@ pub fn paths(s:&[[f64;N];H],r:&Ranks)->Result<[Vector;N],String>{
  #[test]fn covariance(){let v:Vec<Vector>=(0..N).map(|i|std::array::from_fn(|h|if h==2{0.}else if h==1{-(i as f64)}else{i as f64})).collect();let(r,l)=gaussian_fit(&v).unwrap();assert!((r[0][1]+0.9).abs()<1e-12);assert_eq!(r[0][2],0.);for i in 0..H{for j in 0..H{assert!(((0..H).map(|k|l[i][k]*l[j][k]).sum::<f64>()-r[i][j]).abs()<1e-12);}}assert!(paths(&[[0.;N];H],&gaussian(&l,&mut Rng(42)).unwrap()).is_ok());}
  #[test]fn historical_bounds(){assert!(historical(&[[0.;H];98],&mut Rng(42)).is_err());assert!(paths(&[[0.;N];H],&historical(&[[0.;H];N],&mut Rng(42)).unwrap()).is_ok());}
 }
+
+pub type AnalogFeatures=[f64;52];
+/// Prior issued forecasts only; the residual vectors are used only after neighbor selection.
+pub struct AnalogLibrary{origins:Vec<i64>,features:Vec<AnalogFeatures>,residuals:Vec<Vector>,mean:[f64;48],sd:[f64;48]}
+impl AnalogLibrary{
+ pub fn new(origins:Vec<i64>,raw:Vec<AnalogFeatures>,residuals:Vec<Vector>,cutoff:i64)->Result<Self,String>{
+ let n=origins.len();if n<N||raw.len()!=n||residuals.len()!=n||origins.windows(2).any(|w|w[0]>=w[1])||origins.iter().any(|&t|t<0||t%60!=0||t.checked_add(1440).map_or(true,|end|end>=cutoff))||raw.iter().flatten().chain(residuals.iter().flatten()).any(|x|!x.is_finite()){return Err("invalid analog library".into())}
+ let mean=std::array::from_fn(|h|raw.iter().map(|x|x[h]).sum::<f64>()/n as f64);
+ let sd=std::array::from_fn(|h|{let v=(raw.iter().map(|x|(x[h]-mean[h]).powi(2)).sum::<f64>()/n as f64).sqrt();if v==0.{1.}else{v}});
+ if mean.iter().chain(sd.iter()).any(|x|!x.is_finite()){return Err("invalid analog moments".into())}
+ let features=raw.iter().map(|v|Self::normalize(v,&mean,&sd)).collect();
+ Ok(Self{origins,features,residuals,mean,sd})
+ }
+ fn normalize(x:&AnalogFeatures,mean:&[f64;48],sd:&[f64;48])->AnalogFeatures{
+ std::array::from_fn(|h|if h<48{(x[h]-mean[h])/sd[h]}else{x[h]})
+ }
+ pub fn moments(&self)->(&[f64;48],&[f64;48]){(&self.mean,&self.sd)}
+ pub fn neighbors(&self,query:&AnalogFeatures)->Result<[usize;N],String>{
+ if query.iter().any(|x|!x.is_finite()){return Err("nonfinite issued analog query".into())}
+ let q=Self::normalize(query,&self.mean,&self.sd);
+ // A sorted fixed-size best list; exact early abandonment of nonnegative sums.
+ // Iterate chronologically, so equal distances keep the earlier origin.
+ let mut best:Vec<(f64,usize)>=Vec::with_capacity(N+1);
+ for (i,v) in self.features.iter().enumerate(){
+ let mut d=0.;let limit=if best.len()==N{best[N-1].0}else{f64::INFINITY};
+ for h in 0..52{let e=q[h]-v[h];d+=if h<48{e*e/24.}else{e*e};if d>limit{break;}}
+ if !d.is_finite(){return Err("nonfinite analog distance".into())}
+ if best.len()==N&&d>=limit{continue;}
+ let pos=best.partition_point(|&(a,j)|a<d||a==d&&self.origins[j]<self.origins[i]);
+ best.insert(pos,(d,i));if best.len()>N{best.pop();}
+ }
+ if best.len()!=N{return Err("incomplete analog search".into())}
+ Ok(std::array::from_fn(|i|best[i].1))
+ }
+ pub fn ranks(&self,query:&AnalogFeatures)->Result<Ranks,String>{let ids=self.neighbors(query)?;rank_paths(&std::array::from_fn(|i|self.residuals[ids[i]]))}
+}
+#[cfg(test)]mod analog_tests{
+ use super::*;
+ #[test]fn exhaustive_and_ties(){
+ let n=137;let times:Vec<_>=(0..n).map(|i|60*i as i64).collect();
+ let raw:Vec<AnalogFeatures>=(0..n).map(|i|std::array::from_fn(|h|if h<48{((i*17+h*13)%31)as f64}else{0.})).collect();
+ let lib=AnalogLibrary::new(times.clone(),raw.clone(),vec![[0.;H];n],20000).unwrap();
+ let query=raw[110];let q=AnalogLibrary::normalize(&query,&lib.mean,&lib.sd);
+ let mut expected:Vec<_>=(0..n).collect();let dist=|i:usize|lib.features[i].iter().zip(q).enumerate().map(|(h,(&x,y))|if h<48{(x-y).powi(2)/24.}else{(x-y).powi(2)}).sum::<f64>();
+ expected.sort_by(|&a,&b|dist(a).total_cmp(&dist(b)).then(a.cmp(&b)));assert_eq!(&lib.neighbors(&query).unwrap()[..],&expected[..N]);
+ let tied=AnalogLibrary::new(times.clone(),vec![[0.;52];n],vec![[0.;H];n],20000).unwrap();assert_eq!(tied.neighbors(&[0.;52]).unwrap(),std::array::from_fn(|i|i));
+ assert!(AnalogLibrary::new(times,raw,vec![[0.;H];n],1440).is_err());
+ }
+}
