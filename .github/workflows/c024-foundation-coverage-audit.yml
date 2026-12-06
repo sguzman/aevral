@@ -1,0 +1,53 @@
+name: C024 P05 coverage evidence audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-foundation-coverage-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify artifact and independently recompute eligibility
+        run: |
+          set -euo pipefail
+          out=results/C024/p05/coverage-audit
+          mkdir -p "$out"
+          echo 'station,year,history,base_eval,complete,possible,eligibility,projected_seconds_2x' > "$out/summary.csv"
+          while IFS=, read -r id run artifact digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$id.zip"
+            echo "$digest  $id.zip" | sha256sum -c -
+            unzip -q "$id.zip" -d "$id"
+            (cd "$id" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "$id/code-sha.txt")" = 1c34066d197f2f5f4e380beb2eee92e880091496
+            for year in 2025 2026; do
+              for h in 72 168; do
+                awk -F, -v id="$id" -v y="$year" -v h="$h" '
+                $1=="coverage" && $2==id && $3==y && $4==h {base=$5;n=$6;p=$7;status=$8; c++}
+                $1=="origin" && $2==id && $3==y && $4==h {if (seen[$5]++) exit 1; if(k && $5<=last) exit 1;last=$5;k++}
+                $1=="quarter" && $2==id && $3==y && $4==h {q++; if($6*2<$7) fail=1}
+                END {if(c!=1||q!=4||k!=n||n>base||p<base) exit 1; s=(n*10>=p*7&&!fail)?"eligible":"blocked";if(s!=status)exit 1;print id "," y "," h "," base "," n "," p "," s "," n*2*(h==72?0.042253778:0.048296521)}
+                ' "$id/$year.csv" >> "$out/summary.csv"
+                grep "^origin,$id,$year,$h," "$id/$year.csv" > "$out/$id-$year-$h-origins.csv"
+                cut -d, -f5 "$out/$id-$year-$h-origins.csv" > actual.txt
+                grep "^eval_origin,$id," "results/C024/assessment-probe/$id-$year.log" | cut -d, -f3 > expected.txt
+                test -z "$(comm -23 <(sort actual.txt) <(sort expected.txt))"
+              done
+            done
+          done < <(tail -n+2 results/C024/p05/coverage-artifacts.csv)
+          test "$(wc -l < "$out/summary.csv")" -eq 33
+          (cd "$out" && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independently audited P05 context coverage and cohort origins"
+          git pull --rebase origin main
+          git push origin HEAD:main
