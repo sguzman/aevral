@@ -1,0 +1,85 @@
+name: C024 P06 independent transfer assessment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-transfer-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify frozen predictions and calculate paired scores
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C024/p06/audit
+          mkdir -p "$out" extracted
+          (cd results/C024/p06/gate && sha256sum -c EVIDENCE.sha256)
+          cp results/C024/p06/{fit-artifacts,local-artifacts}.csv "$out/"
+          test "$(wc -l < "$out/fit-artifacts.csv")" -eq 19
+          test "$(wc -l < "$out/local-artifacts.csv")" -eq 49
+          echo name,model_sha256,fit_seconds,parameters > "$out/models.csv"
+          while IFS=, read -r run artifact name digest; do
+            test "$run" = 47696599607
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            dir="extracted/$name"
+            mkdir "$dir"
+            unzip -q artifact.zip -d "$dir"
+            (cd "$dir" && sha256sum -c EVIDENCE.sha256)
+            revision=c0ee2583a99ebeb49b40bff902bb073d3d99a48d
+            test "$(cat "$dir/code-sha.txt")" = "$revision"
+            git worktree add --detach protocol-check "$revision"
+            (cd protocol-check && sha256sum -c "../$dir/protocol.sha256")
+            git worktree remove protocol-check
+            rest="${name#c024-p06-}"
+            year="${rest%%-*}"
+            rest="${rest#*-}"
+            scope="${rest%%-*}"
+            recipe="${rest#*-}"
+            lock="results/C024/p06/gate/prefit/$year-$scope/cohort.log"
+            cmp "$lock" "$dir/output/cohort.log"
+            test -s "$dir/output/model.bin"
+            grep -qx "recipe=$recipe" "$dir/output/fit.txt"
+            grep -qx "scope=$scope" "$dir/output/fit.txt"
+            grep -qx "year=$year" "$dir/output/fit.txt"
+            echo "$name,$(sha256sum "$dir/output/model.bin" | cut -d' ' -f1),$(sed -n 's/^fit_seconds=//p' "$dir/output/fit.txt"),$(sed -n 's/^parameters=//p' "$dir/output/fit.txt")" >> "$out/models.csv"
+            if [[ "$scope" == pooled ]]; then ids="KDEN KLAX KLGA KMIA KORD KPHX KSEA PHNL NZAA WSSS"; else ids="$scope"; fi
+            for id in $ids; do
+              file="$dir/output/$id-predictions.csv"
+              cmp <(awk -F, '$2==1{print $1}' "$file") <(awk -F, -v id="$id" '$1=="eval_origin" && $2==id{print $3}' "$lock")
+            done
+          done < <(tail -n+2 "$out/fit-artifacts.csv")
+          while IFS=, read -r id year recipe run artifact digest phase; do
+            key="$id-$year-$recipe"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            dir="extracted/local-$key"
+            mkdir "$dir"
+            unzip -q artifact.zip -d "$dir"
+            (cd "$dir" && sha256sum -c EVIDENCE.sha256)
+            file=$(find "$dir" -name predictions.csv)
+            test -f "$file"
+            if [[ "$file" != "$dir/predictions.csv" ]]; then cp "$file" "$dir/predictions.csv"; fi
+            cmp <(awk -F, '$2==1{print $1}' "$dir/predictions.csv") <(awk -F, -v id="$id" '$1=="eval_origin" && $2==id{print $3}' "results/C024/p06/gate/prefit/$year-pooled/cohort.log")
+          done < <(tail -n+2 "$out/local-artifacts.csv")
+          cargo build --locked --release --bin c024_transfer_audit
+          target/release/c024_transfer_audit extracted > "$out/paired.csv"
+          test "$(wc -l < "$out/paired.csv")" -eq 1501
+          awk -F, 'NR==1 || $5==0' "$out/paired.csv" > "$out/overall.csv"
+          test "$(wc -l < "$out/overall.csv")" -eq 61
+          (cd "$out" && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independently paired P06 transfer scores"
+          git pull --rebase origin main
+          git push origin HEAD:main
