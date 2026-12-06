@@ -1,0 +1,82 @@
+name: C024 P06 independent reuse and CPU gate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-transfer-gate.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify comparator archives and benchmark pooled adapters
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C024/p06/gate
+          mkdir -p "$out" extracted
+          cargo build --locked --release --bin c024_transfer_probe
+          /usr/bin/time -v -o "$out/resources.txt" target/release/c024_transfer_probe > "$out/cpu.csv"
+          cat "$out/cpu.csv"
+          test "$(wc -l < "$out/cpu.csv")" -eq 4
+          cp results/C024/p06/local-artifacts.csv "$out/local-artifacts.csv"
+          test "$(wc -l < "$out/local-artifacts.csv")" -eq 49
+          IFS=, read -r run artifact digest < <(tail -n1 results/C024/p06/prefit-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > prefit.zip
+          echo "$digest  prefit.zip" | sha256sum -c -
+          unzip -q prefit.zip -d prefit
+          (cd prefit && sha256sum -c EVIDENCE.sha256)
+          test "$(cat prefit/code-sha.txt)" = 23c69bdf04366698bdf4340ddae04c5804c6144b
+          git worktree add --detach protocol-check 23c69bdf04366698bdf4340ddae04c5804c6144b
+          (cd protocol-check && sha256sum -c ../prefit/protocol.sha256)
+          git worktree remove protocol-check
+          echo station,year,recipe,rows,status > "$out/reuse.csv"
+          while IFS=, read -r id year recipe run artifact digest phase; do
+            key="$id-$year-$recipe"
+            case "$run" in
+              47173856416) revision=6891fbb36d4f45d84c3c6dde05ed5ccdee179537;;
+              47181553918) revision=8fd6b4c0bd603a72691b0c39af84835c9efe91fd;;
+              47254693834) revision=$(git rev-parse 0a2e816);;
+              47423596349) revision=5b5e9680c432dc827fc600a1100fcb2a6920f906;;
+              47521066903) revision=7d979199471b962e2821d1ac9c4ddd037077a826;;
+              47524083018) revision=41b54c1df858fcadc93f8cf988c69dd517f1ba10;;
+              *) exit 1;;
+            esac
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir "extracted/$key"
+            unzip -q artifact.zip -d "extracted/$key"
+            (cd "extracted/$key" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "extracted/$key/code-sha.txt")" = "$revision"
+            git worktree add --detach protocol-check "$revision"
+            (cd protocol-check && sha256sum -c "../extracted/$key/protocol.sha256")
+            git worktree remove protocol-check
+            if [[ "$year" == 2024 ]]; then gate=fold-probe; else gate=assessment-probe; fi
+            lock="results/C024/$gate/$id-$year.log"
+            (cd "results/C024/$gate" && sha256sum -c EVIDENCE.sha256) > /dev/null
+            cmp <(grep "^source,$id," "$lock") <(grep "^source,$id," "prefit/$year-pooled/cohort.log")
+            cmp <(grep "^eval_origin,$id," "$lock") <(grep "^eval_origin,$id," "prefit/$year-pooled/cohort.log")
+            file=$(find "extracted/$key" -name predictions.csv)
+            test -f "$file"
+            cmp <(awk -F, '$2==1{print $1}' "$file") <(awk -F, '$1=="eval_origin"{print $3}' "$lock")
+            expected=$(awk -F, '$1=="cohort"{print $5*24+1}' "$lock")
+            test "$(wc -l < "$file")" -eq "$expected"
+            echo "$id,$year,$recipe,$((expected-1)),verified" >> "$out/reuse.csv"
+            rm -rf "extracted/$key"
+          done < <(tail -n+2 "$out/local-artifacts.csv")
+          test "$(wc -l < "$out/reuse.csv")" -eq 49
+          cp -r prefit "$out/"
+          (cd "$out" && find . -type f ! -path './EVIDENCE.sha256' -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive transfer CPU and local comparator gate evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
