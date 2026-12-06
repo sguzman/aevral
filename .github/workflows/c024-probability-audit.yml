@@ -1,0 +1,60 @@
+name: C024 P09 independent marginal probability audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-probability-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  trajectory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        year: [2025, 2026]
+        station: [KDEN, KLAX, KLGA, KMIA, KORD, KPHX, KSEA, PHNL]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      YEAR: ${{ matrix.year }}
+      ID: ${{ matrix.station }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover frozen P13 inputs and independently rescore marginals
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p members ensemble evidence
+          (cd "results/C024/p07/p13-$YEAR" && sha256sum -c EVIDENCE.sha256)
+          awk -F, -v s="$ID" -v y="$YEAR" 'NR>1 && $1==s && $2==y' results/C024/p08/input-artifacts.csv > evidence/inputs.csv
+          test "$(wc -l < evidence/inputs.csv)" -eq 6
+          test "$(cut -d, -f5 evidence/inputs.csv | sort -u | wc -l)" -eq 6
+          while IFS=, read -r station year run artifact name digest; do
+            test "$station" = "$ID"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            if [[ "$name" == c024-ensemble-* ]]; then
+              dir="ensemble"
+            else
+              dir="members/$name"
+            fi
+            mkdir -p "$dir"
+            unzip -q artifact.zip -d "$dir"
+            (cd "$dir" && sha256sum -c EVIDENCE.sha256)
+          done < evidence/inputs.csv
+          cargo test --locked --bin c024_probability_audit
+          cargo build --locked --release --bin c024_probability_audit
+          /usr/bin/time -v -o evidence/resources.txt target/release/c024_probability_audit members results/C024/p07 ensemble/output "$YEAR" "$ID" > evidence/probability.csv
+          test "$(wc -l < evidence/probability.csv)" -eq 26
+          git rev-parse HEAD > evidence/code-sha.txt
+          rustc -Vv > evidence/compiler.txt
+          sha256sum campaigns/024-multicity-exotics/P09.md results/C024/p08/input-artifacts.csv src/c024_joint_input.rs src/bin/c024_probability_audit.rs > evidence/protocol.sha256
+          (cd evidence && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-p09-probability-${{ matrix.year }}-${{ matrix.station }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
