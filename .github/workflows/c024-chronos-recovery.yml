@@ -1,0 +1,148 @@
+name: C024 P05 corrected Chronos recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-chronos-recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify both executables before matrix fanout
+        run: |
+          set -euo pipefail
+          cargo check --locked --bin c024_foundation_export_v2
+          mkdir -p work/src
+          cp results/C024/p05/probe-build/chronos.toml work/Cargo.toml
+          cp results/C024/p05/probe-build/chronos.lock work/Cargo.lock
+          cp scripts/c024-chronos-historical.rs work/src/main.rs
+          (cd work && CARGO_NET_RETRY=0 cargo check --locked --features chronos)
+  inference:
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - station: KSEA
+            year: 2025
+            history: 168
+          - station: KORD
+            year: 2026
+            history: 168
+          - station: KMIA
+            year: 2025
+            history: 168
+          - station: KMIA
+            year: 2026
+            history: 168
+          - station: KLAX
+            year: 2026
+            history: 168
+          - station: KPHX
+            year: 2025
+            history: 168
+          - station: KPHX
+            year: 2026
+            history: 168
+    env:
+      ID: ${{ matrix.station }}
+      YEAR: ${{ matrix.year }}
+      HISTORY: ${{ matrix.history }}
+      RAYON_NUM_THREADS: 2
+      OMP_NUM_THREADS: 2
+      CARGO_BUILD_JOBS: 2
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KLAX'
+        with:
+          path: data/raw/lax
+          key: lax-routine-utc-2000-2025-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: matrix.station == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Recover locked sources and execute native Chronos inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd results/C024/assessment-probe && sha256sum -c EVIDENCE.sha256)
+          for cal in p13-2026 stack-2026; do
+            (cd "results/C024/p07/$cal" && sha256sum -c EVIDENCE.sha256)
+          done
+          test -s campaigns/024-multicity-exotics/ASSESSMENT-2026-READY.md
+          files=()
+          (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
+          echo "$digest  extension.zip" | sha256sum -c -
+          unzip -q extension.zip -d extension
+          (cd extension/snapshot && cmp SHA256SUMS ../../results/C024/acquisition/source.sha256 && sha256sum -c SHA256SUMS && cmp inventory.csv ../../results/C024/acquisition/inventory.csv)
+          case "$ID" in
+            KSEA)
+              (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+              for y in $(seq 2015 2026); do files+=("data/raw/ksea/SEA-$y.csv"); done;;
+            KLAX)
+              (cd data/raw/lax && sha256sum -c ../../../results/C018/snapshot.sha256)
+              for y in $(seq 2015 2025); do files+=("data/raw/lax/LAX-$y-01-01-$((y+1))-01-01.csv"); done
+              files+=("extension/snapshot/KLAX/LAX-2026.csv");;
+            KLGA|KMIA|KDEN)
+              provider="${ID#K}"
+              for y in $(seq 2015 2026); do files+=("extension/snapshot/$ID/$provider-$y.csv"); done;;
+            KORD|KPHX|PHNL)
+              IFS=, read -r station provider artifact digest rest < <(grep "^$ID," campaigns/019-global-pilot/cohort-lock.csv)
+              test "$station" = "$ID"
+              mkdir -p "original/$ID"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$ID.zip"
+              echo "$digest  $ID.zip" | sha256sum -c -
+              unzip -q "$ID.zip" -d "original/$ID"
+              (cd "original/$ID" && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+              cmp "original/$ID/SHA256SUMS" "results/C019/coverage/$ID/SHA256SUMS"
+              for y in $(seq 2015 2025); do files+=("original/$ID/$provider-$y.csv"); done
+              files+=("extension/snapshot/$ID/$provider-2026.csv");;
+            *) exit 1;;
+          esac
+          (cd results/C024/p05/coverage-v2-audit && sha256sum -c EVIDENCE.sha256)
+          (cd results/C024/p05/probe-build && sha256sum -c EVIDENCE.sha256)
+          cargo build --locked --release --bin c024_foundation_export_v2
+          mkdir -p work/src checkpoint evidence
+          cp results/C024/p05/probe-build/chronos.toml work/Cargo.toml
+          cp results/C024/p05/probe-build/chronos.lock work/Cargo.lock
+          cp scripts/c024-chronos-historical.rs work/src/main.rs
+          (cd work && CARGO_NET_RETRY=0 cargo build --locked --release --features chronos)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15963371779/zip" > checkpoint.zip
+          echo '42803482d58f487323f513334dd194adce65010aed3f6a066b2eeadf9f418db7  checkpoint.zip' | sha256sum -c -
+          unzip -q checkpoint.zip -d checkpoint
+          rm checkpoint.zip
+          (cd checkpoint && sha256sum -c EVIDENCE.sha256)
+          echo 'd7a3828159cc0453b91cd27184aca2e56fa60dfcc99670c4a049648cf4747c79  checkpoint/model.gguf' | sha256sum -c -
+          locked="results/C024/p05/coverage-v2-audit/$ID-$YEAR-$HISTORY-origins.csv"
+          expected=$(awk -F, -v id="$ID" -v y="$YEAR" -v h="$HISTORY" '$1==id&&$2==y&&$3==h&&$7=="eligible"{print $5}' results/C024/p05/coverage-v2-audit/summary.csv)
+          test -n "$expected"
+          if grep -q "^$ID,$YEAR,$HISTORY," results/C024/p05/chronos-initial-artifacts.csv; then exit 1; fi
+          test "$(wc -l < "$locked")" -eq "$expected"
+          target/release/c024_foundation_export_v2 "$ID" "$YEAR" "results/C024/assessment-probe/$ID-$YEAR.log" "$HISTORY" "$locked" "${files[@]}" > work/contexts.csv
+          test "$(wc -l < work/contexts.csv)" -eq "$expected"
+          sha256sum work/contexts.csv > evidence/context.sha256
+          /usr/bin/time -v -o evidence/resources.txt timeout 1700 work/target/release/runtime-probe checkpoint/config.json checkpoint/model.gguf "$HISTORY" work/contexts.csv evidence/predictions.csv "$expected" 2> evidence/inference.log
+          test "$(wc -l < evidence/predictions.csv)" -eq "$((expected*24+1))"
+          git rev-parse HEAD > evidence/code-sha.txt
+          sha256sum "$locked" campaigns/024-multicity-exotics/P05-assessment-matrix.csv scripts/c024-chronos-historical.rs src/bin/c024_foundation_export_v2.rs > evidence/protocol.sha256
+          (cd evidence && sha256sum *.csv *.txt *.log *.sha256 > manifest.tmp && mv manifest.tmp EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-p05-chronos-recovery-${{ matrix.station }}-${{ matrix.year }}-${{ matrix.history }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
