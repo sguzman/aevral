@@ -1,0 +1,35 @@
+name: C024 P08 synthetic CPU gate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-joint-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Benchmark exact joint scoring
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C024/p08/probe
+          mkdir -p "$out"
+          cargo test --locked --lib c024_joint
+          cargo build --locked --release --bin c024_joint_run
+          /usr/bin/time -v -o "$out/resources.txt" target/release/c024_joint_run probe > "$out/cpu.csv"
+          test "$(wc -l < "$out/cpu.csv")" -eq 5
+          awk -F, 'NR>1 {if ($4<=0) exit 1; total+=$4} END {print "combined_projected_seconds="total; if(total>1800) print "gate=blocked"; else print "gate=eligible"}' "$out/cpu.csv" > "$out/gate.txt"
+          git rev-parse HEAD > "$out/code-sha.txt"
+          rustc -Vv > "$out/compiler.txt"
+          (cd "$out" && sha256sum cpu.csv resources.txt gate.txt code-sha.txt compiler.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive P08 synthetic joint CPU qualification"
+          git pull --rebase origin main
+          git push origin HEAD:main
