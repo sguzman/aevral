@@ -1,0 +1,93 @@
+name: C024 P05 independent Chronos scoring
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-chronos-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify frozen inputs and score without inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C024/p05/chronos-audit
+          mkdir -p "$out" extracted bundles chronos
+          cargo build --locked --release --bin c024_chronos_audit
+          for gate in coverage-audit coverage-v2-audit; do
+            (cd "results/C024/p05/$gate" && sha256sum -c EVIDENCE.sha256)
+          done
+          cp results/C024/p05/chronos-artifacts.csv "$out/artifacts.csv"
+          test "$(wc -l < "$out/artifacts.csv")" -eq 31
+          test "$(tail -n+2 "$out/artifacts.csv" | cut -d, -f1-3 | sort -u | wc -l)" -eq 30
+          for year in 2025 2026; do
+            (cd "results/C024/p07/ensemble-$year-detail" && sha256sum -c EVIDENCE.sha256)
+            while IFS=, read -r run artifact name digest; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+              echo "$digest  artifact.zip" | sha256sum -c -
+              mkdir "extracted/$name"
+              unzip -q artifact.zip -d "extracted/$name"
+              (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+            done < "results/C024/p07/ensemble-$year-detail/persistence-artifacts.csv"
+            while IFS=, read -r run artifact name digest; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+              echo "$digest  artifact.zip" | sha256sum -c -
+              mkdir "bundles/$name"
+              unzip -q artifact.zip -d "bundles/$name"
+              (cd "bundles/$name" && sha256sum -c EVIDENCE.sha256)
+              for recipe in E08 P13 E08-plus-MC-C E08-plus-PT-C E08-plus-MB-C E08-plus-SD-C E08-plus-MM-C E08-plus-TM-B stack-global stack-lead stack-spread-season stack-city-shrinkage; do
+                id=${name##*-}
+                key="c024-assessment-$year-42-$id-$recipe"
+                mv "bundles/$name/output/$key" extracted/
+              done
+            done < <(tail -n+2 "results/C024/p07/ensemble-$year-detail/artifacts.csv")
+          done
+          git worktree add --detach protocol-initial f71f041a9d3f20067906660b6154abd5e4280d89
+          git worktree add --detach protocol-recovery 377b3e753cd5ce7e54e25a1e963da98f1c2e0bab
+          while IFS=, read -r id year history run artifact digest; do
+            key="$id-$year-$history"
+            case "$run" in
+              47656766908) gate=coverage-audit; revision=f71f041a9d3f20067906660b6154abd5e4280d89; tree=protocol-initial;;
+              47665149047) gate=coverage-v2-audit; revision=377b3e753cd5ce7e54e25a1e963da98f1c2e0bab; tree=protocol-recovery;;
+              *) exit 1;;
+            esac
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir "chronos/$key"
+            unzip -q artifact.zip -d "chronos/$key"
+            (cd "chronos/$key" && sha256sum -c EVIDENCE.sha256)
+            test "$(cat "chronos/$key/code-sha.txt")" = "$revision"
+            (cd "$tree" && sha256sum -c "../chronos/$key/protocol.sha256")
+            locked="results/C024/p05/$gate/$key-origins.csv"
+            expected=$(awk -F, -v s="$id" -v y="$year" -v h="$history" '$1==s&&$2==y&&$3==h&&$7=="eligible"{print $5}' "results/C024/p05/$gate/summary.csv")
+            test -n "$expected"
+            test "$(wc -l < "$locked")" -eq "$expected"
+            test "$(wc -l < "chronos/$key/predictions.csv")" -eq "$((expected*24+1))"
+            target/release/c024_chronos_audit "$id" "$year" "$history" "chronos/$key/predictions.csv" "$locked" extracted "$out/$key-probability.csv" > "$out/$key-point.csv"
+            test "$(wc -l < "$out/$key-point.csv")" -eq 326
+            test "$(wc -l < "$out/$key-probability.csv")" -eq 26
+            cp "chronos/$key/resources.txt" "$out/$key-resources.txt"
+            cp "chronos/$key/inference.log" "$out/$key-inference.log"
+          done < <(tail -n+2 "$out/artifacts.csv")
+          for kind in point probability; do
+            first=$(find "$out" -name "*-$kind.csv" | sort | head -n1)
+            { head -n1 "$first"; for f in "$out"/*-"$kind".csv; do tail -n+2 "$f"; done; } > "$out/$kind.csv"
+          done
+          test "$(wc -l < "$out/point.csv")" -eq 9751
+          test "$(wc -l < "$out/probability.csv")" -eq 751
+          (cd "$out" && sha256sum *.csv *.txt *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive independent Chronos matched point and probability scores"
+          git pull --rebase origin main
+          git push origin HEAD:main
