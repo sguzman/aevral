@@ -7,7 +7,22 @@ permissions:
   contents: read
   actions: read
 jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify both executables before matrix fanout
+        run: |
+          set -euo pipefail
+          cargo check --locked --bin c024_foundation_export
+          mkdir -p work/src
+          cp results/C024/p05/probe-build/chronos.toml work/Cargo.toml
+          cp results/C024/p05/probe-build/chronos.lock work/Cargo.lock
+          cp scripts/c024-chronos-historical.rs work/src/main.rs
+          (cd work && CARGO_NET_RETRY=0 cargo check --locked --features chronos)
   inference:
+    needs: compile
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
