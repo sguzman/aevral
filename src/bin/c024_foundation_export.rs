@@ -29,7 +29,7 @@ fn run()->Result<(),String>{
   if i+1<h||!data.bins[i+1-h..=i].iter().all(Option::is_some){continue}
   actual.push_str(&format!("origin,{id},{year},{h},{}\n",r.input.origin));
   write!(w,"{}",r.input.origin).map_err(|e|e.to_string())?;
-  for b in &data.bins[i+1-h..=i]{write!(w,",{}",b.as_ref().unwrap().temperature).map_err(|e|e.to_string())?;}
+  for b in &data.bins[i+1-h..=i]{write!(w,",{}",b.as_ref().and_then(|v|v.temperature).filter(|v|v.is_finite()).ok_or("missing or nonfinite locked context temperature")?).map_err(|e|e.to_string())?;}
   for t in r.target{write!(w,",{t}").map_err(|e|e.to_string())?;}
   writeln!(w).map_err(|e|e.to_string())?;
  }
