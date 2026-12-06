@@ -110,8 +110,16 @@ mod tests{
 pub struct TransformerAdapter{network:Network,cutoff:i64,scale:crate::c024_model::TargetScale}
 impl TransformerAdapter{
  pub fn fit(recipe:Recipe,cutoff:i64,scale:crate::c024_model::TargetScale,rows:&[crate::c024_model::TrainRow],cfg:crate::c024_model::FitConfig)->Result<Self,String>{
+  Self::fit_inner(recipe,cutoff,scale,rows,cfg,false)
+ }
+ pub fn fit_pooled(recipe:Recipe,cutoff:i64,scale:crate::c024_model::TargetScale,rows:&[crate::c024_model::TrainRow],cfg:crate::c024_model::FitConfig,sites:&[&str])->Result<Self,String>{
+  crate::c024_model::validate_pooled(rows,sites)?;
+  if !matches!(recipe,Recipe::PtC){return Err("recipe not authorized for P06 pooled training".into())}
+  Self::fit_inner(recipe,cutoff,scale,rows,cfg,true)
+ }
+ fn fit_inner(recipe:Recipe,cutoff:i64,scale:crate::c024_model::TargetScale,rows:&[crate::c024_model::TrainRow],cfg:crate::c024_model::FitConfig,pooled:bool)->Result<Self,String>{
   use std::time::{Duration,Instant};
-  if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin){return Err("invalid transformer fit contract".into())}
+  if ![42,123].contains(&cfg.seed)||cfg.epochs==0||cfg.epochs>12||cfg.time_limit.is_zero()||cfg.time_limit>Duration::from_secs(1800)||rows.is_empty()||rows.len()>8192||cutoff%60!=0||cutoff<=0||cutoff>=crate::weather::minute_limit()||(!pooled&&rows.windows(2).any(|w|w[0].input.origin>=w[1].input.origin)){return Err("invalid transformer fit contract".into())}
   let deadline=Instant::now()+cfg.time_limit;
   for r in rows{crate::c024_model::valid_input(recipe.track(),&r.input)?;if r.input.origin+1440>=cutoff||r.target.iter().any(|v|!v.is_finite()){return Err("invalid training row or cutoff".into())}}
   let mut network=Network::new(recipe,cfg.seed);
