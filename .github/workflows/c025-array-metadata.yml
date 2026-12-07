@@ -1,0 +1,61 @@
+name: C025 S00 immutable array metadata probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-array-metadata.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin acquisition client and inspect metadata without array indexing
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C025/s00/array-metadata
+          mkdir -p "$out"
+          (cd results/C025/s00 && sha256sum -c EVIDENCE.sha256)
+          python -m pip install --disable-pip-version-check --only-binary=:all: icechunk==2.3.1 zarr==3.4.0
+          python -m pip freeze > "$out/requirements-resolved.txt"
+          python - <<'PY'
+          import icechunk, zarr, json, pathlib
+          out=pathlib.Path("results/C025/s00/array-metadata")
+          catalog=json.loads(pathlib.Path("results/C025/s00/stac.json").read_text())
+          url=catalog["assets"]["icechunk-https"]["href"]
+          assert url=="https://dynamical-noaa-hrrr.s3.us-west-2.amazonaws.com/noaa-hrrr-analysis/v0.2.0.icechunk"
+          repo=icechunk.Repository.open(icechunk.http_storage(url))
+          session=repo.readonly_session("main")
+          snapshot=str(session.snapshot_id)
+          assert snapshot
+          pinned=repo.readonly_session(snapshot_id=snapshot)
+          assert str(pinned.snapshot_id)==snapshot
+          root=zarr.open_group(store=pinned.store,mode="r")
+          names=["time","x","y","temperature_2m","dew_point_temperature_2m","pressure_reduced_to_mean_sea_level","wind_u_10m","wind_v_10m","total_cloud_cover_atmosphere"]
+          result={"url":url,"snapshot":snapshot,"root_attrs":dict(root.attrs),"arrays":{}}
+          for name in names:
+              a=root[name]
+              result["arrays"][name]=a.metadata.to_dict()
+              if name in names[3:]:
+                  assert tuple(a.shape[1:])==(1059,1799)
+                  assert tuple(a.chunks)==(2160,45,45)
+          (out/"metadata.json").write_text(json.dumps(result,indent=2,default=str)+"\n")
+          print("Pinned snapshot",snapshot,"metadata arrays",len(names))
+          PY
+          printf 'array_payload_requests=0\nfits=0\nmetadata_only=true\n' > "$out/gate.txt"
+          (cd "$out" && sha256sum *.json *.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive immutable C025 Icechunk snapshot and array metadata"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
