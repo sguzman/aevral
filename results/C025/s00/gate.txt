@@ -1,0 +1,3 @@
+payload_bytes=0
+fits=0
+metadata_only=true
