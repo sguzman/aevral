@@ -1,0 +1,93 @@
+name: C025 S03 real grid feature integration
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-grid-features.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified corpus and extract both stations
+        run: |
+          set -euo pipefail
+          (cd results/C025/s02/audit && sha256sum -c EVIDENCE.sha256)
+          (cd results/C025/s02/cohort && sha256sum -c EVIDENCE.sha256)
+          mkdir -p extracted results/C025/s03/features
+          while IFS=, read -r chunk artifact digest bytes expiry; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            test "$(stat -c%s artifact.zip)" = "$bytes"
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir "extracted/chunk-$chunk"
+            unzip -q artifact.zip -d "extracted/chunk-$chunk"
+            (cd "extracted/chunk-$chunk" && sha256sum -c EVIDENCE.sha256)
+            rm artifact.zip
+          done < <(tail -n+2 results/C025/s02/artifacts.csv)
+          cargo build --locked --release --bin c025_grid_features
+          for site in KSEA KORD; do
+            out="results/C025/s03/features/$site"
+            mkdir -p "$out"
+            /usr/bin/time -v -o "$out/resources.txt" target/release/c025_grid_features "$site" extracted "$out" | tee "$out/extraction.log"
+            (cd "$out" && sha256sum features.csv resources.txt extraction.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          done
+      - name: Independently verify output keys and sample raw grid parity
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, pathlib, math, struct
+          base=pathlib.Path("results/C025/s03/features")
+          origins=list(csv.DictReader(open("results/C025/s02/cohort/origins.csv")))
+          chunks=list(csv.DictReader(open("campaigns/025-spatial-grid/S02-chunks.csv")))
+          # Minutes since 2000-01-01 UTC to hourly grid index.
+          import datetime
+          epoch=(datetime.date(2014,10,1)-datetime.date(2000,1,1)).days*1440
+          variables=["temperature_2m","dew_point_temperature_2m","pressure_reduced_to_mean_sea_level","wind_u_10m","wind_v_10m","total_cloud_cover_atmosphere"]
+          for site in ("KSEA","KORD"):
+              expected=[(r["partition"],int(r["origin_minutes_since_2000"])) for r in origins if r["station"]==site]
+              n=0; probes=0
+              with (base/site/"features.csv").open() as f:
+                  rd=csv.reader(f)
+                  assert next(rd)==["station","partition","origin"]+[f"b{i:02}" for i in range(42)]+[f"c{i:02}" for i in range(100)]
+                  for row in rd:
+                      assert len(row)==145 and row[0]==site and (row[1],int(row[2]))==expected[n]
+                      vals=list(map(float,row[3:]))
+                      assert all(map(math.isfinite,vals))
+                      if n%997==0:
+                          centers=[]; spatial=[]
+                          for lag in (6,12,24,48):
+                              idx=(int(row[2])-epoch)//60-lag
+                              m=next(c for c in chunks if int(c["index_start"])<=idx<int(c["index_end_exclusive"]))
+                              k=m["time_chunk"]; offset=(idx-int(m["index_start"]))*625*4
+                              cc=[]; ss=[]
+                              for v in variables:
+                                  with open(f"extracted/chunk-{k}/{v}-{site}-chunk-{k}.f32","rb") as raw:
+                                      raw.seek(offset); p=struct.unpack("<625f",raw.read(2500))
+                                  c=p[312];cc.append(c)
+                                  inner=[p[y*25+x] for y in range(8,17) for x in range(8,17)]
+                                  outer=[p[y*25+x] for y in range(25) for x in range(25) if not (8<=x<=16 and 8<=y<=16)]
+                                  ss.extend([math.fsum(inner)/81-c,math.fsum(outer)/544-c,(p[313]-p[311])/6000,(p[287]-p[337])/6000])
+                              ss.append(-3600*(cc[3]*ss[2]+cc[4]*ss[3]))
+                              centers.append(cc);spatial.extend(ss)
+                          b=[v for c in centers for v in c]+[(centers[i][j]-centers[i+1][j])/d for i,d in enumerate((6,12,24)) for j in range(6)]
+                          assert all(math.isclose(x,y,rel_tol=1e-10,abs_tol=1e-9) for x,y in zip(vals,b+spatial))
+                          probes+=1
+                      n+=1
+              assert n==len(expected)
+              print(f"pass,{site},rows={n},features={n*142},parity_probes={probes}")
+              (base/site/"audit.txt").write_text(f"rows={n}\nfeatures={n*142}\nparity_probes={probes}\nfits=0\n")
+          PY
+          for site in KSEA KORD; do
+            (cd "results/C025/s03/features/$site" && sha256sum features.csv resources.txt extraction.log audit.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c025-s03-grid-features
+          path: results/C025/s03/features/
+          if-no-files-found: error
+          retention-days: 90
