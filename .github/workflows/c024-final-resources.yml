@@ -1,0 +1,62 @@
+name: C024 P09 resource ledger
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-final-resources.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        year: [2025, 2026]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      YEAR: ${{ matrix.year }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract recorded assessment cost metadata from immutable archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for d in results/C024/p03/assessment-batch{01,02,03,04,05,06}-audit; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256) >&2
+            tail -n+2 "$d/artifacts.csv"
+          done | awk -F, -v y="$YEAR" '$3 ~ "^c024-assessment-" y "-"' > evidence/inputs.csv
+          tail -n+2 "results/C024/p07/ensemble-$YEAR-artifacts.csv" >> evidence/inputs.csv
+          expected=184
+          if [[ "$YEAR" == 2026 ]]; then expected=168; fi
+          test "$(wc -l < evidence/inputs.csv)" -eq "$expected"
+          printf 'artifact,wall_seconds,user_seconds,system_seconds,peak_rss_kib,status\n' > evidence/resources.csv
+          while IFS=, read -r run artifact name digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c - >&2
+            # The immutable zip digest verifies the full archive; only resource records are extracted.
+            mapfile -t files < <(unzip -Z1 artifact.zip | grep -E '(^|/)resources\.txt$' || true)
+            if [[ "${#files[@]}" != 1 ]]; then
+              printf '%s,,,,,missing-or-ambiguous-resource-file\n' "$name" >> evidence/resources.csv
+              continue
+            fi
+            unzip -p artifact.zip "${files[0]}" > resource.txt
+            awk -v name="$name" '
+              /User time \(seconds\):/{u=$NF}
+              /System time \(seconds\):/{s=$NF}
+              /Elapsed \(wall clock\) time/{n=split($NF,t,":");w=0;for(i=1;i<=n;i++)w=w*60+t[i]}
+              /Maximum resident set size \(kbytes\):/{r=$NF}
+              END{if(u==""||s==""||r==""||n<2)printf "%s,,,,,unrecognized-resource-format\n",name;else printf "%s,%.6f,%s,%s,%s,measured\n",name,w,u,s,r}
+            ' resource.txt >> evidence/resources.csv
+          done < evidence/inputs.csv
+          test "$(wc -l < evidence/resources.csv)" -eq "$((expected+1))"
+          (cd evidence && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-p09-resources-${{ matrix.year }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
