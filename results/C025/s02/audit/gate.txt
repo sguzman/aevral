@@ -1,0 +1,5 @@
+cubes=252
+expected_values=329040000
+finite_values=329040000
+combined_ingress_bytes=1923073341
+fits=0
