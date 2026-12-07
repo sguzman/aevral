@@ -1,0 +1,34 @@
+name: C025 S00 grid source metadata qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-source-metadata.yml']
+permissions:
+  contents: write
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect public metadata only; no weather arrays
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C025/s00
+          mkdir -p "$out"
+          curl --fail --silent --show-error --location --max-redirs 2 --connect-timeout 15 --max-time 45 --max-filesize 2097152 -D "$out/stac.headers" -o "$out/stac.json" 'https://stac.dynamical.org/noaa-hrrr-analysis/collection.json'
+          test "$(wc -c < "$out/stac.json")" -le 2097152
+          jq -e '.id == "noaa-hrrr-analysis" and .type == "Collection" and (.assets | type == "object")' "$out/stac.json"
+          jq '{id,license,extent,providers,assets: (.assets | to_entries | map({key,href:.value.href,type:.value.type,roles:.value.roles}))}' "$out/stac.json" > "$out/collection.json"
+          jq -e '.assets[] | select(.key == "icechunk-https") | .href | startswith("https://")' "$out/collection.json"
+          jq -e '.license == "CC-BY-4.0" or .license == "cc-by-4.0"' "$out/collection.json"
+          date -u +%FT%TZ > "$out/retrieved-utc.txt"
+          printf 'payload_bytes=0\nfits=0\nmetadata_only=true\n' > "$out/gate.txt"
+          (cd "$out" && sha256sum stac.json stac.headers collection.json retrieved-utc.txt gate.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive C025 public HRRR collection metadata and access asset"
+          git pull --rebase origin main
+          git push origin HEAD:main
