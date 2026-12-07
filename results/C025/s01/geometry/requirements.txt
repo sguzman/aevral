@@ -1,0 +1,12 @@
+certifi==2026.11.20
+donfig==0.8.1.post1
+google-crc32c==1.9.1
+icechunk==2.3.1
+msgspec==0.23.0
+numcodecs==0.17.1
+numpy==2.5.5
+packaging==26.4
+pyproj==3.7.2
+PyYAML==6.0.4
+typing_extensions==4.16.0
+zarr==3.4.0
