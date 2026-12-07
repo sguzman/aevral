@@ -1,0 +1,61 @@
+name: C024 P09 archive final verification evidence
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-final-evidence.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and persist compact probability, uncertainty and replay evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C024/p09/evidence
+          mkdir -p "$out" extracted
+          for kind in probability bootstrap replay; do
+            registry="results/C024/p09/$kind-artifacts.csv"
+            expected=16
+            source=probability.csv
+            if [[ "$kind" == bootstrap ]]; then expected=6; source=paired.csv; fi
+            if [[ "$kind" == replay ]]; then registry=results/C024/p08/replay-artifacts.csv; source=replay.csv; fi
+            test "$(wc -l < "$registry")" -eq "$((expected+1))"
+            test "$(cut -d, -f3 "$registry" | sort -u | wc -l)" -eq "$((expected+1))"
+            cp "$registry" "$out/$kind-artifacts.csv"
+            first=1
+            while IFS=, read -r run artifact name digest; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+              echo "$digest  artifact.zip" | sha256sum -c - >&2
+              mkdir "extracted/$name"
+              unzip -q artifact.zip -d "extracted/$name"
+              (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256) >&2
+              file="extracted/$name/$source"
+              if [[ "$first" == 1 ]]; then cat "$file"; first=0; else tail -n+2 "$file"; fi
+            done < <(tail -n+2 "$registry") > "$out/$kind.csv"
+          done
+          test "$(wc -l < "$out/probability.csv")" -eq 401
+          test "$(wc -l < "$out/replay.csv")" -eq 17
+          # 2025: 2*6*7 + 12*7; 2026: 2*6*6 + 12*5; three widths each.
+          test "$(wc -l < "$out/bootstrap.csv")" -eq 901
+          awk -F, 'NR>1 && ($5!=8 || $7!=4096 || $8!=4096){exit 1}' "$out/bootstrap.csv"
+          awk -F, 'NR>1 && ($5>1e-9 || $6!="pass"){exit 1}' "$out/replay.csv"
+          awk -F, 'NR>1 && $NF>1e-9{exit 1}' "$out/probability.csv"
+          for d in results/C024/p03/assessment-batch{01,02,03,04,05,06}-audit results/C024/p07/ensemble-{2025,2026}-{audit,detail} results/C024/p09/point results/C024/p08/audit results/C024/p06/audit results/C024/p05/chronos-audit; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256)
+            sha256sum "$d/EVIDENCE.sha256" >> "$out/source-manifests.sha256"
+          done
+          sha256sum -c "$out/source-manifests.sha256"
+          (cd "$out" && sha256sum *.csv source-manifests.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Persist verified P09 probability, bootstrap and P08 replay evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
