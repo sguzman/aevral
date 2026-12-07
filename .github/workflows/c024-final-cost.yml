@@ -1,0 +1,50 @@
+name: C024 P09 cost frontier archive
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-final-cost.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consolidate measured cost records without inventing missing timings
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C024/p09/cost
+          mkdir -p "$out" extracted
+          cp results/C024/p09/resource-artifacts.csv "$out/artifacts.csv"
+          test "$(wc -l < "$out/artifacts.csv")" -eq 3
+          first=1
+          while IFS=, read -r run artifact name digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c - >&2
+            mkdir "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256) >&2
+            if [[ "$first" == 1 ]]; then cat "extracted/$name/resources.csv"; first=0; else tail -n+2 "extracted/$name/resources.csv"; fi
+          done < <(tail -n+2 "$out/artifacts.csv") > "$out/resources.csv"
+          test "$(wc -l < "$out/resources.csv")" -eq 353
+          awk -F, 'BEGIN{OFS=",";print "year,seed,model,archives,measured,mean_wall_seconds,total_cpu_seconds,max_rss_kib"}
+            NR>1{split($1,p,"-");if(p[2]=="assessment"){year=p[3];seed=p[4];model=p[6];for(i=7;i<=length(p);i++)model=model "-" p[i]}else if(p[2]=="ensemble"){year=p[3];seed=42;model="ensemble-bundle"}else{exit 1}
+            k=year FS seed FS model;n[k]++;if($6=="measured"){m[k]++;w[k]+=$2;cpu[k]+=$3+$4;if($5>rss[k])rss[k]=$5}}
+            END{for(k in n){if(m[k])print k,n[k],m[k],sprintf("%.6f",w[k]/m[k]),sprintf("%.6f",cpu[k]),rss[k];else print k,n[k],0,"","",""}}' "$out/resources.csv" > "$out/summary.csv"
+          { head -n1 "$out/summary.csv"; tail -n+2 "$out/summary.csv" | sort; } > sorted.csv
+          mv sorted.csv "$out/summary.csv"
+          awk -F, 'BEGIN{OFS=",";print "year,seed,model,equal_city_mae,base_fit_wall_seconds,base_fit_cpu_seconds,peak_rss_kib,coverage"}
+            NR==FNR{if(FNR>1){k=$1 FS $2 FS $3;n[k]=$4;m[k]=$5;w[k]=$6;cpu[k]=$7;rss[k]=$8}next}
+            FNR>1 && $4=="P13" {k=$1 FS $2 FS $3;if(k in n){if(m[k]==n[k])print $1,$2,$3,$7,w[k],cpu[k],rss[k],"complete";else print $1,$2,$3,$7,"","","","incomplete"}}' "$out/summary.csv" results/C024/p09/point/summary.csv > "$out/individual-frontier.csv"
+          (cd "$out" && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Persist C024 measured assessment resource ledger and individual cost frontier"
+          git pull --rebase origin main
+          git push origin HEAD:main
