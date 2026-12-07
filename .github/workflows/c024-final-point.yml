@@ -1,0 +1,52 @@
+name: C024 P09 matched point comparison synthesis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-final-point.yml']
+permissions:
+  contents: write
+jobs:
+  synthesize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join previously independently verified exact cohort scores
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C024/p09/point
+          mkdir -p "$out"
+          first=1
+          for d in results/C024/p03/assessment-batch{01,02,03,04,05,06}-audit results/C024/p07/ensemble-{2025,2026}-detail; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256)
+            if [[ "$first" == 1 ]]; then cat "$d/metrics.csv"; first=0; else tail -n+2 "$d/metrics.csv"; fi
+          done > "$out/input.csv"
+          awk -F, 'NR==1{next}{k=$1 FS $2 FS $3 FS $4 FS $5 FS $6;if(k in seen)exit 1;seen[k]=1}END{if(NR!=66001)exit 1}' "$out/input.csv"
+          awk -F, 'BEGIN{OFS=",";print "station,year,seed,model,season,lead,n,mae,baseline,baseline_mae,relative_mae"}
+            NR==FNR{if(FNR>1){k=$1 FS $2 FS $3 FS $4 FS $5 FS $6;n[k]=$7;mae[k]=$8}next}
+            FNR>1 && $7>0 {
+              split("persistence daily incumbent E08 P13 dense-B dense-C ridge-B ridge-C",b," ")
+              for(i=1;i<=9;i++){
+                if(i>=6 && ($4 ~ /-B$/ || $4 ~ /-C$/) && substr(b[i],length(b[i]),1)!=substr($4,length($4),1))continue
+                k=$1 FS $2 FS "42" FS b[i] FS $5 FS $6
+                if(!(k in n)){if($2==2026 && i>=8)continue;exit 2}
+                if(n[k]!=$7)exit 3
+                if(mae[k]>0)print $1,$2,$3,$4,$5,$6,$7,$8,b[i],mae[k],sprintf("%.12f",$8/mae[k])
+              }
+            }' "$out/input.csv" "$out/input.csv" > "$out/comparisons.csv"
+          awk -F, 'BEGIN{OFS=",";print "year,seed,model,baseline,stations,n,equal_city_mae,pooled_mae,mean_city_ratio"}
+            NR>1 && $5=="ALL" && $6==0 {k=$2 FS $3 FS $4 FS $9;c[k]++;n[k]+=$7;a[k]+=$8;w[k]+=$7*$8;r[k]+=$11}
+            END{for(k in c){if(c[k]!=8)exit 4;print k,c[k],n[k],sprintf("%.12f",a[k]/c[k]),sprintf("%.12f",w[k]/n[k]),sprintf("%.12f",r[k]/c[k])}}' "$out/comparisons.csv" > "$out/summary.csv"
+          { head -n1 "$out/summary.csv"; tail -n+2 "$out/summary.csv" | sort; } > summary.tmp
+          mv summary.tmp "$out/summary.csv"
+          (cd "$out" && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out/summary.csv" "$out/EVIDENCE.sha256"
+          # Keep only compact summary tracked; regenerate large detailed joins from committed sources.
+          (cd "$out" && sha256sum summary.csv > EVIDENCE.sha256)
+          git add "$out/EVIDENCE.sha256"
+          git commit -m "Archive matched equal-city and pooled point comparator summaries"
+          git pull --rebase origin main
+          git push origin HEAD:main
