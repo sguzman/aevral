@@ -1,0 +1,75 @@
+name: C025 S01 geometry qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-geometry.yml']
+permissions:
+  contents: write
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate projected grid from coordinate metadata only
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C025/s01/geometry
+          mkdir -p "$out"
+          (cd results/C025/s00/array-metadata && sha256sum -c EVIDENCE.sha256)
+          (cd results/C024/p04/continuity && sha256sum -c EVIDENCE.sha256)
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r results/C025/s00/array-metadata/requirements-resolved.txt pyproj==3.7.2
+          python -m pip freeze > "$out/requirements.txt"
+          python - <<'PY'
+          import pathlib,json,math,csv
+          import icechunk,zarr,numpy as np,pyproj
+          out=pathlib.Path("results/C025/s01/geometry")
+          meta=json.loads(pathlib.Path("results/C025/s00/array-metadata/metadata.json").read_text())
+          repo=icechunk.Repository.open(icechunk.http_storage(meta["url"]))
+          session=repo.readonly_session(snapshot_id=meta["snapshot"])
+          assert str(session.snapshot_id)==meta["snapshot"]
+          root=zarr.open_group(store=session.store,mode="r")
+          attrs=dict(root["spatial_ref"].attrs)
+          (out/"crs.json").write_text(json.dumps(attrs,indent=2,default=str)+"\n")
+          crs=pyproj.CRS.from_cf(attrs)
+          x,y,t=[root[k][:] for k in ("x","y","time")]
+          assert x.shape==(1799,) and y.shape==(1059,) and t.shape==(106813,)
+          assert np.allclose(np.abs(np.diff(x)),3000,rtol=0,atol=1e-6)
+          assert np.allclose(np.abs(np.diff(y)),3000,rtol=0,atol=1e-6)
+          assert np.all(np.diff(t)==3600)
+          assert int(t[0])==1412121600
+          forward=pyproj.Transformer.from_crs("EPSG:4326",crs,always_xy=True)
+          inverse=pyproj.Transformer.from_crs(crs,"EPSG:4326",always_xy=True)
+          geod=pyproj.Geod(ellps="WGS84")
+          with (out/"grid.csv").open("w") as f:
+              w=csv.writer(f)
+              w.writerow(["station","lat","lon","iy","ix","grid_lat","grid_lon","distance_m","patch25_y_chunks","patch25_x_chunks"])
+              for site,id in [("KSEA","20027732"),("KORD","10003214")]:
+                  stations=json.loads(pathlib.Path(f"results/C024/p04/continuity/{site}.json").read_text())["stationCollection"]["stations"]
+                  h=next(s["header"] for s in stations if s["ncdcStnId"]==id)
+                  lat,lon=float(h["latitude_dec"]),float(h["longitude_dec"])
+                  px,py=forward.transform(lon,lat)
+                  ix,iy=int(np.argmin(abs(x-px))),int(np.argmin(abs(y-py)))
+                  glon,glat=inverse.transform(float(x[ix]),float(y[iy]))
+                  _,_,dist=geod.inv(lon,lat,glon,glat)
+                  assert math.isfinite(dist) and dist<=3000
+                  assert 12<=ix<len(x)-12 and 12<=iy<len(y)-12
+                  w.writerow([site,lat,lon,iy,ix,glat,glon,dist,1+(iy+12)//45-(iy-12)//45,1+(ix+12)//45-(ix-12)//45])
+          (out/"axes.json").write_text(json.dumps({"snapshot":meta["snapshot"],"time_first":int(t[0]),"time_last":int(t[-1]),"time_count":len(t),"x_first":float(x[0]),"x_last":float(x[-1]),"y_first":float(y[0]),"y_last":float(y[-1]),"coordinate_decoded_bytes":int(x.nbytes+y.nbytes+t.nbytes),"weather_fields_read":0},indent=2)+"\n")
+          print((out/"grid.csv").read_text())
+          PY
+          (cd "$out" && sha256sum *.json *.csv *.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive verified C025 station grid mapping and coordinate axes"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
