@@ -1,0 +1,80 @@
+name: C025 S01 independent pilot evidence audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-pilot-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify original archives and independently count decoded cells
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C025/s01/audit
+          mkdir -p "$out" extracted
+          for kind in temperature multivariate; do
+            IFS=, read -r run artifact name digest ingress expiry < <(tail -n+2 "results/C025/s01/$kind-artifact.csv")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir "extracted/$kind"
+            unzip -q artifact.zip -d "extracted/$kind"
+            (cd "extracted/$kind" && sha256sum -c EVIDENCE.sha256)
+            cp "extracted/$kind/summary.csv" "$out/$kind-summary.csv"
+            cp "extracted/$kind/ingress.txt" "$out/$kind-ingress.txt"
+            cp "extracted/$kind/resources.txt" "$out/$kind-resources.txt"
+            cp "results/C025/s01/$kind-artifact.csv" "$out/$kind-artifact.csv"
+            test "$(awk '$3=="ACCEPT"{print $2}' "$out/$kind-ingress.txt")" = "$ingress"
+          done
+          python - <<'PY'
+          import csv,hashlib,struct,math,pathlib
+          out=pathlib.Path("results/C025/s01/audit")
+          variables=["temperature_2m","dew_point_temperature_2m","pressure_reduced_to_mean_sea_level","wind_u_10m","wind_v_10m","total_cloud_cover_atmosphere"]
+          rows=[]
+          seen=set()
+          for kind in ("temperature","multivariate"):
+              for r in csv.DictReader((out/f"{kind}-summary.csv").open()):
+                  var=r.get("variable","temperature_2m")
+                  station=r.get("station",r["key"].split("-")[0])
+                  month=r["key"].split("-")[-1]
+                  key=(var,station,month)
+                  assert key not in seen
+                  seen.add(key)
+                  raw=(pathlib.Path("extracted")/kind/(r["key"]+".f32")).read_bytes()
+                  assert len(raw)==540000 and hashlib.sha256(raw).hexdigest()==r["sha256"]
+                  vals=[x[0] for x in struct.iter_unpack("<f",raw)]
+                  n=sum(math.isfinite(v) for v in vals)
+                  assert n==135000==int(r["finite"])
+                  assert int(r["last_epoch_exclusive"])-int(r["first_epoch"])==216*3600
+                  assert (int(r["iy"]),int(r["ix"]))=={"KSEA":(112,277),"KORD":(387,1163)}[station]
+                  rows.append([var,station,month,n,min(vals),max(vals),r["sha256"]])
+          assert seen=={(v,s,m) for v in variables for s in ("KSEA","KORD") for m in ("01","07")}
+          with (out/"independent.csv").open("w") as f:
+              w=csv.writer(f)
+              w.writerow(["variable","station","month","finite","minimum","maximum","sha256"])
+              w.writerows(rows)
+          ingress=sum(int(next(csv.DictReader((out/f"{k}-artifact.csv").open()))["ingress_bytes"]) for k in ("temperature","multivariate"))
+          assert ingress==165743579 and ingress<=268435456
+          (out/"gate.txt").write_text(f"cubes=24\nfinite_values=3240000\ningress_bytes={ingress}\nfits=0\n")
+          PY
+          (cd "$out" && sha256sum *.csv *.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Persist independent C025 pilot coverage and resource verification"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
