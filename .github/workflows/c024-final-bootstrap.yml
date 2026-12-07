@@ -1,0 +1,101 @@
+name: C024 P09 remaining paired uncertainty
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c024-final-bootstrap.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        year: [2025, 2026]
+        group: [candidate42, candidate123, ensemble]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      YEAR: ${{ matrix.year }}
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover only required frozen forecasts and apply locked paired bootstrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted evidence bundles
+          sites=KDEN,KLAX,KLGA,KMIA,KORD,KPHX,KSEA,PHNL
+          seed=42
+          models='MC-C PT-C MB-C SD-C MM-C TM-B'
+          if [[ "$GROUP" == candidate123 ]]; then seed=123; fi
+          if [[ "$GROUP" == ensemble ]]; then
+            models='E08 P13 E08-plus-MC-C E08-plus-PT-C E08-plus-MB-C E08-plus-SD-C E08-plus-MM-C E08-plus-TM-B stack-global stack-lead stack-spread-season stack-city-shrinkage'
+          fi
+          for d in results/C024/p03/assessment-batch{01,02,03,04,05,06}-audit; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256) >&2
+            tail -n+2 "$d/artifacts.csv"
+          done > all.csv
+          awk -F, -v y="$YEAR" -v seed="$seed" -v group="$GROUP" '$3 ~ "^c024-assessment-" y "-" {name=$3;sub("^c024-assessment-" y "-","",name);s=substr(name,1,index(name,"-")-1);sub("^[^-]+-[^-]+-","",name);if(s=="42" && name ~ /^(persistence|daily|incumbent|dense-B|dense-C|ridge-B|ridge-C)$/ || group!="ensemble" && s==seed && name ~ /^(MC-C|PT-C|MB-C|SD-C|MM-C|TM-B)$/)print}' all.csv > evidence/individual.csv
+          controls=56
+          if [[ "$YEAR" == 2026 ]]; then controls=40; fi
+          expected=$controls
+          if [[ "$GROUP" != ensemble ]]; then expected=$((controls+48)); fi
+          test "$(wc -l < evidence/individual.csv)" -eq "$expected"
+          test "$(cut -d, -f3 evidence/individual.csv | sort -u | wc -l)" -eq "$expected"
+          while IFS=, read -r run artifact name digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir "extracted/$name"
+            unzip -q artifact.zip -d "extracted/$name"
+            (cd "extracted/$name" && sha256sum -c EVIDENCE.sha256)
+            # Retain only predictions after checking entire archive.
+            find "extracted/$name" -type f ! -name predictions.csv -delete
+          done < evidence/individual.csv
+          cp "results/C024/p07/ensemble-$YEAR-artifacts.csv" evidence/ensemble.csv
+          test "$(wc -l < evidence/ensemble.csv)" -eq 9
+          while IFS=, read -r run artifact name digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir "bundles/$name"
+            unzip -q artifact.zip -d "bundles/$name"
+            (cd "bundles/$name" && sha256sum -c EVIDENCE.sha256)
+            id=${name##*-}
+            for recipe in $models E08 P13; do
+              key="c024-assessment-$YEAR-42-$id-$recipe"
+              if [[ -d "bundles/$name/output/$key" && ! -d "extracted/$key" ]]; then
+                mkdir -p "extracted/$key/output"
+                cp "bundles/$name/output/$key/output/predictions.csv" "extracted/$key/output/"
+              fi
+            done
+            rm -rf "bundles/$name"
+          done < <(tail -n+2 evidence/ensemble.csv)
+          cargo build --locked --release --bin c024_assessment_bootstrap
+          first=1
+          for model in $models; do
+            bases='persistence daily incumbent'
+            if [[ "$GROUP" != ensemble ]]; then
+              track=${model##*-}
+              bases="$bases E08 P13 dense-$track"
+              if [[ "$YEAR" == 2025 ]]; then bases="$bases ridge-$track"; fi
+            else
+              bases="$bases dense-B dense-C"
+              if [[ "$YEAR" == 2025 ]]; then bases="$bases ridge-B ridge-C"; fi
+            fi
+            for base in $bases; do
+              target/release/c024_assessment_bootstrap extracted "$YEAR" "$seed" "$model" "$base" "$sites" > paired.tmp
+              test "$(wc -l < paired.tmp)" -eq 4
+              if [[ "$first" == 1 ]]; then cat paired.tmp; first=0; else tail -n+2 paired.tmp; fi
+            done
+          done > evidence/paired.csv
+          awk -F, 'NR>1 && ($5!=8 || $7!=4096 || $8!=4096){exit 1}' evidence/paired.csv
+          git rev-parse HEAD > evidence/code-sha.txt
+          (cd evidence && sha256sum *.csv code-sha.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c024-p09-bootstrap-${{ matrix.year }}-${{ matrix.group }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
