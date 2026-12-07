@@ -19,10 +19,10 @@ jobs:
           mkdir -p "$out"
           first=1
           for d in results/C024/p03/assessment-batch{01,02,03,04,05,06}-audit results/C024/p07/ensemble-{2025,2026}-detail; do
-            (cd "$d" && sha256sum -c EVIDENCE.sha256)
+            (cd "$d" && sha256sum -c EVIDENCE.sha256) >&2
             if [[ "$first" == 1 ]]; then cat "$d/metrics.csv"; first=0; else tail -n+2 "$d/metrics.csv"; fi
           done > "$out/input.csv"
-          awk -F, 'NR==1{next}{k=$1 FS $2 FS $3 FS $4 FS $5 FS $6;if(k in seen)exit 1;seen[k]=1}END{if(NR!=66001)exit 1}' "$out/input.csv"
+          awk -F, 'NR==1{next}{k=$1 FS $2 FS $3 FS $4 FS $5 FS $6;if(k in seen){print "duplicate",k > "/dev/stderr";exit 1}seen[k]=1}END{if(NR!=66001){print "row count",NR > "/dev/stderr";exit 1}}' "$out/input.csv"
           awk -F, 'BEGIN{OFS=",";print "station,year,seed,model,season,lead,n,mae,baseline,baseline_mae,relative_mae"}
             NR==FNR{if(FNR>1){k=$1 FS $2 FS $3 FS $4 FS $5 FS $6;n[k]=$7;mae[k]=$8}next}
             FNR>1 && $7>0 {
@@ -31,7 +31,7 @@ jobs:
                 if(i>=6 && ($4 ~ /-B$/ || $4 ~ /-C$/) && substr(b[i],length(b[i]),1)!=substr($4,length($4),1))continue
                 k=$1 FS $2 FS "42" FS b[i] FS $5 FS $6
                 if(!(k in n)){if($2==2026 && i>=8)continue;exit 2}
-                if(n[k]!=$7)exit 3
+                if(n[k]!=$7){print "count mismatch",k,n[k],$7 > "/dev/stderr";exit 3}
                 if(mae[k]>0)print $1,$2,$3,$4,$5,$6,$7,$8,b[i],mae[k],sprintf("%.12f",$8/mae[k])
               }
             }' "$out/input.csv" "$out/input.csv" > "$out/comparisons.csv"
