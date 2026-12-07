@@ -1,0 +1,4 @@
+cubes=24
+finite_values=3240000
+ingress_bytes=165743579
+fits=0
