@@ -1,0 +1,95 @@
+name: C025 S04 real tile extraction
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-tiles.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified corpus and extract both stations
+        run: |
+          set -euo pipefail
+          (cd results/C025/s02/audit && sha256sum -c EVIDENCE.sha256)
+          (cd results/C025/s02/cohort && sha256sum -c EVIDENCE.sha256)
+          mkdir -p extracted results/C025/s04/tiles
+          while IFS=, read -r chunk artifact digest bytes expiry; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > artifact.zip
+            test "$(stat -c%s artifact.zip)" = "$bytes"
+            echo "$digest  artifact.zip" | sha256sum -c -
+            mkdir "extracted/chunk-$chunk"
+            unzip -q artifact.zip -d "extracted/chunk-$chunk"
+            (cd "extracted/chunk-$chunk" && sha256sum -c EVIDENCE.sha256)
+            rm artifact.zip
+          done < <(tail -n+2 results/C025/s02/artifacts.csv)
+          cargo build --locked --release --bin c025_tiles
+          for site in KSEA KORD; do
+            out="results/C025/s04/tiles/$site"
+            mkdir -p "$out"
+            (ulimit -v 2097152; /usr/bin/time -v -o "$out/resources.txt" target/release/c025_tiles "$site" extracted "$out") | tee "$out/extraction.log"
+            (cd "$out" && sha256sum tiles.bin resources.txt extraction.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          done
+      - name: Independent raw-cell and timestamp audit
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, pathlib, math, struct, datetime
+          root=pathlib.Path("results/C025/s04/tiles")
+          epoch=(datetime.date(2014,10,1)-datetime.date(2000,1,1)).days*1440
+          chunks=list(csv.DictReader(open("campaigns/025-spatial-grid/S02-chunks.csv")))
+          origins=list(csv.DictReader(open("results/C025/s02/cohort/origins.csv")))
+          variables=["temperature_2m","dew_point_temperature_2m","pressure_reduced_to_mean_sea_level","wind_u_10m","wind_v_10m","total_cloud_cover_atmosphere"]
+          for site in ("KSEA","KORD"):
+              n=43872; first=epoch+54768*60; probes=0
+              points=set(range(0,n,997))|{n-1}
+              for c in chunks:
+                  points.add(int(c["index_start"])-54768)
+                  points.add(int(c["index_end_exclusive"])-54769)
+              raw=(root/site/"tiles.bin").read_bytes()
+              assert len(raw)==608*n
+              for i,(t,*values) in enumerate(struct.iter_unpack("<q150f",raw)):
+                  assert t==first+i*60 and all(map(math.isfinite,values))
+                  if i not in points:continue
+                  idx=i+54768
+                  m=next(c for c in chunks if int(c["index_start"])<=idx<int(c["index_end_exclusive"]))
+                  k=m["time_chunk"];offset=(idx-int(m["index_start"]))*2500
+                  ref=[]
+                  for v in variables:
+                      with open(f"extracted/chunk-{k}/{v}-{site}-chunk-{k}.f32","rb") as f:
+                          f.seek(offset);p=struct.unpack("<625f",f.read(2500))
+                      for y in range(5):
+                          for x in range(5):
+                              a=math.fsum(p[(5*y+j)*25+5*x+h] for j in range(5) for h in range(5))/25-p[312]
+                              ref.append(struct.unpack("<f",struct.pack("<f",a))[0])
+                  assert all(math.isclose(a,b,rel_tol=1e-7,abs_tol=1e-8) for a,b in zip(values,ref))
+                  probes+=1
+              counts={"train":0,"2024":0,"2025":0}
+              for r in origins:
+                  if r["station"]!=site:continue
+                  o=int(r["origin_minutes_since_2000"]);counts[r["partition"]]+=1
+                  for lag in (6,12,24,48):
+                      t=o-lag*60
+                      i,rem=divmod(t-first,60)
+                      assert rem==0 and 0<=i<n and struct.unpack_from("<q",raw,i*608)[0]==t
+              assert list(counts.values())==([23139,7730,7998] if site=="KSEA" else [24496,8177,7712])
+              rss=int(next(l.split(":")[-1] for l in (root/site/"resources.txt").read_text().splitlines() if "Maximum resident set size" in l))
+              assert rss<=2097152
+              msg=f"station={site}\nhours={n}\nfinite_values={n*150}\nparity_frames={probes}\nparity_values={probes*150}\nlag_joins={sum(counts.values())*4}\nfirst={first}\nrss_kib={rss}\nfits=0\n"
+              print(msg);(root/site/"audit.txt").write_text(msg)
+          PY
+          for site in KSEA KORD; do
+            (cd "results/C025/s04/tiles/$site" && sha256sum tiles.bin resources.txt extraction.log audit.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c025-s04-hourly-tiles
+          path: results/C025/s04/tiles/
+          if-no-files-found: error
+          retention-days: 90
