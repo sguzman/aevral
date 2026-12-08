@@ -66,7 +66,7 @@ for day in ("2024-01-15","2024-07-15"):
     k=int(ix[0])
     for site in ("KSEA","KORD"):
         rows=[r for r in ref if r["station"]==site and r["init_utc"]==when.isoformat()]
-        assert len(rows)==37 and [int(r["lead_hours"]) for r in rows]==list(range(37))
+        assert len(rows)==37 and [float(r["lead_hours"]) for r in rows]==list(range(37))
         i,j=int(rows[0]["i"]),int(rows[0]["j"])
         assert all((int(r["i"]),int(r["j"]))==(i,j) for r in rows)
         if product=="noaa-gfs-forecast":
