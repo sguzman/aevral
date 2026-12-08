@@ -1,0 +1,4 @@
+successful_fits=18
+new_encoder_fits=6
+assessment_fits=0
+paired_replicates=2000
