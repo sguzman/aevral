@@ -1,0 +1,4 @@
+successful_fits=20
+new_incumbent_fits=2
+assessment_fits=0
+paired_replicates=2000
