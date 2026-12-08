@@ -167,3 +167,5 @@ pub mod c025_features;
 pub mod c025_model;
 
 pub mod c025_tiles;
+
+pub mod c025_encoder;
