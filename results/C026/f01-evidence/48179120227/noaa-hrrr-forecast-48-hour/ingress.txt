@@ -1,0 +1,4 @@
+Chain C026_DIRECT (1 references)
+    pkts      bytes target     prot opt in     out     source               destination         
+     318   640383 ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            quota: 134217728 bytes
+       0        0 DROP       all  --  *      *       0.0.0.0/0            0.0.0.0/0           
