@@ -165,3 +165,5 @@ pub mod c024_joint_input;
 pub mod c025_features;
 
 pub mod c025_model;
+
+pub mod c025_tiles;
