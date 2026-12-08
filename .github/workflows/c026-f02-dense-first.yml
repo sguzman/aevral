@@ -1,0 +1,119 @@
+name: C026 F02 first dense shard and raw verification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f02-dense-first.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  raw-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact raw shard and persist compact source data
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16226904939/zip" > raw.zip
+          test "$(stat -c%s raw.zip)" = 23555
+          echo "a443a1d2f46e78b07ba9d3265c0f35cde283a3157e8b9b855e23ae4210890d2a  raw.zip" | sha256sum -c -
+          out=results/C026/f02-raw/shard-00
+          mkdir -p "$out"
+          unzip -q raw.zip -d "$out"
+          (cd "$out" && sha256sum -c EVIDENCE.sha256)
+          python3 - <<'PY'
+          import csv,datetime as dt,hashlib,math,pathlib,struct
+          p=pathlib.Path("results/C026/f02-raw/shard-00")
+          schedule={int(r["cycle"]):r for r in csv.DictReader(open("campaigns/026-noaa-forecast/F02-raw-cycles.csv")) if r["shard"]=="0"}
+          assert set(schedule)==set(range(8))
+          products={"noaa-hrrr-forecast-48-hour":("TZ0XF3MNF3ZW4NETP4J0",{"KSEA":(112,277),"KORD":(387,1163)}),"noaa-gfs-forecast":("6W2FZCEFX4QPSQCVKTT0",{"KSEA":(170,231),"KORD":(192,368)})}
+          expected={(m,s,c) for m in products for s in ("KSEA","KORD") for c in schedule}
+          seen=set();points={}
+          for r in csv.DictReader((p/"summary.csv").open()):
+              m,s,c=r["product"],r["station"],int(r["cycle"])
+              key=m,s,c
+              assert key in expected and key not in seen
+              seen.add(key)
+              snap,grid=products[m]
+              assert r["snapshot"]==snap and (int(r["i"]),int(r["j"]))==grid[s]
+              assert r["init_utc"]==schedule[c]["init_utc"] and int(r["finite"])==int(r["values"])==37
+              raw=(p/f"{m}-{s}-{c}.f32").read_bytes()
+              assert hashlib.sha256(raw).hexdigest()==r["sha256"]
+              for lead,v in enumerate(struct.unpack("<37f",raw)):
+                  assert math.isfinite(v)
+                  points[m,s,c,lead]=v
+          assert seen==expected and len(points)==1184
+          for r in csv.DictReader((p/"points.csv").open()):
+              m,s,c,l=r["product"],r["station"],int(r["cycle"]),int(r["lead_hours"])
+              init=dt.datetime.fromisoformat(r["init_utc"].replace("Z","+00:00"))
+              assert r["init_utc"]==schedule[c]["init_utc"]
+              assert dt.datetime.fromisoformat(r["valid_utc"])==init+dt.timedelta(hours=l)
+              assert float(r["temperature_c"])==points.pop((m,s,c,l))
+          assert not points
+          counts=[int(l.split()[1]) for l in (p/"ingress.txt").read_text().splitlines() if len(l.split())>2 and l.split()[2] in ("ACCEPT","DROP")]
+          assert counts==[73207682,0]
+          print("raw_audit,0,1184,73207682")
+          PY
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Preserve verified first historical raw NOAA shard"
+          git pull --rebase origin main
+          git push origin HEAD:main
+  dense:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SHARD: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify monthly pilot evidence
+        run: |
+          set -euo pipefail
+          (cd results/C026/f01-mos && sha256sum -c EVIDENCE.sha256)
+      - name: Read first frozen station shard under hard ingress cap
+        run: |
+          set -euo pipefail
+          out=results/C026/f02-mos/shard-00
+          mkdir -p "$out"
+          chain=C026_MOS
+          cleanup() {
+            sudo iptables -w -nvxL "$chain" > "$out/ingress.txt" || true
+            sudo iptables -w -D INPUT ! -i lo -j "$chain" || true
+            sudo iptables -w -F "$chain" || true
+            sudo iptables -w -X "$chain" || true
+            sudo ip6tables -w -D INPUT ! -i lo -j DROP || true
+          }
+          trap cleanup EXIT
+          sudo iptables -w -N "$chain"
+          sudo iptables -w -A "$chain" -m quota --quota 20971520 -j ACCEPT
+          sudo iptables -w -A "$chain" -j DROP
+          sudo ip6tables -w -I INPUT 1 ! -i lo -j DROP
+          sudo iptables -w -I INPUT 1 ! -i lo -j "$chain"
+          sudo iptables -w -C INPUT ! -i lo -j "$chain"
+          sudo ip6tables -w -C INPUT ! -i lo -j DROP
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          set +e
+          (ulimit -v 2097152; timeout --kill-after=5s 600s /usr/bin/time -v -o "$out/resources.txt" python scripts/c026-mos-corpus.py) > "$out/pilot.log" 2>&1
+          status=$?
+          set -e
+          cleanup
+          trap - EXIT
+          printf 'exit_status=%s\nquota_bytes=20971520\nfits=0\n' "$status" > "$out/status.txt"
+          cat "$out/pilot.log" "$out/ingress.txt" "$out/status.txt"
+          (cd "$out" && find . -maxdepth 1 -type f ! -name EVIDENCE.sha256 -printf '%f\n' | sort | xargs sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          test "$status" -eq 0
+          test "$(wc -l < "$out/coverage.csv")" -eq 9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c026-mos-shard-00
+          path: results/C026/f02-mos/shard-00/
+          if-no-files-found: error
+          retention-days: 90
