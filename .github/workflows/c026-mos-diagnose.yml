@@ -1,0 +1,74 @@
+name: C026 F02 offline station anomaly diagnosis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-mos-diagnose.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and inspect exact failed source records without new weather requests
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16229853964/zip" > failed.zip
+          test "$(stat -c%s failed.zip)" = 647492
+          echo "ac060067e5dc73cc829b9a8b3b875a194eae91d1d29eba3997688be60f74676a  failed.zip" | sha256sum -c -
+          out=results/C026/f02-mos-failed/shard-00
+          mkdir -p "$out"
+          unzip -q failed.zip -d "$out"
+          (cd "$out" && sha256sum -c EVIDENCE.sha256)
+          python3 - <<'PY'
+          import csv,collections,datetime as dt,hashlib,json,math,pathlib
+          p=pathlib.Path("results/C026/f02-mos-failed/shard-00")
+          ledger=json.loads((p/"requests.json").read_text())
+          assert len(ledger)==8 and all(r["status"]==200 and not r["error"] for r in ledger)
+          report=[]
+          anomalies=[]
+          for rec in ledger:
+              raw=(p/(rec["label"]+".csv")).read_bytes()
+              assert len(raw)==rec["bytes"] and hashlib.sha256(raw).hexdigest()==rec["sha256"]
+              rows=list(csv.DictReader((p/(rec["label"]+".csv")).open()))
+              seen=collections.defaultdict(list)
+              missing=collections.Counter()
+              lead_missing=collections.Counter()
+              invalid=0
+              for n,r in enumerate(rows,2):
+                  init,valid=dt.datetime.fromisoformat(r["runtime"]),dt.datetime.fromisoformat(r["ftime"])
+                  lead=(valid-init).total_seconds()/3600
+                  if not lead.is_integer() or lead<=0:
+                      invalid+=1
+                      anomalies.append({"file":rec["label"],"line":n,"reason":"invalid_lead","lead":lead,"record":r})
+                  if r["tmp"].strip() in ("","M","-999","-9999"):
+                      missing[r["tmp"].strip()]+=1
+                      lead_missing[str(lead)]+=1
+                  seen[(init,valid)].append((n,r))
+              duplicate_groups=0;conflicts=0
+              for key,g in seen.items():
+                  if len(g)<=1:continue
+                  duplicate_groups+=1
+                  vals={x[1]["tmp"].strip() for x in g}
+                  conflicts+=len(vals)>1
+                  anomalies.append({"file":rec["label"],"reason":"duplicate_key","key":[str(t) for t in key],"temperature_conflict":len(vals)>1,"records":g})
+              item={"file":rec["label"],"rows":len(rows),"invalid_lead":invalid,"duplicate_groups":duplicate_groups,"temperature_conflicts":conflicts,"missing_raw":dict(missing),"missing_by_lead":dict(lead_missing)}
+              report.append(item);print(json.dumps(item,separators=(",",":")))
+          (p/"diagnosis.json").write_text(json.dumps(report,indent=2)+"\n")
+          (p/"anomalies.json").write_text(json.dumps(anomalies,indent=2)+"\n")
+          print("anomalies",len(anomalies))
+          PY
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Preserve and diagnose historical station shard anomalies offline"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
