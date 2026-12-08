@@ -1,0 +1,81 @@
+name: C025 frozen model replay gate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-assessment-replay.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        site: [KSEA, KORD]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SITE: ${{ matrix.site }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.site == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Restore verified inputs and compile
+        run: |
+          set -euo pipefail
+          (cd results/C025/s02/cohort && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest bytes expiry < <(tail -n1 results/C025/s03/features-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > features.zip
+          test "$(stat -c%s features.zip)" = "$bytes"
+          echo "$digest  features.zip" | sha256sum -c -
+          unzip -q features.zip -d features
+          (cd "features/$SITE" && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest bytes expiry < <(tail -n1 results/C025/s04/tiles-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > tiles.zip
+          test "$(stat -c%s tiles.zip)" = "$bytes"
+          echo "$digest  tiles.zip" | sha256sum -c -
+          unzip -q tiles.zip -d tiles
+          (cd "tiles/$SITE" && sha256sum -c EVIDENCE.sha256)
+          if [[ "$SITE" == KSEA ]]; then
+            (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+          else
+            IFS=, read -r station prov artifact digest rest < <(grep '^KORD,' campaigns/019-global-pilot/cohort-lock.csv)
+            test "$station" = KORD && test "$prov" = ORD
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > KORD.zip
+            echo "$digest  KORD.zip" | sha256sum -c -
+            mkdir -p original/KORD
+            unzip -q KORD.zip -d original/KORD
+            (cd original/KORD && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+            cmp original/KORD/SHA256SUMS results/C019/coverage/KORD/SHA256SUMS
+          fi
+          python3 scripts/c025-restore-frozen.py "$SITE"
+          cargo build --locked --release --bin c025_assess
+      - name: Replay all ten frozen models on development only
+        run: |
+          set -euo pipefail
+          mkdir -p result
+          if [[ "$SITE" == KSEA ]]; then
+            files=(data/raw/ksea/SEA-{2021,2022,2023,2024,2025}.csv)
+          else
+            files=(original/KORD/ORD-{2021,2022,2023,2024,2025}.csv)
+          fi
+          echo 'record,station,family,track,year,origins,parameters,mae,rmse,bias,max_replay_delta' > result/replay.csv
+          for recipe in ridge-A ridge-B ridge-C mlp-A mlp-B mlp-C encoder-flat encoder-spatial encoder-temporal incumbent-A; do
+            family=${recipe%-*}; track=${recipe#*-}
+            (ulimit -v 2097152; timeout --kill-after=5s 120s /usr/bin/time -v -o "result/$recipe.resources.txt" target/release/c025_assess "$SITE" "$family" "$track" 2024 "features/$SITE/features.csv" "tiles/$SITE/tiles.bin" "frozen/$recipe" replay.csv results/C025/s02/cohort/origins.csv "${files[@]}") | tee -a result/replay.csv
+            rm replay.csv
+          done
+          test "$(grep -c '^inference,' result/replay.csv)" -eq 10
+          (cd result && sha256sum replay.csv *.resources.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c025-replay-${{ matrix.site }}
+          path: result/
+          if-no-files-found: error
+          retention-days: 90
