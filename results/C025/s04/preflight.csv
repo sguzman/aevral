@@ -1,0 +1,4 @@
+kind,parameters,synthetic_updates,seconds,projected_12_epochs_seconds,conservative_2x_seconds
+flat,6747,4096,0.200828,14.413,28.825
+spatial,6646,4096,0.232723,16.701,33.403
+temporal,6655,4096,0.239588,17.194,34.388
