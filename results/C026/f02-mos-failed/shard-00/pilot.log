@@ -1,0 +1,12 @@
+monthly,LAV-KSEA-2021-04-01,491166,4560,1560,38,30,4,4
+monthly,LAV-KORD-2021-04-01,493189,4560,1560,38,30,4,4
+monthly,NBS-KSEA-2021-04-01,397606,2760,0,0,30,4,4
+monthly,NBS-KORD-2021-04-01,402006,2760,0,0,30,4,4
+monthly,LAV-KSEA-2021-05-01,507282,4712,1612,38,31,4,4
+monthly,LAV-KORD-2021-05-01,509494,4712,1612,38,31,4,4
+monthly,NBS-KSEA-2021-05-01,413041,2852,0,0,31,4,4
+Traceback (most recent call last):
+  File "/home/runner/work/aevral/aevral/scripts/c026-mos-corpus.py", line 54, in <module>
+    assert lead.is_integer() and lead>0 and (init,valid) not in seen
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

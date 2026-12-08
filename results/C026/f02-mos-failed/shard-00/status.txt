@@ -1,0 +1,3 @@
+exit_status=1
+quota_bytes=20971520
+fits=0
