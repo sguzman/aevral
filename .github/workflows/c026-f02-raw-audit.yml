@@ -1,4 +1,4 @@
-name: C026 F02 raw corpus audit and offline station repair
+name: C026 F02 raw corpus audit and offline station repair (shard selection fix)
 on:
   push:
     branches: [main]
@@ -23,7 +23,10 @@ jobs:
             echo "$digest  raw.zip" | sha256sum -c -
             mkdir -p raw-temp
             unzip -q raw.zip -d raw-temp
-            summary=$(find raw-temp -name summary.csv)
+            expected=$(printf "shard-%02d" "$shard")
+            summary=$(find raw-temp -path "*/$expected/summary.csv")
+            if [ -z "$summary" ] && [ -f raw-temp/summary.csv ]; then summary=raw-temp/summary.csv; fi
+            test -n "$summary"
             test "$(printf '%s\n' "$summary" | wc -l)" -eq 1
             src=$(dirname "$summary")
             (cd "$src" && sha256sum -c EVIDENCE.sha256)
