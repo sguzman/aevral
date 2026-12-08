@@ -1,0 +1,38 @@
+name: C026 F00 independent source audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-source-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and preserve complete source probe evidence
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/48166845705" --jq '.conclusion')" = success
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16217679734/zip" > probe.zip
+          test "$(stat -c%s probe.zip)" = 44058
+          echo "b05fbdea05efa3d5348223ca7f7def8c45008fe2aa2ea0d0dcfece63039b55dc  probe.zip" | sha256sum -c -
+          mkdir -p results/C026/f00
+          unzip -q probe.zip -d results/C026/f00
+          (cd results/C026/f00 && sha256sum -c EVIDENCE.sha256)
+          python3 scripts/c026-source-audit.py results/C026/f00
+          (cd results/C026/f00-audit && sha256sum *.csv *.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C026/f00 results/C026/f00-audit
+          git commit -m "Preserve verified C026 source probe evidence and native temperature axes"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
