@@ -1,4 +1,4 @@
-name: C026 F01 direct NOAA forecast pilot
+name: C026 F01 direct NOAA forecast pilot (decimal lead repair)
 on:
   push:
     branches: [main]
