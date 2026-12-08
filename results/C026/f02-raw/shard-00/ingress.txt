@@ -1,0 +1,4 @@
+Chain C026_RAW (1 references)
+    pkts      bytes target     prot opt in     out     source               destination         
+   11851 73207682 ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            quota: 136314880 bytes
+       0        0 DROP       all  --  *      *       0.0.0.0/0            0.0.0.0/0           
