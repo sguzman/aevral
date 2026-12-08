@@ -1,0 +1,81 @@
+name: C025 S04 matched encoder development fits
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-encoder-development.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        site: [KSEA, KORD]
+        track: [flat, spatial, temporal]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SITE: ${{ matrix.site }}
+      FAMILY: encoder
+      TRACK: ${{ matrix.track }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.site == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Restore verified inputs and compile
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/48119336862" --jq '.conclusion')" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/48119336862" --jq '.head_sha')" = 33845c5eb5f31f8afd03dfaabd307a6c818c5be8
+          (cd results/C025/s02/cohort && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest bytes expiry < <(tail -n1 results/C025/s03/features-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > features.zip
+          test "$(stat -c%s features.zip)" = "$bytes"
+          echo "$digest  features.zip" | sha256sum -c -
+          unzip -q features.zip -d features
+          (cd "features/$SITE" && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest bytes expiry < <(tail -n1 results/C025/s04/tiles-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > tiles.zip
+          test "$(stat -c%s tiles.zip)" = "$bytes"
+          echo "$digest  tiles.zip" | sha256sum -c -
+          unzip -q tiles.zip -d tiles
+          (cd "tiles/$SITE" && sha256sum -c EVIDENCE.sha256)
+          if [[ "$SITE" == KSEA ]]; then
+            (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+          else
+            IFS=, read -r station prov artifact digest rest < <(grep '^KORD,' campaigns/019-global-pilot/cohort-lock.csv)
+            test "$station" = KORD && test "$prov" = ORD
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > KORD.zip
+            echo "$digest  KORD.zip" | sha256sum -c -
+            mkdir -p original/KORD
+            unzip -q KORD.zip -d original/KORD
+            (cd original/KORD && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+            cmp original/KORD/SHA256SUMS results/C019/coverage/KORD/SHA256SUMS
+          fi
+          cargo build --locked --release --bin c025_encoder_fit
+      - name: Execute exactly one development fit
+        run: |
+          set -euo pipefail
+          mkdir -p result
+          if [[ "$SITE" == KSEA ]]; then
+            files=(data/raw/ksea/SEA-{2021,2022,2023,2024}.csv)
+          else
+            files=(original/KORD/ORD-{2021,2022,2023,2024}.csv)
+          fi
+          (ulimit -v 2097152; timeout --kill-after=5s 1550s /usr/bin/time -v -o result/resources.txt target/release/c025_encoder_fit "$SITE" "$FAMILY" "$TRACK" "features/$SITE/features.csv" result "${files[@]}" "tiles/$SITE/tiles.bin") | tee result/fit.log
+          test "$(grep -c '^fit_success,' result/fit.log)" -eq 1
+          (cd result && sha256sum fit-success.txt model.bin scales.csv predictions.csv summary.csv resources.txt fit.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c025-encoder-${{ matrix.site }}-${{ matrix.track }}
+          path: result/
+          if-no-files-found: warn
+          retention-days: 90
