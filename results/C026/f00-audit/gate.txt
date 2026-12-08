@@ -1,0 +1,6 @@
+requests=18
+body_bytes=157178
+point_values=296
+mos_records=1128
+fits=0
+station_outcomes_opened=0

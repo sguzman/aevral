@@ -1,0 +1,1 @@
+{"queries":[{"dataProductId":"noaa-gfs-forecast","location":{"latitude":47.44467,"longitude":-122.31442},"variables":["temperature_2m"],"initTime":"2024-07-15T00:00:00Z","maxLeadTimeHours":36}]}
