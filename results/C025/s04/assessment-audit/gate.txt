@@ -1,0 +1,5 @@
+successful_fits=20
+assessment_fits=0
+assessment_models=20
+assessment_predictions=3770400
+paired_replicates=2000
