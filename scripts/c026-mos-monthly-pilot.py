@@ -1,0 +1,65 @@
+"""Bounded monthly station forecast pilot; no observation outcomes."""
+import csv,datetime as dt,hashlib,io,json,math,pathlib,time,urllib.request,urllib.parse
+out=pathlib.Path("results/C026/f01-mos")
+out.mkdir(parents=True,exist_ok=False)
+ledger=[];coverage=[];total=0;limit=2*1024*1024
+def utc(s):
+    x=dt.datetime.fromisoformat(s.replace("Z","+00:00"))
+    return x.replace(tzinfo=dt.timezone.utc) if x.tzinfo is None else x.astimezone(dt.timezone.utc)
+def write(name,header,rows):
+    with (out/name).open("w") as f:
+        w=csv.writer(f);w.writerow(header);w.writerows(rows)
+for start,end in (("2024-01-01","2024-02-01"),("2026-05-01","2026-06-01")):
+    for model in ("LAV","NBS"):
+        for site in ("KSEA","KORD"):
+            label=f"{model}-{site}-{start}"
+            q=urllib.parse.urlencode({"station":site,"model":model,"sts":start+"T00:00Z","ets":end+"T00:00Z","format":"csv"})
+            url="https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?"+q
+            raw=bytearray();status=None;error=""
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"Aevral-C026-small-monthly-pilot/1","Accept-Encoding":"identity"}),timeout=60) as r:
+                    status=r.status
+                    assert status==200
+                    while len(raw)<limit:
+                        b=r.read(min(65536,limit-len(raw)))
+                        if not b:break
+                        raw.extend(b)
+                    if len(raw)>=limit:raise ValueError("body cap reached")
+                    if r.headers.get("Content-Length") is not None:assert int(r.headers["Content-Length"])==len(raw)
+            except Exception as e:
+                error=f"{type(e).__name__}: {e}"
+            finally:
+                total+=len(raw)
+                (out/(label+".csv")).write_bytes(raw)
+                ledger.append({"label":label,"url":url,"status":status,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"error":error})
+                (out/"requests.json").write_text(json.dumps(ledger,indent=2)+"\n")
+            if error:raise RuntimeError(error)
+            assert total<=16*1024*1024
+            seen=set();native=[];runs={};boundary=0;missing=0
+            for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+                assert r["station"]==site and r["model"]==model
+                init,valid=utc(r["runtime"]),utc(r["ftime"])
+                assert utc(start)<=init<=utc(end)
+                if init==utc(end):
+                    boundary+=1;continue
+                lead=(valid-init).total_seconds()/3600
+                assert lead.is_integer() and lead>0 and (init,valid) not in seen
+                seen.add((init,valid))
+                v=r["tmp"].strip()
+                f=None if v in ("","M","-999","-9999") else float(v)
+                if f is not None:assert math.isfinite(f) and -150<=f<=150
+                else:missing+=1
+                native.append([model,site,init.isoformat(),int(lead),valid.isoformat(),v,"" if f is None else (f-32)*5/9])
+                runs.setdefault(init.date().isoformat(),set()).add(init.hour)
+            assert native
+            write(label+".normalized.csv",["model","station","init_utc","lead_hours","valid_utc","temperature_f_raw","temperature_c"],native)
+            coverage.append([label,len(raw),len(native),missing,boundary,len(runs),min(len(v) for v in runs.values()),max(len(v) for v in runs.values()),json.dumps({k:sorted(v) for k,v in sorted(runs.items())},separators=(",",":"))])
+            write("coverage.csv",["label","bytes","rows","missing","end_boundary_rows","days","min_cycles_per_day","max_cycles_per_day","daily_init_hours"],coverage)
+            print("monthly",*coverage[-1][:-1],sep=",",flush=True)
+            time.sleep(2)
+assert len(coverage)==8
+print(f"mos_gate,8,{total},0",flush=True)
+(out/"gate.txt").write_text(f"requests=8\nbody_bytes={total}\nfits=0\nstation_outcomes_opened=0\n")
+with (out/"EVIDENCE.sha256").open("w") as f:
+    for p in sorted(out.iterdir()):
+        if p.name!="EVIDENCE.sha256":f.write(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n")
