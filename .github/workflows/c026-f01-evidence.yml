@@ -1,0 +1,73 @@
+name: C026 F01 monthly station forecast pilot and direct audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f01-evidence.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  direct-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and verify all direct attempts
+        run: |
+          set -euo pipefail
+          while IFS=, read -r run product conclusion ingress dropped id digest bytes expiry; do
+            out="results/C026/f01-evidence/$run/$product"
+            mkdir -p "$out"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > attempt.zip
+            test "$(stat -c%s attempt.zip)" = "$bytes"
+            echo "$digest  attempt.zip" | sha256sum -c -
+            unzip -q attempt.zip -d "$out"
+            (cd "$out" && sha256sum -c EVIDENCE.sha256)
+            rm attempt.zip
+          done < <(tail -n+2 results/C026/f01-attempts.csv)
+          python3 - <<'PY'
+          import csv,pathlib,struct,math
+          root=pathlib.Path("results/C026")
+          rows=list(csv.DictReader((root/"f01-attempts.csv").open()))
+          refs={(r["product"],r["station"],r["init_utc"][:10],int(float(r["lead_hours"]))):float(r["temperature_c"]) for r in csv.DictReader((root/"f00-audit/point-temperature.csv").open())}
+          n=0;total=0
+          for r in rows:
+              p=root/"f01-evidence"/r["run"]/r["product"]
+              counts=[int(l.split()[1]) for l in (p/"ingress.txt").read_text().splitlines() if len(l.split())>2 and l.split()[2] in ("ACCEPT","DROP")]
+              assert counts==[int(r["accepted_ip_bytes"]),0]
+              total+=counts[0]
+              if r["conclusion"]!="success":continue
+              for x in csv.DictReader((p/"summary.csv").open()):
+                  vals=struct.unpack("<37f",(p/(x["site"]+"-"+x["date"]+".f32")).read_bytes())
+                  for i,v in enumerate(vals):
+                      assert math.isfinite(v) and v==refs[(r["product"],x["site"],x["date"],i)]
+                      n+=1
+          assert n==296 and total==20987514
+          (root/"f01-evidence/gate.txt").write_text(f"point_parity={n}\naccepted_ip_bytes={total}\nfits=0\n")
+          print("direct_audit",n,total)
+          PY
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C026/f01-evidence
+          git commit -m "Preserve audited direct NOAA forecast pilot evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
+  monthly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire eight bounded station-month samples
+        run: |
+          set -euo pipefail
+          python3 scripts/c026-mos-monthly-pilot.py
+          (cd results/C026/f01-mos && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c026-f01-mos-monthly
+          path: results/C026/f01-mos/
+          if-no-files-found: error
+          retention-days: 90
