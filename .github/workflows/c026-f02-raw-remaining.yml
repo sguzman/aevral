@@ -1,0 +1,68 @@
+name: C026 F02 remaining raw forecast corpus
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f02-raw-remaining.yml']
+permissions:
+  contents: read
+jobs:
+  raw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies and verify metadata
+        run: |
+          set -euo pipefail
+          for p in results/C026/f01-evidence/48180574386/*; do (cd "$p" && sha256sum -c EVIDENCE.sha256); done
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r results/C025/s01/geometry/requirements.txt
+      - name: Read frozen raw shard under hard ingress cap
+        run: |
+          set -euo pipefail
+          out=$(printf "results/C026/f02-raw/shard-%02d" "$SHARD")
+          mkdir -p "$out"
+          chain=C026_RAW
+          cleanup() {
+            sudo iptables -w -nvxL "$chain" > "$out/ingress.txt" || true
+            sudo iptables -w -D INPUT ! -i lo -j "$chain" || true
+            sudo iptables -w -F "$chain" || true
+            sudo iptables -w -X "$chain" || true
+            sudo ip6tables -w -D INPUT ! -i lo -j DROP || true
+          }
+          trap cleanup EXIT
+          sudo iptables -w -N "$chain"
+          sudo iptables -w -A "$chain" -m quota --quota 136314880 -j ACCEPT
+          sudo iptables -w -A "$chain" -j DROP
+          sudo ip6tables -w -I INPUT 1 ! -i lo -j DROP
+          sudo iptables -w -I INPUT 1 ! -i lo -j "$chain"
+          sudo iptables -w -C INPUT ! -i lo -j "$chain"
+          sudo ip6tables -w -C INPUT ! -i lo -j DROP
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          set +e
+          (ulimit -v 2097152; timeout --kill-after=5s 600s /usr/bin/time -v -o "$out/resources.txt" python -c 'import zarr,runpy; zarr.config.set({"async.concurrency":1,"threading.max_workers":1}); runpy.run_path("scripts/c026-raw-corpus.py",run_name="__main__")') > "$out/pilot.log" 2>&1
+          status=$?
+          set -e
+          cleanup
+          trap - EXIT
+          printf 'exit_status=%s\nquota_bytes=136314880\nfits=0\n' "$status" > "$out/status.txt"
+          cat "$out/pilot.log" "$out/ingress.txt" "$out/status.txt"
+          (cd "$out" && find . -maxdepth 1 -type f ! -name EVIDENCE.sha256 -printf '%f\n' | sort | xargs sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          test "$status" -eq 0
+          test "$(wc -l < "$out/summary.csv")" -eq 33
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c026-raw-shard-${{ matrix.shard }}
+          path: results/C026/f02-raw/
+          if-no-files-found: error
+          retention-days: 90
