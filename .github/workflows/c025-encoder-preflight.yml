@@ -1,0 +1,29 @@
+name: C025 S04 encoder preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c025-encoder-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate gradients, serialization, shape and CPU budget
+        run: |
+          set -euo pipefail
+          cargo test --locked --release c025_encoder::tests --lib -- --nocapture
+          cargo test --locked --release c025_tiles::tests --lib
+          cargo build --locked --release --bin c025_encoder_fit --bin c025_encoder_preflight
+          mkdir -p preflight
+          (ulimit -v 2097152; /usr/bin/time -v -o preflight/resources.txt target/release/c025_encoder_preflight) | tee preflight/throughput.csv
+          test "$(wc -l < preflight/throughput.csv)" -eq 4
+          printf 'historical_fits=0\n' > preflight/gate.txt
+          (cd preflight && sha256sum throughput.csv resources.txt gate.txt > EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c025-s04-encoder-preflight
+          path: preflight/
+          if-no-files-found: error
