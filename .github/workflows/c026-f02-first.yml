@@ -1,0 +1,112 @@
+name: C026 F02 first raw shard and monthly evidence audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f02-first.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  monthly-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pilot archives and preserve evidence
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16226936842/zip" > monthly.zip
+          test "$(stat -c%s monthly.zip)" = 734945
+          echo "7a0351dae3f632d69b4ac463b2077674f00ff1c1423fba96498f5f500b9a6d01  monthly.zip" | sha256sum -c -
+          mkdir -p results/C026/f01-mos
+          unzip -q monthly.zip -d results/C026/f01-mos
+          (cd results/C026/f01-mos && sha256sum -c EVIDENCE.sha256)
+          python3 - <<'PY'
+          import csv,datetime as dt,hashlib,json,pathlib,math
+          p=pathlib.Path("results/C026/f01-mos")
+          led=json.loads((p/"requests.json").read_text())
+          cov=list(csv.DictReader((p/"coverage.csv").open()))
+          assert len(led)==len(cov)==8
+          total=0;body=0
+          for r in led:
+              raw=(p/(r["label"]+".csv")).read_bytes()
+              assert r["status"]==200 and not r["error"] and len(raw)==r["bytes"] and hashlib.sha256(raw).hexdigest()==r["sha256"]
+              body+=len(raw)
+              src=list(csv.DictReader((p/(r["label"]+".csv")).open()))
+              norm=list(csv.DictReader((p/(r["label"]+".normalized.csv")).open()))
+              c=next(x for x in cov if x["label"]==r["label"])
+              assert len(src)==len(norm)+int(c["end_boundary_rows"]) and len(norm)==int(c["rows"])
+              seen=set()
+              for x in norm:
+                  i=dt.datetime.fromisoformat(x["init_utc"]);v=dt.datetime.fromisoformat(x["valid_utc"])
+                  assert (v-i).total_seconds()==int(x["lead_hours"])*3600
+                  key=(x["model"],x["station"],i,v)
+                  assert key not in seen;seen.add(key)
+                  assert math.isclose(float(x["temperature_c"]),(float(x["temperature_f_raw"])-32)*5/9,abs_tol=1e-12)
+              total+=len(norm)
+          assert total==31034 and body==3791592
+          print("monthly_audit",total,body)
+          PY
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C026/f01-mos
+          git commit -m "Preserve independently verified NOAA station monthly pilot"
+          git pull --rebase origin main
+          git push origin HEAD:main
+  raw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SHARD: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies and verify metadata
+        run: |
+          set -euo pipefail
+          for p in results/C026/f01-evidence/48180574386/*; do (cd "$p" && sha256sum -c EVIDENCE.sha256); done
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r results/C025/s01/geometry/requirements.txt
+      - name: Read first frozen raw shard under hard ingress cap
+        run: |
+          set -euo pipefail
+          out=results/C026/f02-raw/shard-00
+          mkdir -p "$out"
+          chain=C026_RAW
+          cleanup() {
+            sudo iptables -w -nvxL "$chain" > "$out/ingress.txt" || true
+            sudo iptables -w -D INPUT ! -i lo -j "$chain" || true
+            sudo iptables -w -F "$chain" || true
+            sudo iptables -w -X "$chain" || true
+            sudo ip6tables -w -D INPUT ! -i lo -j DROP || true
+          }
+          trap cleanup EXIT
+          sudo iptables -w -N "$chain"
+          sudo iptables -w -A "$chain" -m quota --quota 136314880 -j ACCEPT
+          sudo iptables -w -A "$chain" -j DROP
+          sudo ip6tables -w -I INPUT 1 ! -i lo -j DROP
+          sudo iptables -w -I INPUT 1 ! -i lo -j "$chain"
+          sudo iptables -w -C INPUT ! -i lo -j "$chain"
+          sudo ip6tables -w -C INPUT ! -i lo -j DROP
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          set +e
+          (ulimit -v 2097152; timeout --kill-after=5s 600s /usr/bin/time -v -o "$out/resources.txt" python -c 'import zarr,runpy; zarr.config.set({"async.concurrency":1,"threading.max_workers":1}); runpy.run_path("scripts/c026-raw-corpus.py",run_name="__main__")') > "$out/pilot.log" 2>&1
+          status=$?
+          set -e
+          cleanup
+          trap - EXIT
+          printf 'exit_status=%s\nquota_bytes=136314880\nfits=0\n' "$status" > "$out/status.txt"
+          cat "$out/pilot.log" "$out/ingress.txt" "$out/status.txt"
+          (cd "$out" && find . -maxdepth 1 -type f ! -name EVIDENCE.sha256 -printf '%f\n' | sort | xargs sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          test "$status" -eq 0
+          test "$(wc -l < "$out/summary.csv")" -eq 33
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c026-raw-shard-00
+          path: results/C026/f02-raw/shard-00/
+          if-no-files-found: error
+          retention-days: 90
