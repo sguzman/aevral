@@ -1,0 +1,101 @@
+name: C026 F02 raw corpus audit and offline station repair
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f02-raw-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore every raw shard and verify artifact digests
+        run: |
+          set -euo pipefail
+          while IFS=, read -r shard id digest bytes expiry; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > raw.zip
+            test "$(stat -c%s raw.zip)" = "$bytes"
+            echo "$digest  raw.zip" | sha256sum -c -
+            mkdir -p raw-temp
+            unzip -q raw.zip -d raw-temp
+            summary=$(find raw-temp -name summary.csv)
+            test "$(printf '%s\n' "$summary" | wc -l)" -eq 1
+            src=$(dirname "$summary")
+            (cd "$src" && sha256sum -c EVIDENCE.sha256)
+            dst=$(printf "results/C026/f02-raw/shard-%02d" "$shard")
+            test ! -e "$dst"
+            mv "$src" "$dst"
+            rm -rf raw-temp raw.zip
+          done < <(tail -n+2 results/C026/f02-raw-artifacts.csv)
+      - name: Verify exact complete raw forecast axes and byte ledger
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv,datetime as dt,hashlib,math,pathlib,struct
+          root=pathlib.Path("results/C026")
+          schedule={int(r["cycle"]):r for r in csv.DictReader(open("campaigns/026-noaa-forecast/F02-raw-cycles.csv"))}
+          assert set(schedule)==set(range(200))
+          products={"noaa-hrrr-forecast-48-hour":("TZ0XF3MNF3ZW4NETP4J0",{"KSEA":(112,277),"KORD":(387,1163)}),"noaa-gfs-forecast":("6W2FZCEFX4QPSQCVKTT0",{"KSEA":(170,231),"KORD":(192,368)})}
+          seen=set();total=0;finite=0;account=[]
+          for shard in range(25):
+              p=root/"f02-raw"/f"shard-{shard:02d}"
+              points={};expected={(m,s,c) for m in products for s in ("KSEA","KORD") for c in schedule if int(schedule[c]["shard"])==shard}
+              actual=set();n=0
+              for r in csv.DictReader((p/"summary.csv").open()):
+                  m,s,c=r["product"],r["station"],int(r["cycle"]);key=m,s,c
+                  assert key in expected and key not in seen
+                  actual.add(key);seen.add(key)
+                  snap,grid=products[m]
+                  assert r["snapshot"]==snap and (int(r["i"]),int(r["j"]))==grid[s]
+                  assert r["init_utc"]==schedule[c]["init_utc"] and int(r["values"])==37
+                  raw=(p/f"{m}-{s}-{c}.f32").read_bytes()
+                  assert hashlib.sha256(raw).hexdigest()==r["sha256"]
+                  vals=struct.unpack("<37f",raw)
+                  assert not any(math.isinf(v) for v in vals)
+                  assert sum(math.isfinite(v) for v in vals)==int(r["finite"])
+                  n+=int(r["finite"])
+                  for lead,v in enumerate(vals):points[m,s,c,lead]=v
+              assert actual==expected and len(points)==1184
+              for r in csv.DictReader((p/"points.csv").open()):
+                  m,s,c,l=r["product"],r["station"],int(r["cycle"]),int(r["lead_hours"])
+                  init=dt.datetime.fromisoformat(r["init_utc"].replace("Z","+00:00"))
+                  assert r["init_utc"]==schedule[c]["init_utc"]
+                  assert dt.datetime.fromisoformat(r["valid_utc"])==init+dt.timedelta(hours=l)
+                  x=points.pop((m,s,c,l))
+                  assert (float(r["temperature_c"])==x) if math.isfinite(x) else (r["temperature_c"]=="")
+              assert not points
+              counts=[int(l.split()[1]) for l in (p/"ingress.txt").read_text().splitlines() if len(l.split())>2 and l.split()[2] in ("ACCEPT","DROP")]
+              assert len(counts)==2 and 0<counts[0]<=136314880 and counts[1]==0
+              total+=counts[0];finite+=n
+              account.append([shard,n,1184,counts[0],counts[1]])
+          assert len(seen)==800 and total<=25*136314880
+          with (root/"f02-raw-audit.csv").open("w") as f:
+              w=csv.writer(f);w.writerow(["shard","finite","values","accepted_ip_bytes","dropped_ip_bytes"]);w.writerows(account)
+          print("raw_corpus_gate",len(seen),finite,29600,total)
+          PY
+          SHARD=0 OFFLINE_REPLAY=results/C026/f02-mos-failed/shard-00 python3 scripts/c026-mos-corpus.py
+          python3 - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open("results/C026/f02-mos/shard-00/coverage.csv")))
+          assert len(rows)==8 and sum(int(r["rows"]) for r in rows)==29768
+          assert sum(int(r["missing"]) for r in rows)==6344
+          assert sum(int(r["duplicate_extra_rows"]) for r in rows)==23
+          assert all(int(r["conflicting_keys_excluded"])==int(r["invalid_lead_rows_excluded"])==0 for r in rows)
+          print("offline_mos_gate",29768,6344,23)
+          PY
+          (cd results/C026/f02-mos/shard-00 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C026/f02-raw results/C026/f02-raw-audit.csv results/C026/f02-mos/shard-00
+          git commit -m "Preserve full verified raw NOAA corpus and offline-repaired first station shard"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
