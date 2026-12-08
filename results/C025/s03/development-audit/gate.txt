@@ -1,0 +1,3 @@
+successful_fits=12
+assessment_fits=0
+paired_replicates=2000
