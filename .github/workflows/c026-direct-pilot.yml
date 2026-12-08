@@ -1,0 +1,69 @@
+name: C026 F01 direct NOAA forecast pilot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-direct-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  direct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        product: [noaa-hrrr-forecast-48-hour, noaa-gfs-forecast]
+    env:
+      PRODUCT: ${{ matrix.product }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies
+        run: |
+          set -euo pipefail
+          (cd results/C026/f00-audit && sha256sum -c EVIDENCE.sha256)
+          (cd results/C025/s01/geometry && sha256sum -c EVIDENCE.sha256)
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r results/C025/s01/geometry/requirements.txt
+      - name: Measure bounded direct archive ingress
+        run: |
+          set -euo pipefail
+          out=results/C026/f01/$PRODUCT
+          mkdir -p "$out"
+          chain=C026_DIRECT
+          cleanup() {
+            sudo iptables -w -nvxL "$chain" > "$out/ingress.txt" || true
+            sudo iptables -w -D INPUT ! -i lo -j "$chain" || true
+            sudo iptables -w -F "$chain" || true
+            sudo iptables -w -X "$chain" || true
+            sudo ip6tables -w -D INPUT ! -i lo -j DROP || true
+          }
+          trap cleanup EXIT
+          sudo iptables -w -N "$chain"
+          sudo iptables -w -A "$chain" -m quota --quota 134217728 -j ACCEPT
+          sudo iptables -w -A "$chain" -j DROP
+          sudo ip6tables -w -I INPUT 1 ! -i lo -j DROP
+          sudo iptables -w -I INPUT 1 ! -i lo -j "$chain"
+          sudo iptables -w -C INPUT ! -i lo -j "$chain"
+          sudo ip6tables -w -C INPUT ! -i lo -j DROP
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          set +e
+          (ulimit -v 2097152; timeout --kill-after=5s 240s /usr/bin/time -v -o "$out/resources.txt" python -c 'import zarr,runpy; zarr.config.set({"async.concurrency":1,"threading.max_workers":1}); runpy.run_path("scripts/c026-direct-pilot.py",run_name="__main__")') > "$out/pilot.log" 2>&1
+          status=$?
+          set -e
+          cleanup
+          trap - EXIT
+          printf 'exit_status=%s\nquota_bytes=134217728\nfits=0\n' "$status" > "$out/status.txt"
+          cat "$out/pilot.log" "$out/ingress.txt" "$out/status.txt"
+          (cd "$out" && find . -maxdepth 1 -type f ! -name EVIDENCE.sha256 -printf '%f\n' | sort | xargs sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          test "$status" -eq 0
+          test "$(wc -l < "$out/summary.csv")" -eq 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c026-direct-${{ matrix.product }}
+          path: results/C026/f01/${{ matrix.product }}/
+          if-no-files-found: error
+          retention-days: 90
