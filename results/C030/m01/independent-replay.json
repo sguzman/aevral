@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "fits": 780,
+    "predictions": 21840,
+    "preprocessing": 77220,
+    "eligibility": 150,
+    "coefficients": 227760
+  },
+  "metrics": 1040,
+  "max_abs_discrepancies": {
+    "intercept": 1.6653345369377348e-16,
+    "predictions": 3.9617961689053516e-13,
+    "actuals": 0,
+    "means": 9.947598300641403e-14,
+    "scales": 1.1368683772161603e-13,
+    "coefficients": 5.5289106626332796e-14,
+    "metrics": 1.892097589717423e-13
+  },
+  "method": "Independent local pandas round-trip CSV parsing, train-only eligibility reconstruction, NumPy primal/dual solve; all three ZIP and required inner hashes verified",
+  "assessment_outcomes_read": false,
+  "pass": true
+}
