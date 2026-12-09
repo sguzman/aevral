@@ -1,0 +1,17 @@
+{
+  "method": "Independent pandas pivot by reference month and vintage, NumPy searchsorted over labeled availability dates, independently recomputed native-period transformations and coverage",
+  "input_zip_sha256_verified": 7,
+  "internal_manifests_verified": "All macro and panel members; CPI vintage-panel and vintage-coverage only; candidate-targets not read",
+  "numeric_vintage_cells": 9639173,
+  "provenance_rows": 30912,
+  "feature_positions": 279496,
+  "finite": 224233,
+  "missing": 55263,
+  "maximum_absolute_error": 4.547473508864641e-13,
+  "relative_tolerance": 1e-12,
+  "absolute_tolerance": 1e-10,
+  "coverage_records": 4340,
+  "cohort_hash_match": true,
+  "outcomes_read": false,
+  "pass": true
+}
