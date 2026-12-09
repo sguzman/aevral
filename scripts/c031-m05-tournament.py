@@ -37,7 +37,7 @@ for (t,h),d in D.groupby(['target','horizon'],sort=True):
   else:wl,wh=np.quantile(diff[:,winner_idx][idx].mean(axis=1),[.025,.975])
   sensitivity.append([t,h,*old,*new,length,length==primary,wl,wh])
  for rank,(key,a) in enumerate(agg.iterrows(),1):
-  i=lookup[key];rows.append([t,h,*key,rank,int(a.n),a.mae,a.rmse,a.bias,fold.loc[key].max(),fold_rank.loc[key].mean(),*old,a.mae-agg.loc[old,'mae'],lo[i],hi[i],int((diff[:,i]<0).sum()),int((diff[:,i]==0).sum()),int((diff[:,i]>0).sum())])
+  i=lookup[key];rows.append([t,h,*key,rank,int(a.n),a.mae,a.rmse,a.bias,fold.loc[key].max(),fold_rank.loc[key].mean(),*old,a.mae-agg.loc[old,'mae'],lo[i],hi[i],int((diff[:,i]<0).sum()),int((diff[:,i]==0).sum()),int((diff[:,i]>0).sum())]);
   for f,x in fold.loc[key].items():foldrows.append([t,h,*key,f,x,fold_rank.loc[key,f]])
  a=agg.loc[old,'mae'];b=agg.loc[new,'mae'];i=lookup[new];winners.append([t,h,*old,a,*new,b,(a-b)/a*100,lo[i],hi[i],*best,agg.loc[best,'mae'],int((diff[:,i]<0).sum()),int((diff[:,i]==0).sum()),int((diff[:,i]>0).sum())])
 cols=['target','horizon','family','recipe','rank','n','mae_pp','rmse_pp','bias_pp','worst_fold_mae_pp','mean_fold_rank','baseline_family','baseline_recipe','delta_mae_pp','ci_low_pp','ci_high_pp','wins','ties','losses'];R=pd.DataFrame(rows,columns=cols);F=pd.DataFrame(foldrows,columns=['target','horizon','family','recipe','fold','mae_pp','rank']);W=pd.DataFrame(winners,columns=['target','horizon','old_family','old_recipe','old_mae','new_family','new_recipe','new_mae','improvement_pct','ci_low_pp','ci_high_pp','best_family','best_recipe','best_mae','wins','ties','losses']);assert len(R)==1180 and len(F)==3540 and len(W)==10 and len(D)==99120
