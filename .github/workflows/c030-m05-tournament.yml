@@ -1,0 +1,76 @@
+name: C030 M05 development tournament replay
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c030-m05-tournament.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  tournament:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install replay dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Download immutable evidence
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived
+          while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "inputs/$name"
+          done <<'ARCHIVES'
+          16316426979 input-16316426979.zip
+          16315967407 c028-b02.zip
+          16319999071 c028-b03a.zip
+          16322312765 c028-b03b.zip
+          16335948163 c030-m01.zip
+          16336699305 c030-m02.zip
+          16340387341 c030-m03.zip
+          16340039142 c030-m04.zip
+          ARCHIVES
+      - name: Reproduce all development rankings and uncertainty
+        run: |
+          set -euo pipefail
+          python scripts/c030-m05-tournament.py inputs derived | tee derived/run.log
+          python - <<'PY'
+          import numpy as np, pandas as pd
+          a=pd.read_csv('results/C030/m05/winners.csv')
+          b=pd.read_csv('derived/winners.csv')
+          assert list(a.columns)==list(b.columns) and len(a)==len(b)==10
+          for col in a:
+              if pd.api.types.is_numeric_dtype(a[col]):
+                  assert np.allclose(a[col],b[col],rtol=0,atol=1e-12),col
+              else:
+                  assert a[col].equals(b[col]),col
+          print('PASS committed local winners replay')
+          PY
+          (cd derived && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c030-m05-development-tournament
+          path: derived/
+          retention-days: 90
+      - name: Persist verified full rankings
+        run: |
+          set -euo pipefail
+          cp derived/{rankings.csv,fold-rankings.csv,EVIDENCE.sha256,run.log} results/C030/m05/
+          cp derived/winners.csv results/C030/m05/replayed-winners.csv
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C030/m05
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist C030 matched development tournament replay"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
