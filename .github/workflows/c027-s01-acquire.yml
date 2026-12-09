@@ -1,0 +1,56 @@
+name: C027 S01 acquire official monthly CPI vintages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c027-s01-acquire.yml']
+permissions:
+  contents: write
+jobs:
+  acquire:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire once and structurally inspect official workbooks
+        run: |
+          set -euo pipefail
+          test "$(cat results/C027/s00/audit.txt)" = "PASS 4 requests, 224044 recorded body bytes, 3 raw bodies, 2 accessible HTML pages; no CPI labels verified"
+          test ! -e results/C027/s01/summary.json
+          mkdir -p results/C027/s01
+          timeout 480s python3 scripts/c027-s01-acquire.py evidence | tee results/C027/s01/acquire.log
+      - name: Preserve available evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C027/s01
+          if [[ ! -d evidence ]]; then exit 0; fi
+          (cd evidence && find raw -type f -print0 | sort -z | xargs -0 -r sha256sum > RAW.sha256)
+          if [[ -f evidence/summary.json && -f evidence/receipts.json ]]; then
+            (cd evidence && sha256sum receipts.json summary.json RAW.sha256 > EVIDENCE.sha256)
+            cp evidence/receipts.json evidence/summary.json evidence/RAW.sha256 evidence/EVIDENCE.sha256 "$out/"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c027-s01-cpi-source-evidence
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist acquisition receipts
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C027/s01
+          if [[ ! -d "$out" ]]; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C027 S01 CPI source acquisition evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
