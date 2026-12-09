@@ -1,0 +1,33 @@
+{
+  "series": [
+    {
+      "series": "PCPI",
+      "vintages": 337,
+      "index_months": 958,
+      "release_rows": 337,
+      "first_release_period": "1998-10",
+      "last_release_period": "2026-10",
+      "status": {
+        "matched": 335,
+        "missing_published_first": 2
+      },
+      "max_annualized_difference": "0.00004939969027370197771969357708"
+    },
+    {
+      "series": "PCPIX",
+      "vintages": 337,
+      "index_months": 958,
+      "release_rows": 337,
+      "first_release_period": "1998-10",
+      "last_release_period": "2026-10",
+      "status": {
+        "matched": 335,
+        "missing_published_first": 2
+      },
+      "max_annualized_difference": "0.00004980122290876332445344058191"
+    }
+  ],
+  "panel_nonmissing_cells": 491790,
+  "candidate_rows": 674,
+  "exception_rows": 4
+}
