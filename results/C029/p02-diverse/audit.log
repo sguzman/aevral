@@ -1,0 +1,9 @@
+SSCONTRIB accepted {'nonmissing': 47355}
+PINTPAID accepted {'nonmissing': 47539}
+TRANPF accepted {'nonmissing': 47427}
+NCON accepted {'nonmissing': 47595}
+TRBASA accepted {'nonmissing': 59351}
+NBRBASA accepted {'nonmissing': 59351, 'nonpositive': 220, 'negative': 220}
+NBRECBASA accepted {'nonmissing': 54046, 'nonpositive': 220, 'negative': 220}
+BASEBASA accepted {'nonmissing': 57164}
+AUDIT_COMPLETE accepted=8/8 normalized_cells=419828; zero fits

@@ -1,0 +1,291 @@
+{
+  "series": [
+    {
+      "series": "SSCONTRIB",
+      "group": "income",
+      "sheet": "sscontrib",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "SSCONTRIB65Q4",
+        "SSCONTRIB66Q1",
+        "SSCONTRIB66Q2",
+        "SSCONTRIB66Q3",
+        "SSCONTRIB66Q4"
+      ],
+      "last_headers": [
+        "SSCONTRIB25Q3",
+        "SSCONTRIB25Q4",
+        "SSCONTRIB26Q1",
+        "SSCONTRIB26Q2",
+        "SSCONTRIB26Q3",
+        "SSCONTRIB26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Contributions for Government Social Insurance/Contributions for Government Social Insurance, Domestic Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "SSCONTRIB65Q4",
+      "last_vintage": "SSCONTRIB26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47355
+      }
+    },
+    {
+      "series": "PINTPAID",
+      "group": "income",
+      "sheet": "pintpaid",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "PINTPAID65Q4",
+        "PINTPAID66Q1",
+        "PINTPAID66Q2",
+        "PINTPAID66Q3",
+        "PINTPAID66Q4"
+      ],
+      "last_headers": [
+        "PINTPAID25Q3",
+        "PINTPAID25Q4",
+        "PINTPAID26Q1",
+        "PINTPAID26Q2",
+        "PINTPAID26Q3",
+        "PINTPAID26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Interest Paid by Consumers to Business/Interest Paid by Persons/Personal Interest Payments Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "PINTPAID65Q4",
+      "last_vintage": "PINTPAID26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47539
+      }
+    },
+    {
+      "series": "TRANPF",
+      "group": "income",
+      "sheet": "tranpf",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "TRANPF65Q4",
+        "TRANPF66Q1",
+        "TRANPF66Q2",
+        "TRANPF66Q3",
+        "TRANPF66Q4"
+      ],
+      "last_headers": [
+        "TRANPF25Q3",
+        "TRANPF25Q4",
+        "TRANPF26Q1",
+        "TRANPF26Q2",
+        "TRANPF26Q3",
+        "TRANPF26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Personal Transfer Payments to Foreigners (net)/Personal Transfer Payments to Rest of the World (net)/Personal Current Transfer Payments Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "TRANPF65Q4",
+      "last_vintage": "TRANPF26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47427
+      }
+    },
+    {
+      "series": "NCON",
+      "group": "income",
+      "sheet": "ncon",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "NCON65Q4",
+        "NCON66Q1",
+        "NCON66Q2",
+        "NCON66Q3",
+        "NCON66Q4"
+      ],
+      "last_headers": [
+        "NCON25Q3",
+        "NCON25Q4",
+        "NCON26Q1",
+        "NCON26Q2",
+        "NCON26Q3",
+        "NCON26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "NCON65Q4",
+      "last_vintage": "NCON26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47595
+      }
+    },
+    {
+      "series": "TRBASA",
+      "group": "money",
+      "sheet": "TRBASA",
+      "frequency": "Q",
+      "rows": 797,
+      "first_headers": [
+        "DATE",
+        "TRBASA65Q4",
+        "TRBASA66Q1",
+        "TRBASA66Q2",
+        "TRBASA66Q3",
+        "TRBASA66Q4"
+      ],
+      "last_headers": [
+        "TRBASA12Q1",
+        "TRBASA12Q2",
+        "TRBASA12Q3",
+        "TRBASA12Q4",
+        "TRBASA13Q1",
+        "TRBASA13Q2"
+      ],
+      "formulas": 0,
+      "excel_errors": 92685,
+      "unit_context": " Billions of dollars, seasonally adjusted. Break adjusted. Board of Governors. Quarterly Vintages and Monthly Observations Vintages 1967:Q3 to 2013:Q2 ",
+      "status": "accepted",
+      "observation_frequency": "M",
+      "vintages": 191,
+      "first_vintage": "TRBASA65Q4",
+      "last_vintage": "TRBASA13Q2",
+      "reference_rows": 796,
+      "counts": {
+        "nonmissing": 59351
+      }
+    },
+    {
+      "series": "NBRBASA",
+      "group": "money",
+      "sheet": "NBRBASA",
+      "frequency": "Q",
+      "rows": 797,
+      "first_headers": [
+        "DATE",
+        "NBRBASA65Q4",
+        "NBRBASA66Q1",
+        "NBRBASA66Q2",
+        "NBRBASA66Q3",
+        "NBRBASA66Q4"
+      ],
+      "last_headers": [
+        "NBRBASA12Q1",
+        "NBRBASA12Q2",
+        "NBRBASA12Q3",
+        "NBRBASA12Q4",
+        "NBRBASA13Q1",
+        "NBRBASA13Q2"
+      ],
+      "formulas": 0,
+      "excel_errors": 92685,
+      "unit_context": " Billions of dollars, seasonally adjusted. Break adjusted. Board of Governors. Quarterly Vintages and Monthly Observations Vintages 1967:Q3 to 2013:Q2 ",
+      "status": "accepted",
+      "observation_frequency": "M",
+      "vintages": 191,
+      "first_vintage": "NBRBASA65Q4",
+      "last_vintage": "NBRBASA13Q2",
+      "reference_rows": 796,
+      "counts": {
+        "nonmissing": 59351,
+        "nonpositive": 220,
+        "negative": 220
+      }
+    },
+    {
+      "series": "NBRECBASA",
+      "group": "money",
+      "sheet": "NBRECBASA",
+      "frequency": "Q",
+      "rows": 797,
+      "first_headers": [
+        "DATE",
+        "NBRECBASA65Q4",
+        "NBRECBASA66Q1",
+        "NBRECBASA66Q2",
+        "NBRECBASA66Q3",
+        "NBRECBASA66Q4"
+      ],
+      "last_headers": [
+        "NBRECBASA12Q1",
+        "NBRECBASA12Q2",
+        "NBRECBASA12Q3",
+        "NBRECBASA12Q4",
+        "NBRECBASA13Q1",
+        "NBRECBASA13Q2"
+      ],
+      "formulas": 0,
+      "excel_errors": 97990,
+      "unit_context": " Billions of dollars, seasonally adjusted. Break adjusted. Board of Governors. Quarterly Vintages and Monthly Observations Vintages 1984:Q2 to 2013:Q2 ",
+      "status": "accepted",
+      "observation_frequency": "M",
+      "vintages": 191,
+      "first_vintage": "NBRECBASA65Q4",
+      "last_vintage": "NBRECBASA13Q2",
+      "reference_rows": 796,
+      "counts": {
+        "nonmissing": 54046,
+        "nonpositive": 220,
+        "negative": 220
+      }
+    },
+    {
+      "series": "BASEBASA",
+      "group": "money",
+      "sheet": "BASEBASA",
+      "frequency": "Q",
+      "rows": 797,
+      "first_headers": [
+        "DATE",
+        "BASEBASA65Q4",
+        "BASEBASA66Q1",
+        "BASEBASA66Q2",
+        "BASEBASA66Q3",
+        "BASEBASA66Q4"
+      ],
+      "last_headers": [
+        "BASEBASA12Q1",
+        "BASEBASA12Q2",
+        "BASEBASA12Q3",
+        "BASEBASA12Q4",
+        "BASEBASA13Q1",
+        "BASEBASA13Q2"
+      ],
+      "formulas": 0,
+      "excel_errors": 94872,
+      "unit_context": " Billions of dollars, seasonally adjusted. Break adjusted. Board of Governors. Quarterly Vintages and Monthly Observations Vintages 1980:Q2 to 2013:Q2 ",
+      "status": "accepted",
+      "observation_frequency": "M",
+      "vintages": 191,
+      "first_vintage": "BASEBASA65Q4",
+      "last_vintage": "BASEBASA13Q2",
+      "reference_rows": 796,
+      "counts": {
+        "nonmissing": 57164
+      }
+    }
+  ],
+  "accepted": 8,
+  "excluded": [],
+  "nonmissing_cells": 419828
+}
