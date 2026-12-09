@@ -1,0 +1,7 @@
+pcpi_vintages pcpi rows 959 cols 338 formulas 0 errors 0
+pcpi_releases NOTES rows 10 cols 1 formulas 0 errors 0
+pcpi_releases DATA rows 341 cols 5 formulas 0 errors 0
+pcpix_vintages pcpix rows 959 cols 338 formulas 0 errors 0
+pcpix_releases NOTES rows 10 cols 1 formulas 0 errors 0
+pcpix_releases DATA rows 341 cols 5 formulas 0 errors 0
+PASS 6 receipts; 4 workbooks; 6 sheets; 2 methodology PDFs; exact raw hashes verified; target extraction not yet certified
