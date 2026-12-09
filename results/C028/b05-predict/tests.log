@@ -1,0 +1,20 @@
+
+running 15 tests
+test arima::tests::missing_calendar ... ok
+test arima::tests::integrated_drift ... ok
+test classical::tests::calendar_alignment_and_drift ... ok
+test classical::tests::constant_series ... ok
+test arima::tests::ar2_stationarity ... ok
+test classical::tests::missing_slots_no_backfill ... ok
+test classical::tests::reject_invalid ... ok
+test direct_ar::tests::exact_linear ... ok
+test direct_ar::tests::missing_and_singular ... ok
+test direct_ar::tests::penalty_shrinks ... ok
+test state_space::tests::constant ... ok
+test state_space::tests::holt_elapsed_gap ... ok
+test state_space::tests::level_update ... ok
+test state_space::tests::reject_invalid ... ok
+test arima::tests::constant ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
