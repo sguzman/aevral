@@ -1,0 +1,16 @@
+# C027 — US inflation source and vintage audit
+
+Active 2026-12-09. First campaign of [inflation program](../INFLATION-PROGRAM.md). No model fitting or score-based selection.
+
+## Gates
+- S00: official public documentation, release/target definition, source register, small bounded probe. Probe one official FRED-MD monthly snapshot, BLS archived release index and two archival HTML releases if accessible, Philadelphia Fed CPI vintage download page, Cleveland Fed nowcast page. Verify response formats, size, SHA256, provenance and actual historical coverage; no credentials, permissions, paid data, scraping around blocks, or retries on refusals.
+- S01: first-release label acquisition with missing-month audit and published-vs-index-derived distinction; independently reproduce sample values from archived releases. Preserve exact timestamps or conservative date-only rule. Audit shutdown/revision effects. Freeze target schema and record licenses.
+- S02: FRED-MD vintage panel feasibility and independent archive audit; acquire documented ZIPs once only after S00 gate; inspect schema/transformation codes, vintage dates, historical coverage and missingness. Verify release availability semantics, treat month-only snapshots conservatively, avoid current-vintage substitution. Register possible FRED-QD/RTDSM augmentation.
+- S03: professional benchmark availability and timestamp audit; Cleveland Fed historical nowcasts, SPF, other public official benchmarks. Freeze exact mapping only where true archived forecasts exist. No invented or modern reconstructed history.
+- S04: freeze first-release target/origin/horizon cohorts based on availability, prior to scoring; chronological split dates chosen from coverage only, no target-informed selection; purge overlapping horizons; explicit coverage and revision audit; final C027 report.
+
+## Initial resource limits
+S00 maximum 8 HTTP GETs (including redirect hops tracked), max 4 MiB body per request, 24 MiB accepted total, one worker, timeout 60s/request, 10min job, no automatic retry; use documented public URLs only, pause >=2s between requests. Save URL, HTTP status, response date/retrieval UTC, content type, bytes and SHA256; fail closed on HTML masquerading as data, refusal or oversize. Raw files outside Git unless redistribution terms established; preserve artifact digest and expiry. No model training, no GPU. S01–S04 budgets set before acquisition based on actual S00 evidence (provisional whole C027 256 MiB source bodies, 1 GiB derived, two workers max). Source documentation was inspected at bootstrap, not yet downloaded or tested by CI. No claim of access success.
+
+## Expected initial target
+BLS CPI-U US city average all items SA reported month-over-month percentage change, as first officially released. Reference month and actual release date/time separate. Original release rounding preserved. October 2025 not published, November 2025 missing 1-month change where October absent; explicitly mark missing. Core CPI and year-over-year headline are separate target IDs, PCE deferred to validated BEA vintages. FRED-MD as-of monthly snapshots candidate predictors; current/latest values not historical knowledge. First-release target availability and input vintage publication date independently validated.
