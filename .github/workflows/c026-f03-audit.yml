@@ -1,0 +1,40 @@
+name: C026 F03 independent development metric audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f03-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact predictions and independently recompute metrics
+        run: |
+          set -euo pipefail
+          IFS=, read -r run id digest < <(tail -n1 results/C026/f03-dev/artifact.csv)
+          test "$run" = 48201557849
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > artifact.zip
+          test "$(stat -c%s artifact.zip)" = 23230347
+          echo "$digest  artifact.zip" | sha256sum -c -
+          unzip -q artifact.zip -d restored
+          cmp restored/EVIDENCE.sha256 results/C026/f03-dev/EVIDENCE.sha256
+          (cd restored && sha256sum -c EVIDENCE.sha256)
+          cmp restored/metrics.csv results/C026/f03-dev/metrics.csv
+          (cd results/C026/f02-cohort && sha256sum -c EVIDENCE.sha256)
+          (ulimit -v 2097152; timeout 600s python3 scripts/c026-f03-audit.py) | tee results/C026/f03-dev/independent-audit.txt
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C026/f03-dev/independent-audit.txt
+          git commit -m "Preserve independent F03 development metric audit"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
