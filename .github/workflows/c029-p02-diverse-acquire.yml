@@ -1,0 +1,68 @@
+name: C029 P02 income-side and monetary macro archive expansion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c029-p02-diverse-acquire.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  acquire:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire once and structurally inspect official workbooks
+        run: |
+          set -euo pipefail
+          test -f campaigns/029-inflation-macro-panel/P00-P01.md
+          test -f campaigns/029-inflation-macro-panel/P02-diverse-lock.md
+          test ! -e results/C029/p02-diverse/summary.json
+          mkdir -p results/C029/p02-diverse
+          src=results/C029/p02-monthly
+          IFS=, read -r id digest bytes expiry < <(tail -n1 "$src/artifact.csv")
+          GH_TOKEN=${{ github.token }} gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > catalog.zip
+          test "$(stat -c%s catalog.zip)" = "$bytes"
+          echo "$digest  catalog.zip" | sha256sum -c -
+          mkdir archived
+          unzip -q catalog.zip -d archived
+          (cd archived && sha256sum -c EVIDENCE.sha256 && sha256sum -c RAW.sha256)
+          catalog=$(find archived/raw -name 'catalog-*.body' -type f)
+          test -f "$catalog"
+          timeout 1050s python3 scripts/c029-p02-diverse-acquire.py evidence "$catalog" | tee results/C029/p02-diverse/acquire.log
+      - name: Preserve available evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C029/p02-diverse
+          if [[ ! -d evidence ]]; then exit 0; fi
+          (cd evidence && find raw -type f -print0 | sort -z | xargs -0 -r sha256sum > RAW.sha256)
+          if [[ -f evidence/summary.json && -f evidence/receipts.json ]]; then
+            (cd evidence && sha256sum receipts.json summary.json RAW.sha256 > EVIDENCE.sha256)
+            cp evidence/receipts.json evidence/summary.json evidence/RAW.sha256 evidence/EVIDENCE.sha256 "$out/"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c029-p02-diverse-source-evidence
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist acquisition receipts
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C029/p02-diverse
+          if [[ ! -d "$out" ]]; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C029 P02 income-side and monetary macro archive expansion receipts"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
