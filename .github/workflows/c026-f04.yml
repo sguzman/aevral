@@ -1,0 +1,118 @@
+name: C026 F04 fixed residual correction training
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f04.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        site: [KSEA, KORD]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SITE: ${{ matrix.site }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        if: matrix.site == 'KSEA'
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Verify frozen inputs and prepare train/dev data
+        run: |
+          set -euo pipefail
+          test "$(cat results/C026/f02-cohort/gate.txt)" = PASS
+          test "$(cat results/C026/f03-dev/independent-audit.txt)" = 'PASS 503656 2772664 57'
+          test ! -e "results/C026/f04-dev/$SITE/fit-journal.csv"
+          (cd results/C026/f02-cohort && sha256sum -c EVIDENCE.sha256)
+          (cd results/C026/f02-station-keys && sha256sum -c EVIDENCE.sha256)
+          for d in results/C026/f02-raw/shard-* results/C026/f02-mos/shard-* results/C026/f01-mos; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256) >/dev/null
+          done
+          mkdir -p controls "results/C026/f04-dev/$SITE"
+          out="results/C026/f04-dev/$SITE"
+          IFS=, read -r site id digest bytes expiry < <(grep "^$SITE," results/C026/f03-controls-artifacts.csv)
+          test "$site" = "$SITE"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > controls.zip
+          echo "$digest  controls.zip" | sha256sum -c -
+          test "$(stat -c%s controls.zip)" = "$bytes"
+          unzip -q controls.zip -d controls
+          (cd controls && sha256sum -c EVIDENCE.sha256)
+          if [[ "$SITE" == KSEA ]]; then
+            (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+            files=(data/raw/ksea/SEA-{2021,2022,2023,2024,2025}.csv)
+          else
+            IFS=, read -r station prov artifact digest rest < <(grep '^KORD,' campaigns/019-global-pilot/cohort-lock.csv)
+            test "$station" = KORD && test "$prov" = ORD
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > KORD.zip
+            echo "$digest  KORD.zip" | sha256sum -c -
+            mkdir -p original/KORD
+            unzip -q KORD.zip -d original/KORD
+            (cd original/KORD && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+            cmp original/KORD/SHA256SUMS results/C019/coverage/KORD/SHA256SUMS
+            files=(original/KORD/ORD-{2021,2022,2023,2024,2025}.csv)
+          fi
+          cargo test --locked --lib c026_residual::tests
+          cargo build --locked --release --bin c026_residual_station --bin c026_residual_fit
+          (ulimit -v 2097152; timeout 600s target/release/c026_residual_station "$SITE" "results/C026/f02-station-keys/$SITE.csv" "${files[@]}" station.csv) 2> "$out/source.log"
+          diff <(grep '^source,' "$out/source.log") <(grep -E '^source,.*,.*-202[1-5]\.csv,' "results/C024/coverage/$SITE.log")
+          (ulimit -v 2097152; timeout 600s python3 scripts/c026-f04-join.py "$SITE" station.csv controls/controls.csv input.csv) | tee "$out/join.log"
+          sha256sum input.csv station.csv > "$out/inputs.sha256"
+          sha256sum campaigns/026-noaa-forecast/F03-F05-lock.md results/C026/f02-cohort/EVIDENCE.sha256 results/C026/f03-dev/independent-audit.txt > "$out/lock.sha256"
+      - name: Execute 14 fixed training fits and development inference
+        run: |
+          set -euo pipefail
+          out="results/C026/f04-dev/$SITE"
+          (ulimit -v 2097152; timeout 600s target/release/c026_residual_fit "$SITE" input.csv "$out") | tee "$out/fit.log"
+          python3 - <<'PY'
+          import csv,math,os,pathlib
+          site=os.environ["SITE"]
+          out=pathlib.Path("results/C026/f04-dev")/site
+          baseline={(r["track"],r["model"]):r for r in csv.DictReader(open("results/C026/f03-dev/metrics.csv")) if r["station"]==site}
+          rows=list(csv.DictReader(open(out/"metrics.csv")))
+          assert len(rows)==21
+          for r in rows:
+              if r["algorithm"]=="direct":
+                  b=baseline[r["track"],r["model"]]
+                  assert r["targets"]==b["targets"]
+                  assert all(math.isclose(float(r[k]),float(b[k]),rel_tol=1e-10,abs_tol=1e-10) for k in ("mae","rmse","bias"))
+          j=list(csv.DictReader(open(out/"fit-journal.csv")))
+          assert len(j)==28 and len({(r["track"],r["model"],r["algorithm"]) for r in j if r["status"]=="success"})==14
+          assert len(list(csv.DictReader(open(out/"parameters.csv"))))==231
+          (out/"gate.txt").write_text("PASS 14 fits; direct baseline metric parity\n")
+          PY
+          (cd "$out" && sha256sum *.csv *.log *.txt *.sha256 > /tmp/c026-evidence && mv /tmp/c026-evidence EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c026-f04-dev-${{ matrix.site }}
+          path: results/C026/f04-dev/${{ matrix.site }}/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist fit accounting and all small evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          out="results/C026/f04-dev/$SITE"
+          if [[ ! -d "$out" ]]; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git reset -- "$out/predictions.csv"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C026 $SITE fixed fit accounting and development metrics"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
