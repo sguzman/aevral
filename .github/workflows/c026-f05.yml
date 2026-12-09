@@ -36,7 +36,8 @@ jobs:
           for d in results/C026/f02-raw/shard-* results/C026/f02-mos/shard-* results/C026/f01-mos; do
             (cd "$d" && sha256sum -c EVIDENCE.sha256) >/dev/null
           done
-          (cd "results/C026/f04-dev/$SITE" && grep -v '  predictions.csv
+          (cd "results/C026/f04-dev/$SITE" && grep -v '  predictions.csv$' EVIDENCE.sha256 | sha256sum -c -)
+          mkdir -p result frozen
           if [[ "$SITE" == KSEA ]]; then
             (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
           else
@@ -94,51 +95,3 @@ jobs:
           path: result/
           retention-days: 90
           if-no-files-found: error
- EVIDENCE.sha256 | sha256sum -c -)
-          mkdir -p result frozen
-          if [[ "$SITE" == KSEA ]]; then
-            (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
-          else
-            IFS=, read -r station prov artifact digest rest < <(grep '^KORD,' campaigns/019-global-pilot/cohort-lock.csv)
-            test "$station" = KORD && test "$prov" = ORD
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > KORD.zip
-            echo "$digest  KORD.zip" | sha256sum -c -
-            mkdir -p original/KORD
-            unzip -q KORD.zip -d original/KORD
-            (cd original/KORD && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
-            cmp original/KORD/SHA256SUMS results/C019/coverage/KORD/SHA256SUMS
-          fi
-          python3 - <<'PY'
-          import csv,os,subprocess,pathlib,hashlib,zipfile
-          site=os.environ["SITE"]
-          for recipe,registry,name in [("incumbent","results/C025/s04/incumbent-development.csv",f"c025-original-{site}-incumbent-A"),("ridge","results/C025/s03/development-artifacts.csv",f"c025-dev-{site}-ridge-A")]:
-              r=next(x for x in csv.DictReader(open(registry)) if x["name"]==name)
-              dest=pathlib.Path("frozen")/recipe;dest.mkdir()
-              z=dest/"archive.zip"
-              with z.open("wb") as f:subprocess.run(["gh","api",f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{r['artifact']}/zip"],stdout=f,check=True)
-              assert z.stat().st_size==int(r["zip_bytes"]) and hashlib.sha256(z.read_bytes()).hexdigest()==r["sha256"]
-              with zipfile.ZipFile(z) as f:f.extractall(dest)
-              subprocess.run(["sha256sum","-c","EVIDENCE.sha256"],cwd=dest,check=True)
-              z.unlink()
-          PY
-          cargo build --locked --release --bin c026_frozen_controls
-          if [[ "$SITE" == KSEA ]]; then files=(data/raw/ksea/SEA-{2021,2022,2023,2024,2025}.csv); else files=(original/KORD/ORD-{2021,2022,2023,2024,2025}.csv); fi
-          (ulimit -v 2097152; timeout 600s target/release/c026_frozen_controls "$SITE" frozen/incumbent frozen/ridge result/controls.csv "${files[@]}") 2> result/source.log
-          diff <(grep '^source,' result/source.log) <(grep -E '^source,.*,.*-202[1-5]\.csv,' "results/C024/coverage/$SITE.log")
-          python3 - <<'PY'
-          import csv,os
-          site=os.environ["SITE"]
-          keys={int(r["origin_minutes_since_2000"]) for r in csv.DictReader(open(f"results/C026/f02-station-keys/{site}.csv")) if r["partition"]=="dev"}
-          seen=set()
-          for r in csv.DictReader(open("result/controls.csv")):
-              o,h=int(r["origin"]),int(r["horizon"])
-              assert r["station"]==site and o in keys and 1<=h<=24 and (o,h) not in seen
-              seen.add((o,h))
-          assert len(seen)==24*len(keys)
-          PY
-          (cd result && sha256sum controls.csv source.log > EVIDENCE.sha256)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: c026-f03-controls-${{ matrix.site }}
-          path: result/
-          retention-days: 90
