@@ -1,0 +1,44 @@
+name: C027 S03 offline professional benchmark audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c027-s03-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit exact archived benchmark workbooks and public links
+        run: |
+          set -euo pipefail
+          for pair in 's03-spf spf' 's00 cleveland'; do
+            read -r path dest <<< "$pair"
+            src="results/C027/$path"
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$src/artifact.csv")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > evidence.zip
+            test "$(stat -c%s evidence.zip)" = "$bytes"
+            echo "$digest  evidence.zip" | sha256sum -c -
+            mkdir "$dest"
+            unzip -q evidence.zip -d "$dest"
+            (cd "$dest" && sha256sum -c EVIDENCE.sha256 && sha256sum -c RAW.sha256)
+            for f in receipts.json summary.json EVIDENCE.sha256 RAW.sha256; do cmp "$dest/$f" "$src/$f"; done
+          done
+          out=results/C027/s03-spf
+          python3 scripts/c027-s03-audit.py spf cleveland "$out" | tee "$out/audit.log"
+          sha256sum "$out/benchmark-audit.json" "$out/audit.log" > "$out/audit.sha256"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Preserve SPF historical forecast schema and Cleveland offline link audit"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
