@@ -1,0 +1,91 @@
+name: C030 M01 regularized multivariate ridge
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c030-m01-ridge.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  ridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and verify locked archives
+        run: |
+          set -euo pipefail
+          mkdir -p inputs/panel derived results/C030/m01
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
+            test "$(stat -c%s "$name.zip")" = "$bytes"
+            echo "$digest  $name.zip" | sha256sum -c -
+            if [[ "$name" == b00 ]]; then
+              unzip -q "$name.zip" 'b00/*' -d inputs
+              (cd inputs/b00 && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+            else
+              unzip -q "$name.zip" -d inputs/panel
+              (cd inputs/panel && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/panel/EVIDENCE.sha256 results/C029/p03/EVIDENCE.sha256
+            fi
+            rm "$name.zip"
+          done <<'REGISTRIES'
+          b00 results/C028/b01/artifact.csv
+          panel results/C029/p03/artifact.csv
+          REGISTRIES
+          cmp inputs/panel/cohort-feature-index.csv results/C027/s04/monthly-cohort.csv
+          python3 - <<'PY'
+          import csv
+          def read(p):
+              with open(p,newline="") as f:return list(csv.DictReader(f))
+          c=read("inputs/panel/cohort-feature-index.csv")
+          b=read("inputs/b00/preassessment.csv")
+          a=read("inputs/b00/assessment-features.csv")
+          k=lambda r:(r["target"],r["horizon"],r["origin_et_month"])
+          assert len(c)==3118 and len(b)==2428 and len(a)==598
+          assert len({k(r) for r in c})==3118 and len({k(r) for r in b})==2428 and len({k(r) for r in a})==598
+          assert all("actual_pp" not in r for r in a)
+          assert {k(r) for r in a}=={k(r) for r in c if r["partition"]=="assessment"}
+          assert {k(r) for r in b}=={k(r) for r in c if r["partition"]!="assessment" and r["target_available_et_date"]<="2021-01-01"}
+          d=read("inputs/panel/feature-dictionary.csv")
+          with open("inputs/feature-blocks.csv","w",newline="") as f:
+              w=csv.writer(f);w.writerow(["feature","observation_frequency"])
+              w.writerows((r["feature"],r["observation_frequency"]) for r in d if r["series"] not in {"PCPI","PCPIX"})
+          print("PASS M00 exact cohort and outcome isolation")
+          PY
+      - name: Ridge and preprocessing fixtures, frozen development grid
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin c030_ridge | tee results/C030/m01/tests.log
+          cargo build --locked --release --bin c030_ridge
+          (ulimit -v 2097152; timeout 850s target/release/c030_ridge inputs/b00/preassessment.csv inputs/panel/origin-features.csv inputs/feature-blocks.csv derived) | tee results/C030/m01/run.log
+          (cd derived && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cp derived/{fits.csv,eligibility.csv,development-metrics.csv,EVIDENCE.sha256} results/C030/m01/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c030-m01-development-ridge
+          path: derived/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist development summaries
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C030/m01
+          test -d "$out" || exit 0
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C030 M01 fold-specific ridge development metrics and fit evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
