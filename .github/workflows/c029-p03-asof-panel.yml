@@ -1,0 +1,65 @@
+name: C029 P03 as-of macro feature panel
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c029-p03-asof-panel.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact normalized archives, without extracting outcomes
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C029/p03
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
+            test "$(stat -c%s "$name.zip")" = "$bytes"
+            echo "$digest  $name.zip" | sha256sum -c -
+            mkdir "inputs/$name"
+            if [[ "$name" == cpi ]]; then
+              unzip -q "$name.zip" vintage-panel.csv vintage-coverage.csv EVIDENCE.sha256 -d "inputs/$name"
+            else
+              unzip -q "$name.zip" -d "inputs/$name"
+            fi
+            rm "$name.zip"
+          done <<'REGISTRIES'
+          cpi results/C027/s01/reconciliation-artifact.csv
+          macro results/C027/s02-philly/normalized-artifact.csv
+          monthly results/C029/p02-monthly/normalized-artifact.csv
+          quarterly results/C029/p02-quarterly/normalized-artifact.csv
+          diverse results/C029/p02-diverse/normalized-artifact.csv
+          recovery results/C029/p02-diverse-recovery/normalized-artifact.csv
+          REGISTRIES
+          test ! -e inputs/cpi/candidate-targets.csv
+      - name: Construct outcome-free features and audit exact vintage counts
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; timeout 850s python3 scripts/c029-p03-asof-panel.py results/C027/s04/monthly-cohort.csv inputs derived) | tee results/C029/p03/run.log
+          (cd derived && sha256sum *.csv summary.json > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cp derived/{summary.json,source-summary.csv,feature-dictionary.csv,feature-coverage.csv,duplicate-feature-vectors.csv,EVIDENCE.sha256} results/C029/p03/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c029-p03-outcome-free-panel
+          path: derived/
+          retention-days: 90
+      - name: Persist panel audit and feature dictionary
+        run: |
+          set -euo pipefail
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C029/p03
+          git commit -m "Preserve C029 as-of panel coverage, feature dictionary and immutable fingerprints"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
