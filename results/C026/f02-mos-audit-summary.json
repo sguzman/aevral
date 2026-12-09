@@ -1,0 +1,13 @@
+{
+  "months": 67,
+  "monthly_requests": 268,
+  "normalized_rows": 979118,
+  "missing": 82810,
+  "duplicates": 237,
+  "conflicts": 0,
+  "invalid": 0,
+  "new_accepted_ip_bytes": 119197208,
+  "cumulative_metered_ip_bytes": 2048748682,
+  "earlier_unmetered_body_bytes": 3948770,
+  "fits": 0
+}

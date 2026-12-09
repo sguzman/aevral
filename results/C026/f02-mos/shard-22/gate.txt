@@ -1,0 +1,4 @@
+requests=8
+body_bytes=3448469
+fits=0
+station_outcomes_opened=0

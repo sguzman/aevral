@@ -1,0 +1,66 @@
+[
+  {
+    "label": "LAV-KSEA-2023-10-01",
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KSEA&model=LAV&sts=2023-10-01T00%3A00Z&ets=2023-11-01T00%3A00Z&format=csv",
+    "status": 200,
+    "bytes": 416596,
+    "sha256": "45b6d2759dd69987ec8cc1e636511be9e79f43fc94fdb3560496b281aed5d522",
+    "error": ""
+  },
+  {
+    "label": "LAV-KORD-2023-10-01",
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KORD&model=LAV&sts=2023-10-01T00%3A00Z&ets=2023-11-01T00%3A00Z&format=csv",
+    "status": 200,
+    "bytes": 422821,
+    "sha256": "6fcee0536ed85fa28ff730383e742d4de2d294ff1da253a97b43d721ac23f667",
+    "error": ""
+  },
+  {
+    "label": "NBS-KSEA-2023-10-01",
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KSEA&model=NBS&sts=2023-10-01T00%3A00Z&ets=2023-11-01T00%3A00Z&format=csv",
+    "status": 200,
+    "bytes": 396664,
+    "sha256": "19c2616b820238c7916358fd6bc6406d35613e88ab00ebb37743a3f694855fdc",
+    "error": ""
+  },
+  {
+    "label": "NBS-KORD-2023-10-01",
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KORD&model=NBS&sts=2023-10-01T00%3A00Z&ets=2023-11-01T00%3A00Z&format=csv",
+    "status": 200,
+    "bytes": 403029,
+    "sha256": "8b538e927f433302705e4a68fd73faab6b581ef47f45b10c888d14573dbcc87c",
+    "error": ""
+  },
+  {
+    "label": "LAV-KSEA-2023-11-01",
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KSEA&model=LAV&sts=2023-11-01T00%3A00Z&ets=2023-12-01T00%3A00Z&format=csv",
+    "status": 200,
+    "bytes": 416091,
+    "sha256": "beabc76ec7c12cc47994f4ec0acd4f0a926f03bd0d8c98a559d46d3cbde13c05",
+    "error": ""
+  },
+  {
+    "label": "LAV-KORD-2023-11-01",
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KORD&model=LAV&sts=2023-11-01T00%3A00Z&ets=2023-12-01T00%3A00Z&format=csv",
+    "status": 200,
+    "bytes": 418647,
+    "sha256": "5ea9a875e32466d83d86883cc4e3e6ef5bb721cef7f1ac71cda060f78ae548ed",
+    "error": ""
+  },
+  {
+    "label": "NBS-KSEA-2023-11-01",
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KSEA&model=NBS&sts=2023-11-01T00%3A00Z&ets=2023-12-01T00%3A00Z&format=csv",
+    "status": 200,
+    "bytes": 390522,
+    "sha256": "bccac8ce0c39706301165455c91acf001d3e769a16724ffff5f4acea00619e26",
+    "error": ""
+  },
+  {
+    "label": "NBS-KORD-2023-11-01",
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KORD&model=NBS&sts=2023-11-01T00%3A00Z&ets=2023-12-01T00%3A00Z&format=csv",
+    "status": 200,
+    "bytes": 392875,
+    "sha256": "d8aed9167525a3929754ac87270bae4affe07f8a413c99ffa14d13592c4bf9a6",
+    "error": ""
+  }
+]

@@ -1,0 +1,4 @@
+Chain C026_MOS (1 references)
+    pkts      bytes target     prot opt in     out     source               destination         
+    4019  3999717 ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            quota: 20971520 bytes
+       0        0 DROP       all  --  *      *       0.0.0.0/0            0.0.0.0/0           
