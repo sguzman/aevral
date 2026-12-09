@@ -1,0 +1,9 @@
+
+running 4 tests
+test state_space::tests::holt_elapsed_gap ... ok
+test state_space::tests::constant ... ok
+test state_space::tests::level_update ... ok
+test state_space::tests::reject_invalid ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
