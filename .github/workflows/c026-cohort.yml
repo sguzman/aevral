@@ -1,4 +1,4 @@
-name: C026 matched cohort lock audit
+name: C026 matched cohort lock audit (partition mapping repair)
 on:
   push:
     branches: [main]
