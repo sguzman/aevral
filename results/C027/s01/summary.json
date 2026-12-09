@@ -1,0 +1,130 @@
+{
+  "requests": 6,
+  "recorded_body_bytes": 2013684,
+  "sources": [
+    {
+      "id": "pcpi_vintages",
+      "kind": "xlsx",
+      "source_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pcpiMvMd.xlsx?hash=E41A743DC6423F950B10C3DE7A4F674D&sc_lang=en",
+      "status": "usable",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "pcpi",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:LZ959",
+            "rows": 960
+          }
+        }
+      },
+      "request": 1
+    },
+    {
+      "id": "pcpi_releases",
+      "kind": "xlsx",
+      "source_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pcpi_first_second_third.xlsx?hash=3AD2A1024E65EFCDA2FF94C017C540E6&sc_lang=en",
+      "status": "usable",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "NOTES",
+            "id": "1"
+          },
+          {
+            "name": "DATA",
+            "id": "2"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:A11",
+            "rows": 12
+          },
+          "xl/worksheets/sheet2.xml": {
+            "dimension": "A1:E342",
+            "rows": 343
+          }
+        }
+      },
+      "request": 2
+    },
+    {
+      "id": "pcpix_vintages",
+      "kind": "xlsx",
+      "source_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pcpixMvMd.xlsx?hash=C6DFB09386E1C79B336AB19F748ADB82&sc_lang=en",
+      "status": "usable",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "pcpix",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:LZ959",
+            "rows": 960
+          }
+        }
+      },
+      "request": 3
+    },
+    {
+      "id": "pcpix_releases",
+      "kind": "xlsx",
+      "source_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pcpix_first_second_third.xlsx?hash=D73EBCACD3BEA899569AE4E330847B3E&sc_lang=en",
+      "status": "usable",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "NOTES",
+            "id": "1"
+          },
+          {
+            "name": "DATA",
+            "id": "2"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:A11",
+            "rows": 12
+          },
+          "xl/worksheets/sheet2.xml": {
+            "dimension": "A1:E342",
+            "rows": 343
+          }
+        }
+      },
+      "request": 4
+    },
+    {
+      "id": "pcpi_documentation",
+      "kind": "pdf",
+      "source_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/PCPI/Specific_Documentation_PCPI.pdf?hash=19B88927428A654A3F1079D185CFBA4E&sc_lang=en",
+      "status": "usable",
+      "inspection": {
+        "format": "pdf"
+      },
+      "request": 5
+    },
+    {
+      "id": "release_documentation",
+      "kind": "pdf",
+      "source_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/documentation/Documentation_First_Second_Third_Release_Values.pdf?hash=13753FDA92823F62771D93FD41544D88&sc_lang=en",
+      "status": "usable",
+      "inspection": {
+        "format": "pdf"
+      },
+      "request": 6
+    }
+  ]
+}
