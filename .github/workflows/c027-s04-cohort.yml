@@ -1,0 +1,43 @@
+name: C027 S04 monthly cohort freeze
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c027-s04-cohort.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  cohort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Freeze monthly cohort from accepted reconciled CPI vintages
+        run: |
+          set -euo pipefail
+          src=results/C027/s01
+          IFS=, read -r id digest bytes expiry < <(tail -n1 "$src/reconciliation-artifact.csv")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > evidence.zip
+          test "$(stat -c%s evidence.zip)" = "$bytes"
+          echo "$digest  evidence.zip" | sha256sum -c -
+          mkdir evidence
+          unzip -q evidence.zip -d evidence
+          (cd evidence && sha256sum -c EVIDENCE.sha256)
+          cmp evidence/EVIDENCE.sha256 "$src/reconciliation.sha256"
+          out=results/C027/s04
+          mkdir -p "$out"
+          (ulimit -v 2097152; timeout 180s python3 scripts/c027-s04-cohort.py evidence "$out") | tee "$out/audit.log"
+          sha256sum campaigns/027-inflation-vintages/S04-lock.md scripts/c027-s04-cohort.py "$src/reconciliation.sha256" > "$out/source-identity.sha256"
+          (cd "$out" && sha256sum *.csv summary.json audit.log source-identity.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Freeze exact pre-score monthly inflation cohort keys and label maturity counts"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
