@@ -1,0 +1,7 @@
+id,kind,url,source
+fred_md_2026_01,csv,https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/monthly/2026-01-md.csv,FRED-MD official monthly vintage link
+bls_index,html,https://www.bls.gov/bls/news-release/cpi.htm,BLS archive index
+bls_2023_12,html,https://www.bls.gov/news.release/archives/cpi_01112024.htm,BLS first publication December 2023
+bls_2024_01,html,https://www.bls.gov/news.release/archives/cpi_02132024.htm,BLS first publication January 2024
+philly_cpi,html,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/cpi,Philadelphia Fed CPI vintage download page
+cleveland_nowcast,html,https://www.clevelandfed.org/our-research/indicators-and-data/inflation-nowcasting,Cleveland Fed benchmark documentation
