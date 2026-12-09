@@ -1,0 +1,13 @@
+
+running 8 tests
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test sparse::tests::analytic_soft_threshold ... ok
+test sparse::tests::exhaustion_is_failure ... ok
+test sparse::tests::weight_groups ... ok
+test sparse::tests::zero_solution ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
