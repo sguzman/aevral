@@ -1,0 +1,13 @@
+EMPLOY accepted {'nonmissing': 446002}
+IPT accepted {'nonmissing': 480007}
+HSTARTS accepted {'nonmissing': 371654}
+M1 accepted {'nonmissing': 113988}
+M2 accepted {'nonmissing': 106319}
+RCONM accepted {'nonmissing': 212697}
+RCONDM accepted {'nonmissing': 212637}
+RCONNDM accepted {'nonmissing': 212637}
+RCONSM accepted {'nonmissing': 212637}
+PCONGM accepted {'nonmissing': 148380}
+PCONSHHM accepted {'nonmissing': 148380}
+RUC accepted {'nonmissing': 142091}
+AUDIT_COMPLETE accepted=12/12 normalized_cells=2807429; zero fits
