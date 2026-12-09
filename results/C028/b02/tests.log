@@ -1,0 +1,8 @@
+
+running 3 tests
+test direct_ar::tests::exact_linear ... ok
+test direct_ar::tests::missing_and_singular ... ok
+test direct_ar::tests::penalty_shrinks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
