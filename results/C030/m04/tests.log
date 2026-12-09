@@ -1,0 +1,12 @@
+
+running 7 tests
+test feature_screen::tests::constant_product ... ok
+test feature_screen::tests::rank_tie_and_frozen_product ... ok
+test feature_screen::tests::insufficient_features ... ok
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
