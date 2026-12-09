@@ -1,0 +1,14 @@
+KORD,dense-hourly,LAV,dev,184800
+KORD,dense-hourly,LAV,train,254280
+KORD,dense-native,LAV,dev,61684
+KORD,dense-native,LAV,train,192249
+KORD,dense-native,NBS,dev,61684
+KORD,dense-native,NBS,train,192249
+KORD,dense-native,mean,dev,61684
+KORD,dense-native,mean,train,192249
+KORD,raw,GFS,dev,768
+KORD,raw,GFS,train,3000
+KORD,raw,HRRR,dev,768
+KORD,raw,HRRR,train,3000
+KORD,raw,mean,dev,768
+KORD,raw,mean,train,3000
