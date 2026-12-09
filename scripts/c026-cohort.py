@@ -50,8 +50,10 @@ def write(name,header):
     f=(out/name).open("w",newline="");w=csv.writer(f);w.writerow(header);return f,w
 f,w=write("raw.csv",["station","partition","origin","cycle","init","horizon","model_lead"])
 for r in rows(pathlib.Path("campaigns/026-noaa-forecast/F02-raw-cycles.csv")):
-    part=r["partition"]
-    if part not in parts:continue
+    label=r["partition"]
+    assert label in ("train","2025","2026","boundary")
+    if label=="boundary":continue
+    part={"train":"train","2025":"dev","2026":"assessment"}[label]
     c=int(r["cycle"]);o=minute(r["origin_utc"]);i=minute(r["init_utc"]);age=int(r["age_hours"])
     assert o-i==60*age and 6<=age<=11
     for site in sites:
@@ -62,6 +64,8 @@ for r in rows(pathlib.Path("campaigns/026-noaa-forecast/F02-raw-cycles.csv")):
         counts["raw",site,part]+=1
         for h in range(1,25):w.writerow([site,part,o,c,i,h,age+h])
 f.close()
+for site in sites:
+    assert [counts["raw_possible",site,p] for p in parts]==[134,36,29]
 f,w=write("dense-hourly.csv",["station","partition","origin","horizon","lav_init","lav_lead"])
 g,z=write("dense-native.csv",["station","partition","origin","horizon","lav_init","lav_lead","nbs_init","nbs_lead"])
 for (site,o),part in sorted(station.items()):
