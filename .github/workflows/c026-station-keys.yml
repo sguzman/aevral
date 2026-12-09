@@ -1,0 +1,59 @@
+name: C026 station eligibility source recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-station-keys.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/ksea
+          key: ksea-routine-utc-2000-2026-jan-oct-v1
+          fail-on-cache-miss: true
+      - name: Restore existing immutable observations and export eligibility only
+        run: |
+          set -euo pipefail
+          out=results/C026/f02-station-keys
+          mkdir -p "$out" original/KORD extension
+          (cd data/raw/ksea && sha256sum -c ../../../results/AEV-015/snapshot.sha256)
+          (cd results/C024/acquisition && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r run artifact digest < <(tail -n1 results/C024/acquisition/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > extension.zip
+          echo "$digest  extension.zip" | sha256sum -c -
+          unzip -q extension.zip -d extension
+          (cd extension/snapshot && cmp SHA256SUMS ../../results/C024/acquisition/source.sha256 && sha256sum -c SHA256SUMS && cmp inventory.csv ../../results/C024/acquisition/inventory.csv)
+          IFS=, read -r station prov artifact digest rest < <(grep '^KORD,' campaigns/019-global-pilot/cohort-lock.csv)
+          test "$station" = KORD && test "$prov" = ORD
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > KORD.zip
+          echo "$digest  KORD.zip" | sha256sum -c -
+          unzip -q KORD.zip -d original/KORD
+          (cd original/KORD && sha256sum -c SHA256SUMS && sha256sum -c probe.sha256)
+          cmp original/KORD/SHA256SUMS results/C019/coverage/KORD/SHA256SUMS
+          cargo build --locked --release --bin c026_station_keys
+          target/release/c026_station_keys KSEA data/raw/ksea/SEA-{2021,2022,2023,2024,2025,2026}.csv > "$out/KSEA.csv" 2> "$out/KSEA.log"
+          target/release/c026_station_keys KORD original/KORD/ORD-{2021,2022,2023,2024,2025}.csv extension/snapshot/KORD/ORD-2026.csv > "$out/KORD.csv" 2> "$out/KORD.log"
+          for site in KSEA KORD; do
+            diff <(grep '^source,' "$out/$site.log") <(grep -E '^source,.*,.*-202[1-6]\.csv,' "results/C024/coverage/$site.log")
+            test "$(grep -c '^coverage,' "$out/$site.log")" -eq 3
+            cat "$out/$site.log"
+          done
+          (cd "$out" && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Preserve verified C026 station eligibility without outcomes or scores"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
