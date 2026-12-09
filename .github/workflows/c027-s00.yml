@@ -1,0 +1,57 @@
+name: C027 S00 inflation public source probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c027-s00.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Execute bounded one-pass source probe
+        run: |
+          set -euo pipefail
+          test ! -e results/C027/s00/summary.json
+          mkdir -p results/C027/s00
+          timeout 480s python3 scripts/c027-s00-probe.py evidence | tee results/C027/s00/probe.log
+          cp evidence/receipts.json evidence/summary.json results/C027/s00/
+          (cd evidence && find raw -type f -print0 | sort -z | xargs -0 -r sha256sum > RAW.sha256 && sha256sum receipts.json summary.json RAW.sha256 > EVIDENCE.sha256)
+          cp evidence/RAW.sha256 evidence/EVIDENCE.sha256 results/C027/s00/
+          python3 - <<'PY'
+          import json
+          s=json.load(open("evidence/summary.json"))
+          assert s["requests"]<=8 and s["received_body_bytes"]<=24*1024*1024
+          assert len(s["sources"])==6
+          r=json.load(open("evidence/receipts.json"))
+          assert len(r)==s["requests"]
+          # Refusal is evidence, not a reason to retry. Gate reviewed separately.
+          print([(x["id"],x["status"]) for x in s["sources"]])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c027-s00-source-evidence
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist source receipts and probe outcome
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C027/s00
+          if [[ ! -d "$out" ]]; then exit 0; fi
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C027 bounded public source probe receipts"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
