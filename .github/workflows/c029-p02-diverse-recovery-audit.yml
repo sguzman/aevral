@@ -1,0 +1,55 @@
+name: C029 P02 recovered income-side expansion offline audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c029-p02-diverse-recovery-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore official macro workbooks and audit without source requests
+        run: |
+          set -euo pipefail
+          out=results/C029/p02-diverse-recovery
+          IFS=, read -r id digest bytes expiry < <(tail -n1 "$out/artifact.csv")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > evidence.zip
+          test "$(stat -c%s evidence.zip)" = "$bytes"
+          echo "$digest  evidence.zip" | sha256sum -c -
+          mkdir evidence derived
+          unzip -q evidence.zip -d evidence
+          (cd evidence && sha256sum -c EVIDENCE.sha256 && sha256sum -c RAW.sha256)
+          for f in receipts.json summary.json EVIDENCE.sha256 RAW.sha256; do cmp "evidence/$f" "$out/$f"; done
+          (ulimit -v 2097152; timeout 300s python3 scripts/c029-p02-diverse-recovery-audit.py evidence derived) | tee "$out/audit.log"
+          (cd derived && sha256sum *.csv audit.json > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cp derived/audit.json "$out/"
+          cp derived/EVIDENCE.sha256 "$out/audit.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c029-p02-diverse-recovery-normalized
+          path: derived/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Preserve macro panel audit summaries and fingerprints
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C029/p02-diverse-recovery
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C029 recovered income-side macro vintage normalization audit"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
