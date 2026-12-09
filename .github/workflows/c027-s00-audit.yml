@@ -1,0 +1,40 @@
+name: C027 S00 offline audit and public monthly CPI discovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c027-s00-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify prior evidence and discover links without new source requests
+        run: |
+          set -euo pipefail
+          out=results/C027/s00
+          IFS=, read -r id digest bytes expiry < <(tail -n1 "$out/artifact.csv")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > evidence.zip
+          test "$(stat -c%s evidence.zip)" = "$bytes"
+          echo "$digest  evidence.zip" | sha256sum -c -
+          mkdir evidence
+          unzip -q evidence.zip -d evidence
+          (cd evidence && sha256sum -c EVIDENCE.sha256 && sha256sum -c RAW.sha256)
+          for f in receipts.json summary.json EVIDENCE.sha256 RAW.sha256; do cmp "evidence/$f" "$out/$f"; done
+          python3 scripts/c027-s00-audit.py evidence "$out" | tee "$out/audit.txt"
+          sha256sum "$out/documented-links.csv" "$out/audit.txt" > "$out/audit.sha256"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Preserve verified S00 offline source audit"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
