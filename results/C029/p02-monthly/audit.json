@@ -1,0 +1,653 @@
+{
+  "series": [
+    {
+      "series": "RCONGM",
+      "group": "consumption",
+      "sheet": "rcongm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "RCONGM09M8",
+        "RCONGM09M9",
+        "RCONGM09M10",
+        "RCONGM09M11",
+        "RCONGM09M12"
+      ],
+      "last_headers": [
+        "RCONGM26M7",
+        "RCONGM26M8",
+        "RCONGM26M9",
+        "RCONGM26M10",
+        "RCONGM26M11",
+        "RCONGM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "RCONGM09M8",
+      "last_vintage": "RCONGM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "RCONSHHM",
+      "group": "consumption",
+      "sheet": "rconshhm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "RCONSHHM09M8",
+        "RCONSHHM09M9",
+        "RCONSHHM09M10",
+        "RCONSHHM09M11",
+        "RCONSHHM09M12"
+      ],
+      "last_headers": [
+        "RCONSHHM26M7",
+        "RCONSHHM26M8",
+        "RCONSHHM26M9",
+        "RCONSHHM26M10",
+        "RCONSHHM26M11",
+        "RCONSHHM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "RCONSHHM09M8",
+      "last_vintage": "RCONSHHM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "RCONSNPM",
+      "group": "consumption",
+      "sheet": "rconsnpm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "RCONSNPM09M8",
+        "RCONSNPM09M9",
+        "RCONSNPM09M10",
+        "RCONSNPM09M11",
+        "RCONSNPM09M12"
+      ],
+      "last_headers": [
+        "RCONSNPM26M7",
+        "RCONSNPM26M8",
+        "RCONSNPM26M9",
+        "RCONSNPM26M10",
+        "RCONSNPM26M11",
+        "RCONSNPM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "RCONSNPM09M8",
+      "last_vintage": "RCONSNPM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "RCONHHM",
+      "group": "consumption",
+      "sheet": "rconhhm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "RCONHHM09M8",
+        "RCONHHM09M9",
+        "RCONHHM09M10",
+        "RCONHHM09M11",
+        "RCONHHM09M12"
+      ],
+      "last_headers": [
+        "RCONHHM26M7",
+        "RCONHHM26M8",
+        "RCONHHM26M9",
+        "RCONHHM26M10",
+        "RCONHHM26M11",
+        "RCONHHM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "RCONHHM09M8",
+      "last_vintage": "RCONHHM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 66852
+      }
+    },
+    {
+      "series": "NCONGM",
+      "group": "consumption",
+      "sheet": "ncongm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "NCONGM09M8",
+        "NCONGM09M9",
+        "NCONGM09M10",
+        "NCONGM09M11",
+        "NCONGM09M12"
+      ],
+      "last_headers": [
+        "NCONGM26M7",
+        "NCONGM26M8",
+        "NCONGM26M9",
+        "NCONGM26M10",
+        "NCONGM26M11",
+        "NCONGM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "NCONGM09M8",
+      "last_vintage": "NCONGM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "NCONSHHM",
+      "group": "consumption",
+      "sheet": "nconshhm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "NCONSHHM09M8",
+        "NCONSHHM09M9",
+        "NCONSHHM09M10",
+        "NCONSHHM09M11",
+        "NCONSHHM09M12"
+      ],
+      "last_headers": [
+        "NCONSHHM26M7",
+        "NCONSHHM26M8",
+        "NCONSHHM26M9",
+        "NCONSHHM26M10",
+        "NCONSHHM26M11",
+        "NCONSHHM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "NCONSHHM09M8",
+      "last_vintage": "NCONSHHM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "NCONSNPM",
+      "group": "consumption",
+      "sheet": "nconsnpm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "NCONSNPM09M8",
+        "NCONSNPM09M9",
+        "NCONSNPM09M10",
+        "NCONSNPM09M11",
+        "NCONSNPM09M12"
+      ],
+      "last_headers": [
+        "NCONSNPM26M7",
+        "NCONSNPM26M8",
+        "NCONSNPM26M9",
+        "NCONSNPM26M10",
+        "NCONSNPM26M11",
+        "NCONSNPM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "NCONSNPM09M8",
+      "last_vintage": "NCONSNPM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "NCONHHM",
+      "group": "consumption",
+      "sheet": "nconhhm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "NCONHHM09M8",
+        "NCONHHM09M9",
+        "NCONHHM09M10",
+        "NCONHHM09M11",
+        "NCONHHM09M12"
+      ],
+      "last_headers": [
+        "NCONHHM26M7",
+        "NCONHHM26M8",
+        "NCONHHM26M9",
+        "NCONHHM26M10",
+        "NCONHHM26M11",
+        "NCONHHM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "NCONHHM09M8",
+      "last_vintage": "NCONHHM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "PCONSNPM",
+      "group": "prices",
+      "sheet": "pconsnpm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "PCONSNPM09M8",
+        "PCONSNPM09M9",
+        "PCONSNPM09M10",
+        "PCONSNPM09M11",
+        "PCONSNPM09M12"
+      ],
+      "last_headers": [
+        "PCONSNPM26M7",
+        "PCONSNPM26M8",
+        "PCONSNPM26M9",
+        "PCONSNPM26M10",
+        "PCONSNPM26M11",
+        "PCONSNPM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file.) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "PCONSNPM09M8",
+      "last_vintage": "PCONSNPM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "PCONHHM",
+      "group": "prices",
+      "sheet": "pconhhm",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "PCONHHM09M8",
+        "PCONHHM09M9",
+        "PCONHHM09M10",
+        "PCONHHM09M11",
+        "PCONHHM09M12"
+      ],
+      "last_headers": [
+        "PCONHHM26M7",
+        "PCONHHM26M8",
+        "PCONHHM26M9",
+        "PCONHHM26M10",
+        "PCONHHM26M11",
+        "PCONHHM26M12"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 2009:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 209,
+      "first_vintage": "PCONHHM09M8",
+      "last_vintage": "PCONHHM26M12",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 148380
+      }
+    },
+    {
+      "series": "POP",
+      "group": "labor",
+      "sheet": "pop",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "POP98M11",
+        "POP98M12",
+        "POP99M1",
+        "POP99M2",
+        "POP99M3"
+      ],
+      "last_headers": [
+        "POP26M6",
+        "POP26M7",
+        "POP26M8",
+        "POP26M9",
+        "POP26M10",
+        "POP26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Thousands, not seasonally adjusted. Monthly Vintages Vintages 1998:M11 to present ",
+      "status": "accepted",
+      "vintages": 337,
+      "first_vintage": "POP98M11",
+      "last_vintage": "POP26M11",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 262172
+      }
+    },
+    {
+      "series": "LFC",
+      "group": "labor",
+      "sheet": "lfc",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "LFC98M11",
+        "LFC98M12",
+        "LFC99M1",
+        "LFC99M2",
+        "LFC99M3"
+      ],
+      "last_headers": [
+        "LFC26M6",
+        "LFC26M7",
+        "LFC26M8",
+        "LFC26M9",
+        "LFC26M10",
+        "LFC26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Thousands, seasonally adjusted. Monthly Vintages Vintages 1998:M11 to present ",
+      "status": "accepted",
+      "vintages": 337,
+      "first_vintage": "LFC98M11",
+      "last_vintage": "LFC26M11",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 262172
+      }
+    },
+    {
+      "series": "LFPART",
+      "group": "labor",
+      "sheet": "lfpart",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "LFPART98M11",
+        "LFPART98M12",
+        "LFPART99M1",
+        "LFPART99M2",
+        "LFPART99M3"
+      ],
+      "last_headers": [
+        "LFPART26M6",
+        "LFPART26M7",
+        "LFPART26M8",
+        "LFPART26M9",
+        "LFPART26M10",
+        "LFPART26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Percentage points. Constructed as the ratio of the civilian labor force to civilian noninstitutional population , multiplied by 100. Monthly Vintages Vintages 1998:M11 to present ",
+      "status": "accepted",
+      "vintages": 337,
+      "first_vintage": "LFPART98M11",
+      "last_vintage": "LFPART26M11",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 262172
+      }
+    },
+    {
+      "series": "H",
+      "group": "labor",
+      "sheet": "h",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "H71M9",
+        "H71M10",
+        "H71M11",
+        "H71M12",
+        "H72M1"
+      ],
+      "last_headers": [
+        "H26M6",
+        "H26M7",
+        "H26M8",
+        "H26M9",
+        "H26M10",
+        "H26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1971:M9 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 663,
+      "first_vintage": "H71M9",
+      "last_vintage": "H26M11",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 279267
+      }
+    },
+    {
+      "series": "HG",
+      "group": "labor",
+      "sheet": "hg",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "HG71M9",
+        "HG71M10",
+        "HG71M11",
+        "HG71M12",
+        "HG72M1"
+      ],
+      "last_headers": [
+        "HG26M6",
+        "HG26M7",
+        "HG26M8",
+        "HG26M9",
+        "HG26M10",
+        "HG26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1971:M9 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 663,
+      "first_vintage": "HG71M9",
+      "last_vintage": "HG26M11",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 381519
+      }
+    },
+    {
+      "series": "HS",
+      "group": "labor",
+      "sheet": "hs",
+      "frequency": "M",
+      "rows": 959,
+      "first_headers": [
+        "DATE",
+        "HS71M9",
+        "HS71M10",
+        "HS71M11",
+        "HS71M12",
+        "HS72M1"
+      ],
+      "last_headers": [
+        "HS26M6",
+        "HS26M7",
+        "HS26M8",
+        "HS26M9",
+        "HS26M10",
+        "HS26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1971:M9 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 663,
+      "first_vintage": "HS71M9",
+      "last_vintage": "HS26M11",
+      "reference_rows": 958,
+      "counts": {
+        "nonmissing": 279267
+      }
+    },
+    {
+      "series": "IPM",
+      "group": "production",
+      "sheet": "ipm",
+      "frequency": "M",
+      "rows": 1295,
+      "first_headers": [
+        "DATE",
+        "IPM62M11",
+        "IPM62M12",
+        "IPM63M1",
+        "IPM63M2",
+        "IPM63M3"
+      ],
+      "last_headers": [
+        "IPM26M6",
+        "IPM26M7",
+        "IPM26M8",
+        "IPM26M9",
+        "IPM26M10",
+        "IPM26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1962:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 769,
+      "first_vintage": "IPM62M11",
+      "last_vintage": "IPM26M11",
+      "reference_rows": 1294,
+      "counts": {
+        "nonmissing": 428968
+      }
+    },
+    {
+      "series": "CUT",
+      "group": "production",
+      "sheet": "cut",
+      "frequency": "M",
+      "rows": 947,
+      "first_headers": [
+        "DATE",
+        "CUT83M7",
+        "CUT83M8",
+        "CUT83M9",
+        "CUT83M10",
+        "CUT83M11"
+      ],
+      "last_headers": [
+        "CUT26M6",
+        "CUT26M7",
+        "CUT26M8",
+        "CUT26M9",
+        "CUT26M10",
+        "CUT26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Percent of capacity, in percentage points, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1983:M7 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 521,
+      "first_vintage": "CUT83M7",
+      "last_vintage": "CUT26M11",
+      "reference_rows": 946,
+      "counts": {
+        "nonmissing": 238111
+      }
+    },
+    {
+      "series": "CUM",
+      "group": "production",
+      "sheet": "cum",
+      "frequency": "M",
+      "rows": 947,
+      "first_headers": [
+        "DATE",
+        "CUM79M8",
+        "CUM79M9",
+        "CUM79M10",
+        "CUM79M11",
+        "CUM79M12"
+      ],
+      "last_headers": [
+        "CUM26M6",
+        "CUM26M7",
+        "CUM26M8",
+        "CUM26M9",
+        "CUM26M10",
+        "CUM26M11"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Monthly Vintages (Percent of capacity, in percentage points, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1979:M8 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations ",
+      "status": "accepted",
+      "vintages": 568,
+      "first_vintage": "CUM79M8",
+      "last_vintage": "CUM26M11",
+      "reference_rows": 946,
+      "counts": {
+        "nonmissing": 354817
+      }
+    }
+  ],
+  "accepted": 19,
+  "excluded": [],
+  "nonmissing_cells": 4150737
+}
