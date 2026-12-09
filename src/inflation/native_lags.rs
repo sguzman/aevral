@@ -36,7 +36,7 @@ impl LagDesign{
  use super::*;
  fn fixture()->(Vec<String>,BTreeMap<String,String>){let mut names=vec![];let mut flags=BTreeMap::new();for (s,f) in [("A","M"),("B","Q"),("C","M")]{for j in 0..if s=="C"{3}else{4}{let k=format!("{s}__chg_lag{j}");names.push(k.clone());flags.insert(k,f.into());}}(names,flags)}
  #[test]fn complete_native_groups(){let(n,f)=fixture();let g=groups(&n,&f);assert_eq!(g.len(),2);assert_eq!(g[0].frequency,"M");assert_eq!(g[1].frequency,"Q");}
- #[test]fn frozen_weighted_projection(){let(n,f)=fixture();let z=vec![vec![-1.;n.len()],vec![1.;n.len()]];let d=LagDesign::fit(&z,groups(&n,&f),[8./15.,4./15.,2./15.,1./15.]).unwrap();assert_eq!(d.project(&z[1]),vec![1.,1.]);assert_eq!(d.project(&vec![3.;n.len()]),vec![3.,3.]);}
+ #[test]fn frozen_weighted_projection(){let(n,f)=fixture();let z=vec![vec![-1.;n.len()],vec![1.;n.len()]];let d=LagDesign::fit(&z,groups(&n,&f),[8./15.,4./15.,2./15.,1./15.]).unwrap();assert_eq!(d.project(&z[1]),vec![1.,1.]);assert!(d.project(&vec![3.;n.len()]).iter().all(|v|(v-3.).abs()<1e-12));}
  #[test]fn reject_constant(){let(n,f)=fixture();assert!(LagDesign::fit(&[vec![1.;n.len()],vec![1.;n.len()]],groups(&n,&f),[0.25;4]).is_err());}
  #[test]fn reject_bad_weights(){let(n,f)=fixture();assert!(LagDesign::fit(&[vec![-1.;n.len()],vec![1.;n.len()]],groups(&n,&f),[0.5;4]).is_err());}
 }
