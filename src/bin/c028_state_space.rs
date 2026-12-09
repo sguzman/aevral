@@ -33,8 +33,8 @@ fn main(){
         let history=r[10..46].iter().map(|x|if x.is_empty(){None}else{Some(x.parse::<f64>().unwrap())}).collect::<Vec<_>>();
         let y:f64=r[46].parse().unwrap();assert!(y.is_finite());
         assert_eq!(history.iter().take(12).map(|x|if x.is_some(){'1'}else{'0'}).collect::<String>(),r[9]);
-        for (recipe,r) in state_space::recipes(){
-            let value=state_space::predict(r,&history,h).expect("finite state space forecast");
+        for (recipe,model) in state_space::recipes(){
+            let value=state_space::predict(model,&history,h).expect("finite state space forecast");
             let fallback=false;
             writeln!(pred,"{},{},{},{},{},{:.17},{:.17},{}",r[0],r[2],h,r[8],recipe,value,y,u8::from(fallback)).unwrap();
             for fold in [r[8],"ALL"] {
