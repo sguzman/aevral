@@ -1,0 +1,1105 @@
+{
+  "series": [
+    {
+      "series": "ROUTPUT",
+      "group": "activity",
+      "sheet": "ROUTPUT",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "ROUTPUT65Q4",
+        "ROUTPUT66Q1",
+        "ROUTPUT66Q2",
+        "ROUTPUT66Q3",
+        "ROUTPUT66Q4"
+      ],
+      "last_headers": [
+        "ROUTPUT25Q3",
+        "ROUTPUT25Q4",
+        "ROUTPUT26Q1",
+        "ROUTPUT26Q2",
+        "ROUTPUT26Q3",
+        "ROUTPUT26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BE",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "ROUTPUT65Q4",
+      "last_vintage": "ROUTPUT26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47724
+      }
+    },
+    {
+      "series": "NOUTPUT",
+      "group": "activity",
+      "sheet": "NOUTPUT",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "NOUTPUT65Q4",
+        "NOUTPUT66Q1",
+        "NOUTPUT66Q2",
+        "NOUTPUT66Q3",
+        "NOUTPUT66Q4"
+      ],
+      "last_headers": [
+        "NOUTPUT25Q3",
+        "NOUTPUT25Q4",
+        "NOUTPUT26Q1",
+        "NOUTPUT26Q2",
+        "NOUTPUT26Q3",
+        "NOUTPUT26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for the",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "NOUTPUT65Q4",
+      "last_vintage": "NOUTPUT26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47734
+      }
+    },
+    {
+      "series": "RINVBF",
+      "group": "activity",
+      "sheet": "rinvbf",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "rinvbf65Q4",
+        "rinvbf66Q1",
+        "rinvbf66Q2",
+        "rinvbf66Q3",
+        "rinvbf66Q4"
+      ],
+      "last_headers": [
+        "rinvbf25Q3",
+        "rinvbf25Q4",
+        "rinvbf26Q1",
+        "rinvbf26Q2",
+        "rinvbf26Q3",
+        "rinvbf26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintases 1965:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that obse",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "rinvbf65Q4",
+      "last_vintage": "rinvbf26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47599
+      }
+    },
+    {
+      "series": "RINVRESID",
+      "group": "activity",
+      "sheet": "rinvresid",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "rinvresid65Q4",
+        "rinvresid66Q1",
+        "rinvresid66Q2",
+        "rinvresid66Q3",
+        "rinvresid66Q4"
+      ],
+      "last_headers": [
+        "rinvresid25Q3",
+        "rinvresid25Q4",
+        "rinvresid26Q1",
+        "rinvresid26Q2",
+        "rinvresid26Q3",
+        "rinvresid26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that obse",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "rinvresid65Q4",
+      "last_vintage": "rinvresid26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47599
+      }
+    },
+    {
+      "series": "RINVCHI",
+      "group": "activity",
+      "sheet": "rinvchi",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "rinvchi65Q4",
+        "rinvchi66Q1",
+        "rinvchi66Q2",
+        "rinvchi66Q3",
+        "rinvchi66Q4"
+      ],
+      "last_headers": [
+        "rinvchi25Q3",
+        "rinvchi25Q4",
+        "rinvchi26Q1",
+        "rinvchi26Q2",
+        "rinvchi26Q3",
+        "rinvchi26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of real dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present Monthly Vintages Vintage 1965:M11 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "rinvchi65Q4",
+      "last_vintage": "rinvchi26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47549,
+        "nonpositive": 8918,
+        "negative": 8900,
+        "zero": 18
+      }
+    },
+    {
+      "series": "RNX",
+      "group": "activity",
+      "sheet": "RNX",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "RNX65Q4",
+        "RNX66Q1",
+        "RNX66Q2",
+        "RNX66Q3",
+        "RNX66Q4"
+      ],
+      "last_headers": [
+        "RNX25Q3",
+        "RNX25Q4",
+        "RNX26Q1",
+        "RNX26Q2",
+        "RNX26Q3",
+        "RNX26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of real dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present Monthly Vintages Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "RNX65Q4",
+      "last_vintage": "RNX26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47711,
+        "nonpositive": 34345,
+        "negative": 34321,
+        "zero": 24
+      }
+    },
+    {
+      "series": "REX",
+      "group": "activity",
+      "sheet": "REX",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "REX65Q4",
+        "REX66Q1",
+        "REX66Q2",
+        "REX66Q3",
+        "REX66Q4"
+      ],
+      "last_headers": [
+        "REX25Q3",
+        "REX25Q4",
+        "REX26Q1",
+        "REX26Q2",
+        "REX26Q3",
+        "REX26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BE",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "REX65Q4",
+      "last_vintage": "REX26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47711
+      }
+    },
+    {
+      "series": "RIMP",
+      "group": "activity",
+      "sheet": "RIMP",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "RIMP65Q4",
+        "RIMP66Q1",
+        "RIMP66Q2",
+        "RIMP66Q3",
+        "RIMP66Q4"
+      ],
+      "last_headers": [
+        "RIMP25Q3",
+        "RIMP25Q4",
+        "RIMP26Q1",
+        "RIMP26Q2",
+        "RIMP26Q3",
+        "RIMP26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BE",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "RIMP65Q4",
+      "last_vintage": "RIMP26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47711
+      }
+    },
+    {
+      "series": "RG",
+      "group": "activity",
+      "sheet": "RG",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "RG65Q4",
+        "RG66Q1",
+        "RG66Q2",
+        "RG66Q3",
+        "RG66Q4"
+      ],
+      "last_headers": [
+        "RG25Q3",
+        "RG25Q4",
+        "RG26Q1",
+        "RG26Q2",
+        "RG26Q3",
+        "RG26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BE",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "RG65Q4",
+      "last_vintage": "RG26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47711
+      }
+    },
+    {
+      "series": "RGF",
+      "group": "activity",
+      "sheet": "RGF",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "RGF65Q4",
+        "RGF66Q1",
+        "RGF66Q2",
+        "RGF66Q3",
+        "RGF66Q4"
+      ],
+      "last_headers": [
+        "RGF25Q3",
+        "RGF25Q4",
+        "RGF26Q1",
+        "RGF26Q2",
+        "RGF26Q3",
+        "RGF26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BE",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "RGF65Q4",
+      "last_vintage": "RGF26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47448
+      }
+    },
+    {
+      "series": "RGSL",
+      "group": "activity",
+      "sheet": "RGSL",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "RGSL65Q4",
+        "RGSL66Q1",
+        "RGSL66Q2",
+        "RGSL66Q3",
+        "RGSL66Q4"
+      ],
+      "last_headers": [
+        "RGSL25Q3",
+        "RGSL25Q4",
+        "RGSL26Q1",
+        "RGSL26Q2",
+        "RGSL26Q3",
+        "RGSL26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BE",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "RGSL65Q4",
+      "last_vintage": "RGSL26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47448
+      }
+    },
+    {
+      "series": "WSD",
+      "group": "income",
+      "sheet": "wsd",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "WSD65Q4",
+        "WSD66Q1",
+        "WSD66Q2",
+        "WSD66Q3",
+        "WSD66Q4"
+      ],
+      "last_headers": [
+        "WSD25Q3",
+        "WSD25Q4",
+        "WSD26Q1",
+        "WSD26Q2",
+        "WSD26Q3",
+        "WSD26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Beginning with the vintage for BEA's comprehensive revision of July 31, 2013, this is the variable that BEA calls: Wage and Salaries. Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "WSD65Q4",
+      "last_vintage": "WSD26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47355
+      }
+    },
+    {
+      "series": "OLI",
+      "group": "income",
+      "sheet": "oli",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "OLI65Q4",
+        "OLI66Q1",
+        "OLI66Q2",
+        "OLI66Q3",
+        "OLI66Q4"
+      ],
+      "last_headers": [
+        "OLI25Q3",
+        "OLI25Q4",
+        "OLI26Q1",
+        "OLI26Q2",
+        "OLI26Q3",
+        "OLI26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Supplements to Wages and Salaries Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "OLI65Q4",
+      "last_vintage": "OLI26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47355
+      }
+    },
+    {
+      "series": "PROPI",
+      "group": "income",
+      "sheet": "propi",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "PROPI65Q4",
+        "PROPI66Q1",
+        "PROPI66Q2",
+        "PROPI66Q3",
+        "PROPI66Q4"
+      ],
+      "last_headers": [
+        "PROPI25Q3",
+        "PROPI25Q4",
+        "PROPI26Q1",
+        "PROPI26Q2",
+        "PROPI26Q3",
+        "PROPI26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Proprietors' Income with IVA and CCadj Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "PROPI65Q4",
+      "last_vintage": "PROPI26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47403
+      }
+    },
+    {
+      "series": "RENTI",
+      "group": "income",
+      "sheet": "renti",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "RENTI65Q4",
+        "RENTI66Q1",
+        "RENTI66Q2",
+        "RENTI66Q3",
+        "RENTI66Q4"
+      ],
+      "last_headers": [
+        "RENTI25Q3",
+        "RENTI25Q4",
+        "RENTI26Q1",
+        "RENTI26Q2",
+        "RENTI26Q3",
+        "RENTI26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Rental Income of Persons with CCadj Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "RENTI65Q4",
+      "last_vintage": "RENTI26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47403,
+        "nonpositive": 243,
+        "negative": 242,
+        "zero": 1
+      }
+    },
+    {
+      "series": "DIV",
+      "group": "income",
+      "sheet": "div",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "DIV65Q4",
+        "DIV66Q1",
+        "DIV66Q2",
+        "DIV66Q3",
+        "DIV66Q4"
+      ],
+      "last_headers": [
+        "DIV25Q3",
+        "DIV25Q4",
+        "DIV26Q1",
+        "DIV26Q2",
+        "DIV26Q3",
+        "DIV26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Personal Dividend Income Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "DIV65Q4",
+      "last_vintage": "DIV26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47355
+      }
+    },
+    {
+      "series": "PINTI",
+      "group": "income",
+      "sheet": "pinti",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "PINTI65Q4",
+        "PINTI66Q1",
+        "PINTI66Q2",
+        "PINTI66Q3",
+        "PINTI66Q4"
+      ],
+      "last_headers": [
+        "PINTI25Q3",
+        "PINTI25Q4",
+        "PINTI26Q1",
+        "PINTI26Q2",
+        "PINTI26Q3",
+        "PINTI26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "PINTI65Q4",
+      "last_vintage": "PINTI26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47355
+      }
+    },
+    {
+      "series": "TRANR",
+      "group": "income",
+      "sheet": "tranr",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "TRANR65Q4",
+        "TRANR66Q1",
+        "TRANR66Q2",
+        "TRANR66Q3",
+        "TRANR66Q4"
+      ],
+      "last_headers": [
+        "TRANR25Q3",
+        "TRANR25Q4",
+        "TRANR26Q1",
+        "TRANR26Q2",
+        "TRANR26Q3",
+        "TRANR26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Transfer Payments to Persons/Personal Current Transfer Receipts Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "TRANR65Q4",
+      "last_vintage": "TRANR26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47355
+      }
+    },
+    {
+      "series": "NPI",
+      "group": "income",
+      "sheet": "npi",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "NPI65Q4",
+        "NPI66Q1",
+        "NPI66Q2",
+        "NPI66Q3",
+        "NPI66Q4"
+      ],
+      "last_headers": [
+        "NPI25Q3",
+        "NPI25Q4",
+        "NPI26Q1",
+        "NPI26Q2",
+        "NPI26Q3",
+        "NPI26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "NPI65Q4",
+      "last_vintage": "NPI26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47403
+      }
+    },
+    {
+      "series": "PTAX",
+      "group": "income",
+      "sheet": "ptax",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "PTAX65Q4",
+        "PTAX66Q1",
+        "PTAX66Q2",
+        "PTAX66Q3",
+        "PTAX66Q4"
+      ],
+      "last_headers": [
+        "PTAX25Q3",
+        "PTAX25Q4",
+        "PTAX26Q1",
+        "PTAX26Q2",
+        "PTAX26Q3",
+        "PTAX26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " More recently known as: Personal Current Taxes Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "PTAX65Q4",
+      "last_vintage": "PTAX26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47431
+      }
+    },
+    {
+      "series": "NDPI",
+      "group": "income",
+      "sheet": "ndpi",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "NDPI65Q4",
+        "NDPI66Q1",
+        "NDPI66Q2",
+        "NDPI66Q3",
+        "NDPI66Q4"
+      ],
+      "last_headers": [
+        "NDPI25Q3",
+        "NDPI25Q4",
+        "NDPI26Q1",
+        "NDPI26Q2",
+        "NDPI26Q3",
+        "NDPI26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "NDPI65Q4",
+      "last_vintage": "NDPI26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47403
+      }
+    },
+    {
+      "series": "NPSAV",
+      "group": "income",
+      "sheet": "npsav",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "NPSAV65Q4",
+        "NPSAV66Q1",
+        "NPSAV66Q2",
+        "NPSAV66Q3",
+        "NPSAV66Q4"
+      ],
+      "last_headers": [
+        "NPSAV25Q3",
+        "NPSAV25Q4",
+        "NPSAV26Q1",
+        "NPSAV26Q2",
+        "NPSAV26Q3",
+        "NPSAV26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "NPSAV65Q4",
+      "last_vintage": "NPSAV26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47403,
+        "nonpositive": 59,
+        "negative": 59
+      }
+    },
+    {
+      "series": "RATESAV",
+      "group": "income",
+      "sheet": "ratesav",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "RATESAV65Q4",
+        "RATESAV66Q1",
+        "RATESAV66Q2",
+        "RATESAV66Q3",
+        "RATESAV66Q4"
+      ],
+      "last_headers": [
+        "RATESAV25Q3",
+        "RATESAV25Q4",
+        "RATESAV26Q1",
+        "RATESAV26Q2",
+        "RATESAV26Q3",
+        "RATESAV26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Seasonally adjusted. Percentage points. Constructed as the ratio of nominal personal savings to nominal personal disposable income , multiplied by 100. Quarterly Vintages Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "RATESAV65Q4",
+      "last_vintage": "RATESAV26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47403,
+        "nonpositive": 59,
+        "negative": 59
+      }
+    },
+    {
+      "series": "NCPROFAT",
+      "group": "income",
+      "sheet": "NCPROFAT",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "NCPROFAT65Q4",
+        "NCPROFAT66Q1",
+        "NCPROFAT66Q2",
+        "NCPROFAT66Q3",
+        "NCPROFAT66Q4"
+      ],
+      "last_headers": [
+        "NCPROFAT25Q3",
+        "NCPROFAT25Q4",
+        "NCPROFAT26Q1",
+        "NCPROFAT26Q2",
+        "NCPROFAT26Q3",
+        "NCPROFAT26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of dollars, seasonally adjusted, after tax without inventory valuation (IVA) and capital consumption adjustments (CCAdj). Quarterly Vintages Vintages 1965:Q4 to present Monthly Vintages Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond. We thank Dean Croushore (University of Richmond) for his assistance. ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "NCPROFAT65Q4",
+      "last_vintage": "NCPROFAT26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47540
+      }
+    },
+    {
+      "series": "NCPROFATW",
+      "group": "income",
+      "sheet": "NCPROFATW",
+      "frequency": "Q",
+      "rows": 324,
+      "first_headers": [
+        "DATE",
+        "NCPROFATW81Q1",
+        "NCPROFATW81Q2",
+        "NCPROFATW81Q3",
+        "NCPROFATW81Q4",
+        "NCPROFATW82Q1"
+      ],
+      "last_headers": [
+        "NCPROFATW25Q3",
+        "NCPROFATW25Q4",
+        "NCPROFATW26Q1",
+        "NCPROFATW26Q2",
+        "NCPROFATW26Q3",
+        "NCPROFATW26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Billions of dollars, seasonally adjusted, after tax with inventory valuation (IVA) and capital consumption adjustments (CCAdj). Quarterly Vintages Vintages 1981:Q1 to present Monthly Vintages Vintages 1981:M1 to present Monthly vintages have been assembled as a joint project with the University of Richmond. We thank Dean Croushore (University of Richmond) for his assistance. ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 184,
+      "first_vintage": "NCPROFATW81Q1",
+      "last_vintage": "NCPROFATW26Q4",
+      "reference_rows": 323,
+      "counts": {
+        "nonmissing": 41280
+      }
+    },
+    {
+      "series": "P",
+      "group": "prices",
+      "sheet": "P",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "P65Q4",
+        "P66Q1",
+        "P66Q2",
+        "P66Q3",
+        "P66Q4"
+      ],
+      "last_headers": [
+        "P25Q3",
+        "P25Q4",
+        "P26Q1",
+        "P26Q2",
+        "P26Q3",
+        "P26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to Present Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bru",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "P65Q4",
+      "last_vintage": "P26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47724
+      }
+    },
+    {
+      "series": "PCON",
+      "group": "prices",
+      "sheet": "pcon",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "PCON65Q4",
+        "PCON66Q1",
+        "PCON66Q2",
+        "PCON66Q3",
+        "PCON66Q4"
+      ],
+      "last_headers": [
+        "PCON25Q3",
+        "PCON25Q4",
+        "PCON26Q1",
+        "PCON26Q2",
+        "PCON26Q3",
+        "PCON26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Seasonally adjusted. Constructed as the ratio of nominal PCE to real PCE, multiplied by 100. Quarterly Vintages Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "PCON65Q4",
+      "last_vintage": "PCON26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47572
+      }
+    },
+    {
+      "series": "PCONX",
+      "group": "prices",
+      "sheet": "PCONX",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "PCONX96Q1",
+        "PCONX96Q2",
+        "PCONX96Q3",
+        "PCONX96Q4",
+        "PCONX97Q1"
+      ],
+      "last_headers": [
+        "PCONX25Q3",
+        "PCONX25Q4",
+        "PCONX26Q1",
+        "PCONX26Q2",
+        "PCONX26Q3",
+        "PCONX26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1996:Q1 to present Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1996:M2 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruc",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 124,
+      "first_vintage": "PCONX96Q1",
+      "last_vintage": "PCONX26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 25965
+      }
+    },
+    {
+      "series": "PIMP",
+      "group": "prices",
+      "sheet": "pimp",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "PIMP65Q4",
+        "PIMP66Q1",
+        "PIMP66Q2",
+        "PIMP66Q3",
+        "PIMP66Q4"
+      ],
+      "last_headers": [
+        "PIMP25Q3",
+        "PIMP25Q4",
+        "PIMP26Q1",
+        "PIMP26Q2",
+        "PIMP26Q3",
+        "PIMP26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Index level, seasonally adjusted. Base period varies across vintages. Quarterly Vintages Vintages 1965:Q4 to present ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 245,
+      "first_vintage": "PIMP65Q4",
+      "last_vintage": "PIMP26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 47710
+      }
+    },
+    {
+      "series": "OPH",
+      "group": "productivity",
+      "sheet": "OPH",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "OPH98Q4",
+        "OPH99Q1",
+        "OPH99Q2",
+        "OPH99Q3",
+        "OPH99Q4"
+      ],
+      "last_headers": [
+        "OPH25Q3",
+        "OPH25Q4",
+        "OPH26Q1",
+        "OPH26Q2",
+        "OPH26Q3",
+        "OPH26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1998:Q4 to present Monthly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1998:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report t",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 113,
+      "first_vintage": "OPH98Q4",
+      "last_vintage": "OPH26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 29668
+      }
+    },
+    {
+      "series": "ULC",
+      "group": "productivity",
+      "sheet": "ULC",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "ULC98Q4",
+        "ULC99Q1",
+        "ULC99Q2",
+        "ULC99Q3",
+        "ULC99Q4"
+      ],
+      "last_headers": [
+        "ULC25Q3",
+        "ULC25Q4",
+        "ULC26Q1",
+        "ULC26Q2",
+        "ULC26Q3",
+        "ULC26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1998:Q4 to present Monthly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1998:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report t",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 113,
+      "first_vintage": "ULC98Q4",
+      "last_vintage": "ULC26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 29668
+      }
+    }
+  ],
+  "accepted": 31,
+  "excluded": [],
+  "nonmissing_cells": 1409696
+}

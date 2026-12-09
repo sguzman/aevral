@@ -1,0 +1,32 @@
+ROUTPUT accepted {'nonmissing': 47724}
+NOUTPUT accepted {'nonmissing': 47734}
+RINVBF accepted {'nonmissing': 47599}
+RINVRESID accepted {'nonmissing': 47599}
+RINVCHI accepted {'nonmissing': 47549, 'nonpositive': 8918, 'negative': 8900, 'zero': 18}
+RNX accepted {'nonmissing': 47711, 'nonpositive': 34345, 'negative': 34321, 'zero': 24}
+REX accepted {'nonmissing': 47711}
+RIMP accepted {'nonmissing': 47711}
+RG accepted {'nonmissing': 47711}
+RGF accepted {'nonmissing': 47448}
+RGSL accepted {'nonmissing': 47448}
+WSD accepted {'nonmissing': 47355}
+OLI accepted {'nonmissing': 47355}
+PROPI accepted {'nonmissing': 47403}
+RENTI accepted {'nonmissing': 47403, 'nonpositive': 243, 'negative': 242, 'zero': 1}
+DIV accepted {'nonmissing': 47355}
+PINTI accepted {'nonmissing': 47355}
+TRANR accepted {'nonmissing': 47355}
+NPI accepted {'nonmissing': 47403}
+PTAX accepted {'nonmissing': 47431}
+NDPI accepted {'nonmissing': 47403}
+NPSAV accepted {'nonmissing': 47403, 'nonpositive': 59, 'negative': 59}
+RATESAV accepted {'nonmissing': 47403, 'nonpositive': 59, 'negative': 59}
+NCPROFAT accepted {'nonmissing': 47540}
+NCPROFATW accepted {'nonmissing': 41280}
+P accepted {'nonmissing': 47724}
+PCON accepted {'nonmissing': 47572}
+PCONX accepted {'nonmissing': 25965}
+PIMP accepted {'nonmissing': 47710}
+OPH accepted {'nonmissing': 29668}
+ULC accepted {'nonmissing': 29668}
+AUDIT_COMPLETE accepted=31/31 normalized_cells=1409696; zero fits
