@@ -1,0 +1,36 @@
+name: C026 matched cohort lock audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-cohort.yml']
+permissions:
+  contents: write
+jobs:
+  cohort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify station keys and construct exact NOAA joins
+        run: |
+          set -euo pipefail
+          (cd results/C026/f02-station-keys && sha256sum -c EVIDENCE.sha256)
+          for d in results/C026/f02-raw/shard-* results/C026/f02-mos/shard-* results/C026/f01-mos; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256) >/dev/null
+          done
+          (ulimit -v 2097152; timeout 600s python3 scripts/c026-cohort.py)
+          out=results/C026/f02-cohort
+          (cd "$out" && sha256sum *.csv gate.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Preserve exact C026 matched forecast keys and coverage before scoring"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              test "$(cat "$out/gate.txt")" = PASS
+              exit
+            fi
+            sleep 2
+          done
+          exit 1
