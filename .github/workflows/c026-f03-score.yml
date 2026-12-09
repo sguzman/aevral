@@ -1,0 +1,73 @@
+name: C026 F03 matched development baseline scoring
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f03-score.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified development predictions
+        run: |
+          set -euo pipefail
+          while IFS=, read -r site id digest bytes expiry; do
+            mkdir -p "controls/$site"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > artifact.zip
+            test "$(stat -c%s artifact.zip)" = "$bytes"
+            echo "$digest  artifact.zip" | sha256sum -c -
+            unzip -q artifact.zip -d "controls/$site"
+            (cd "controls/$site" && sha256sum -c EVIDENCE.sha256)
+            rm artifact.zip
+          done < <(tail -n+2 results/C026/f03-controls-artifacts.csv)
+          while IFS=, read -r site run id digest bytes expiry; do
+            mkdir -p "c025/$site"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > artifact.zip
+            test "$(stat -c%s artifact.zip)" = "$bytes"
+            echo "$digest  artifact.zip" | sha256sum -c -
+            unzip -q artifact.zip -d "c025/$site"
+            (cd "c025/$site" && sha256sum -c EVIDENCE.sha256)
+            rm artifact.zip
+          done < <(tail -n+2 results/C025/s04/assessment-artifacts.csv)
+          (cd results/C026/f02-cohort && sha256sum -c EVIDENCE.sha256)
+          test "$(cat results/C026/f02-cohort/gate.txt)" = PASS
+          for d in results/C026/f02-raw/shard-* results/C026/f02-mos/shard-* results/C026/f01-mos; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256) >/dev/null
+          done
+      - name: Score development only on exact keys
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; timeout 600s python3 scripts/c026-f03-score.py) | tee results/C026/f03-score.log
+          out=results/C026/f03-dev
+          (cd "$out" && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        id: scored
+        with:
+          name: c026-f03-development-predictions
+          path: results/C026/f03-dev/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Persist metrics and full prediction identity
+        env:
+          ID: ${{ steps.scored.outputs.artifact-id }}
+          DIGEST: ${{ steps.scored.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          out=results/C026/f03-dev
+          printf 'run,artifact,digest\n%s,%s,%s\n' "$GITHUB_RUN_ID" "$ID" "$DIGEST" > "$out/artifact.csv"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out/metrics.csv" "$out/EVIDENCE.sha256" "$out/artifact.csv" results/C026/f03-score.log
+          git commit -m "Preserve matched 2025 NOAA baseline metrics and prediction evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
