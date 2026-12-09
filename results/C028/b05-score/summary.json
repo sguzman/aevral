@@ -1,0 +1,9 @@
+{
+  "assessment_keys": 598,
+  "predictions": 3397,
+  "recipe_groups": 57,
+  "development_winners": 10,
+  "winner_improvements": 0,
+  "winner_intervals_strictly_below_zero": 0,
+  "no_assessment_driven_selection": true
+}
