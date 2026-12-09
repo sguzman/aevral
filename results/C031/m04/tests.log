@@ -1,0 +1,13 @@
+
+running 8 tests
+test native_lags::tests::reject_bad_weights ... ok
+test native_lags::tests::frozen_weighted_projection ... ok
+test native_lags::tests::complete_native_groups ... ok
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::primal_analytic ... ok
+test native_lags::tests::reject_constant ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
