@@ -1,4 +1,4 @@
-name: C026 F04 fixed residual correction training
+name: C026 F04 fixed residual correction training (lifetime repair)
 on:
   push:
     branches: [main]
