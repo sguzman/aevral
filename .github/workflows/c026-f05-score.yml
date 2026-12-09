@@ -1,0 +1,59 @@
+name: C026 F05 final matched assessment scoring
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f05-score.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore immutable assessment predictions and reconstruct exact inputs
+        run: |
+          set -euo pipefail
+          test "$(cat results/C026/f02-cohort/gate.txt)" = PASS
+          test "$(cat results/C026/f04-dev/independent-audit.txt)" = "PASS 758040 NOAA rows; 1516080 corrected predictions; 42 metrics; 28 journaled fits"
+          (cd results/C026/f02-cohort && sha256sum -c EVIDENCE.sha256)
+          (cd results/C026/f02-station-keys && sha256sum -c EVIDENCE.sha256)
+          for d in results/C026/f02-raw/shard-* results/C026/f02-mos/shard-* results/C026/f01-mos; do
+            (cd "$d" && sha256sum -c EVIDENCE.sha256) >/dev/null
+          done
+          while IFS=, read -r site id digest bytes expiry; do
+            dest="restored/$site"
+            mkdir -p "$dest"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > artifact.zip
+            test "$(stat -c%s artifact.zip)" = "$bytes"
+            echo "$digest  artifact.zip" | sha256sum -c -
+            unzip -q artifact.zip -d "$dest"
+            (cd "$dest" && sha256sum -c EVIDENCE.sha256)
+            rm artifact.zip
+            (ulimit -v 2097152; timeout 600s python3 scripts/c026-f05-join.py "$site" "$dest/controls.csv" "$dest/input.csv")
+            expected="$(head -n1 "$dest/input-identity.sha256" | cut -d' ' -f1)"
+            echo "$expected  $dest/input.csv" | sha256sum -c -
+            tail -n+2 "$dest/input-identity.sha256" | sha256sum -c -
+          done < <(tail -n+2 results/C026/f05-assessment-artifacts.csv)
+      - name: Score frozen assessment and replay corrections independently
+        run: |
+          set -euo pipefail
+          out=results/C026/f05-final
+          mkdir -p "$out"
+          (ulimit -v 2097152; timeout 900s python3 scripts/c026-f05-score.py restored "$out") | tee "$out/audit.txt"
+          grep -q '^PASS 414500 matched targets;' "$out/audit.txt"
+          sha256sum results/C026/f05-assessment-artifacts.csv campaigns/026-noaa-forecast/F03-F05-lock.md scripts/c026-f05-score.py > "$out/source-identity.sha256"
+          (cd "$out" && sha256sum *.csv audit.txt source-identity.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Preserve C026 final assessment metrics, paired intervals and replay verification"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
