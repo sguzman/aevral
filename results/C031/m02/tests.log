@@ -1,0 +1,19 @@
+
+running 14 tests
+test dynamic_factor::pca::tests::degenerate_rank ... ok
+test dynamic_factor::pca::tests::frozen_projection ... ok
+test dynamic_factor::pca::tests::known_spectrum ... ok
+test dynamic_factor::pca::tests::noncentered ... ok
+test dynamic_factor::tests::prefix_invariance ... ok
+test dynamic_factor::pca::tests::rotated_covariance ... ok
+test dynamic_factor::tests::missing_prediction_only ... ok
+test dynamic_factor::tests::reject_nonfinite ... ok
+test regularized::tests::dual_analytic ... ok
+test dynamic_factor::tests::scalar_posterior ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test dynamic_factor::tests::estimated_parameters ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
