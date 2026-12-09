@@ -1,0 +1,14 @@
+KSEA,dense-hourly,LAV,dev,191664
+KSEA,dense-hourly,LAV,train,239808
+KSEA,dense-native,LAV,dev,63972
+KSEA,dense-native,LAV,train,181109
+KSEA,dense-native,NBS,dev,63972
+KSEA,dense-native,NBS,train,181109
+KSEA,dense-native,mean,dev,63972
+KSEA,dense-native,mean,train,181109
+KSEA,raw,GFS,dev,768
+KSEA,raw,GFS,train,2832
+KSEA,raw,HRRR,dev,768
+KSEA,raw,HRRR,train,2832
+KSEA,raw,mean,dev,768
+KSEA,raw,mean,train,2832
