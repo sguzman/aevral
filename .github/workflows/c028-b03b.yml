@@ -1,0 +1,74 @@
+name: C028 B03b recursive ARIMA grid
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c028-b03b.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified B00 B01 artifact
+        run: |
+          set -euo pipefail
+          mkdir -p results/C028/b03b derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C028/b01/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > evidence.zip
+          test "$(stat -c%s evidence.zip)" = "$bytes"
+          echo "$digest  evidence.zip" | sha256sum -c -
+          unzip -q evidence.zip -d derived
+          for b in b00 b01; do
+            (cd "derived/$b" && sha256sum -c EVIDENCE.sha256)
+            cmp "derived/$b/EVIDENCE.sha256" "results/C028/$b/derived.sha256"
+          done
+          grep -q '^PASS independent B00 audit:' results/C028/b00/audit.log
+          grep -q '^PASS B01 development-only:' results/C028/b01/run.log
+      - name: Restore verified cutoff vintage panel
+        run: |
+          set -euo pipefail
+          src=results/C027/s01
+          IFS=, read -r id digest bytes expiry < <(tail -n1 "$src/reconciliation-artifact.csv")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > panel.zip
+          test "$(stat -c%s panel.zip)" = "$bytes"
+          echo "$digest  panel.zip" | sha256sum -c -
+          mkdir panel
+          unzip -q panel.zip -d panel
+          (cd panel && sha256sum -c EVIDENCE.sha256)
+          cmp panel/EVIDENCE.sha256 "$src/reconciliation.sha256"
+      - name: ARIMA fixtures and fixed-fold development fits
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin c028_arima | tee results/C028/b03b/tests.log
+          cargo run --locked --release --bin c028_arima -- panel/vintage-panel.csv derived/b00/preassessment.csv derived/b03b | tee results/C028/b03b/run.log
+          (cd derived/b03b && sha256sum *.csv > EVIDENCE.sha256)
+          cp derived/b03b/development-metrics.csv derived/b03b/fits.csv results/C028/b03b/
+          cp derived/b03b/EVIDENCE.sha256 results/C028/b03b/derived.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c028-b03b-derived
+          path: derived/b03b/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist development summaries
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d results/C028/b03b || exit 0
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C028/b03b
+          git diff --cached --quiet && exit 0
+          git commit -m "Preserve C028 recursive ARIMA development fits and metrics"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
