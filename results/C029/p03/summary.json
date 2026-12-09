@@ -1,0 +1,13 @@
+{
+  "source_series": 96,
+  "numeric_vintage_cells": 9639173,
+  "origins": 322,
+  "cohort_keys": 3118,
+  "candidate_columns": 868,
+  "source_origin_rows": 30912,
+  "nonmissing_feature_cells": 224233,
+  "duplicate_vector_groups": 20,
+  "all_missing_features": 0,
+  "outcomes_read": false,
+  "model_fits": 0
+}

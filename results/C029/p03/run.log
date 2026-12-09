@@ -1,0 +1,97 @@
+PCPI 266013 {'usable': 322}
+PCPIX 225777 {'usable': 322}
+EMPLOY 446002 {'usable': 322}
+IPT 480007 {'usable': 322}
+HSTARTS 371654 {'usable': 322}
+M1 113988 {'usable': 322}
+M2 106319 {'usable': 322}
+RCONM 212697 {'usable': 322}
+RCONDM 212637 {'usable': 322}
+RCONNDM 212637 {'usable': 322}
+RCONSM 212637 {'usable': 322}
+PCONGM 148380 {'no_vintage': 116, 'usable': 206}
+PCONSHHM 148380 {'no_vintage': 116, 'usable': 206}
+RUC 142091 {'usable': 321, 'stale_reference': 1}
+RCONGM 148380 {'no_vintage': 116, 'usable': 206}
+RCONSHHM 148380 {'no_vintage': 116, 'usable': 206}
+RCONSNPM 148380 {'no_vintage': 116, 'usable': 206}
+RCONHHM 66852 {'no_vintage': 116, 'usable': 206}
+NCONGM 148380 {'no_vintage': 116, 'usable': 206}
+NCONSHHM 148380 {'no_vintage': 116, 'usable': 206}
+NCONSNPM 148380 {'no_vintage': 116, 'usable': 206}
+NCONHHM 148380 {'no_vintage': 116, 'usable': 206}
+PCONSNPM 148380 {'no_vintage': 116, 'usable': 206}
+PCONHHM 148380 {'no_vintage': 116, 'usable': 206}
+POP 262172 {'usable': 322}
+LFC 262172 {'usable': 322}
+LFPART 262172 {'usable': 322}
+H 279267 {'usable': 322}
+HG 381519 {'usable': 322}
+HS 279267 {'usable': 322}
+IPM 428968 {'usable': 322}
+CUT 238111 {'usable': 322}
+CUM 354817 {'usable': 322}
+ROUTPUT 47724 {'usable': 322}
+NOUTPUT 47734 {'usable': 322}
+RINVBF 47599 {'usable': 322}
+RINVRESID 47599 {'usable': 322}
+RINVCHI 47549 {'usable': 322}
+RNX 47711 {'usable': 322}
+REX 47711 {'usable': 322}
+RIMP 47711 {'usable': 322}
+RG 47711 {'usable': 322}
+RGF 47448 {'usable': 322}
+RGSL 47448 {'usable': 322}
+WSD 47355 {'usable': 322}
+OLI 47355 {'usable': 322}
+PROPI 47403 {'usable': 322}
+RENTI 47403 {'usable': 322}
+DIV 47355 {'usable': 322}
+PINTI 47355 {'usable': 322}
+TRANR 47355 {'usable': 322}
+NPI 47403 {'usable': 322}
+PTAX 47431 {'usable': 322}
+NDPI 47403 {'usable': 322}
+NPSAV 47403 {'usable': 322}
+RATESAV 47403 {'usable': 322}
+NCPROFAT 47540 {'usable': 322}
+NCPROFATW 41280 {'usable': 322}
+P 47724 {'usable': 322}
+PCON 47572 {'usable': 322}
+PCONX 25965 {'usable': 322}
+PIMP 47710 {'usable': 322}
+OPH 29668 {'usable': 322}
+ULC 29668 {'usable': 322}
+SSCONTRIB 47355 {'usable': 322}
+PINTPAID 47539 {'usable': 322}
+TRANPF 47427 {'usable': 322}
+NCON 47595 {'usable': 322}
+TRBASA 59351 {'usable': 165, 'stale_vintage': 157}
+NBRBASA 59351 {'usable': 165, 'stale_vintage': 157}
+NBRECBASA 54046 {'usable': 162, 'stale_reference': 3, 'stale_vintage': 157}
+BASEBASA 57164 {'usable': 165, 'stale_vintage': 157}
+YNGDI 24156 {'no_vintage': 63, 'usable': 259}
+YNCOMPEP 13909 {'no_vintage': 186, 'usable': 136}
+YNWS 13909 {'no_vintage': 186, 'usable': 136}
+YNSWS 13909 {'no_vintage': 186, 'usable': 136}
+YNTAXR 13909 {'no_vintage': 186, 'usable': 136}
+YNGSUB 13909 {'no_vintage': 186, 'usable': 136}
+YNOS 11609 {'no_vintage': 186, 'usable': 136}
+YNOSP 13865 {'no_vintage': 186, 'usable': 136}
+YNIPAID 13865 {'no_vintage': 186, 'usable': 136}
+YNTRPAY 13909 {'no_vintage': 186, 'usable': 136}
+YNPINCW 13909 {'no_vintage': 186, 'usable': 136}
+YNRINC 13909 {'no_vintage': 186, 'usable': 136}
+YNCPRFW 13865 {'no_vintage': 186, 'usable': 136}
+YNCTAX 13865 {'no_vintage': 186, 'usable': 136}
+YNCPRFATW 13865 {'no_vintage': 186, 'usable': 136}
+YNDPAID 13865 {'no_vintage': 186, 'usable': 136}
+YNUCPRFW 13865 {'no_vintage': 186, 'usable': 136}
+YNOSG 11653 {'no_vintage': 186, 'usable': 136}
+YNCFC 13909 {'no_vintage': 186, 'usable': 136}
+YNCFCP 13909 {'no_vintage': 186, 'usable': 136}
+YNCFCG 13909 {'no_vintage': 186, 'usable': 136}
+YNSD 24156 {'no_vintage': 63, 'usable': 259}
+YRGDI 24156 {'no_vintage': 63, 'usable': 259}
+YPDGDP 13909 {'no_vintage': 186, 'usable': 136}
+PASS P03 {"all_missing_features": 0, "candidate_columns": 868, "cohort_keys": 3118, "duplicate_vector_groups": 20, "model_fits": 0, "nonmissing_feature_cells": 224233, "numeric_vintage_cells": 9639173, "origins": 322, "outcomes_read": false, "source_origin_rows": 30912, "source_series": 96}
