@@ -169,3 +169,5 @@ pub mod c025_model;
 pub mod c025_tiles;
 
 pub mod c025_encoder;
+
+pub mod c026_residual;
