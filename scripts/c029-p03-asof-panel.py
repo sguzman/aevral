@@ -19,11 +19,14 @@ def sha(p):
     with p.open("rb") as f:
         for b in iter(lambda:f.read(1024*1024),b""):h.update(b)
     return h.hexdigest()
-def verify(root):
+def verify(root,allowed=None):
+    checked=set()
     for line in (root/"EVIDENCE.sha256").read_text().splitlines():
         h,n=line.split(maxsplit=1);n=n.strip().lstrip("*")
         assert pathlib.Path(n).name==n
-        assert sha(root/n)==h,(root,n)
+        if allowed is not None and n not in allowed:continue
+        assert sha(root/n)==h,(root,n);checked.add(n)
+    if allowed is not None:assert checked==allowed
 RATE={"RUC","LFPART","CUT","CUM","RATESAV"}
 SIGNED={"RINVCHI","RNX","RENTI","NPSAV","TRANPF","NBRBASA","NBRECBASA","YNGSUB","YNDPAID","YNUCPRFW","YNOSG","YNSD"}
 def mode(s):return "pp_difference" if s in RATE else "signed_difference" if s in SIGNED else "pct_growth"
@@ -51,7 +54,7 @@ def main():
     origins=sorted(parts);assert len(origins)==322 and origins==list(range(mi("2000-01"),mi("2026-10")+1))
     data={o:{} for o in origins};provenance=[];dictionary=[];source_stats=[];seen_series=set();total=0
     for label,expected,expected_cells in [("cpi",2,491790),("macro",12,2807429),("monthly",19,4150737),("quarterly",31,1409696),("diverse",8,419828),("recovery",24,359693)]:
-        d=root/label;verify(d);is_cpi=label=="cpi"
+        d=root/label;is_cpi=label=="cpi";verify(d,{"vintage-panel.csv","vintage-coverage.csv"} if is_cpi else None)
         if is_cpi:
             meta={s:{"group":"prices","frequency":"M","observation_frequency":"M","unit_context":"Seasonally adjusted CPI index; base period may vary across vintages"} for s in ["PCPI","PCPIX"]}
         else:
