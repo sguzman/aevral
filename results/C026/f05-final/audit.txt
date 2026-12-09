@@ -1,0 +1,1 @@
+PASS 414500 matched targets; 623820 NOAA rows; 1247640 corrected predictions replayed; 177 paired intervals; zero fits
