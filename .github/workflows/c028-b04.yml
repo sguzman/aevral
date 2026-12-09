@@ -1,0 +1,48 @@
+name: C028 B04 matched development tournament
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c028-b04.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  tournament:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact verified development experiment artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p derived results/C028/b04
+          for b in b01 b02 b03a b03b; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "results/C028/$b/artifact.csv")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > evidence.zip
+            test "$(stat -c%s evidence.zip)" = "$bytes"
+            echo "$digest  evidence.zip" | sha256sum -c -
+            if [[ "$b" == b01 ]]; then unzip -q evidence.zip -d derived; else mkdir "derived/$b"; unzip -q evidence.zip -d "derived/$b"; fi
+            (cd "derived/$b" && sha256sum -c EVIDENCE.sha256)
+            cmp "derived/$b/EVIDENCE.sha256" "results/C028/$b/derived.sha256"
+          done
+          (cd results/C027/s04 && sha256sum -c EVIDENCE.sha256)
+      - name: Reproduce exact frozen selection and complete statistical leaderboard
+        run: |
+          set -euo pipefail
+          out=results/C028/b04
+          python3 scripts/c028-development-tournament.py results/C027/s04/monthly-cohort.csv derived/b01 derived/b02 derived/b03a derived/b03b "$out" | tee "$out/run.log"
+          cmp "$out/selection.csv" results/C028/b04-local/selection.csv
+          echo "1d0914e70b35ad3d0c50ac82ff0140ae1312003e6225d875eb1f2e77bd91ddaf  $out/selection.csv" | sha256sum -c -
+          (cd "$out" && sha256sum *.csv summary.json run.log > EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Persist exact matched classical tournament and reproduce frozen local selection"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
