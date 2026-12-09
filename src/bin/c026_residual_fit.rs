@@ -19,7 +19,8 @@ fn run()->Result<(),String>{
   let p=v[5].parse::<f64>().map_err(|e|e.to_string())?;let last=v[6].parse::<f64>().map_err(|e|e.to_string())?;let y=v[7].parse::<f64>().map_err(|e|e.to_string())?;
   let (lo,hi)=match v[2]{"train"=>(start,cutoff),"dev"=>(cutoff,end),_=>return Err("assessment or invalid partition".into())};
   if o+60<lo||o+1440>=hi||o%60!=0||!(1..=24).contains(&h)||[p,last,y].iter().any(|x|!x.is_finite()){return Err("invalid row".into())}
-  let g=groups.get_mut(&(v[0],v[1])).ok_or("unknown recipe")?;
+  let &(track,model,_)=recipes.iter().find(|&&(t,m,_)|t==v[0]&&m==v[1]).ok_or("unknown recipe")?;
+  let g=groups.get_mut(&(track,model)).ok_or("missing recipe group")?;
   let rows=if v[2]=="train"{&mut g.train}else{&mut g.dev};
   if rows.last().is_some_and(|r|(r.origin,r.horizon)>=(o,h)){return Err("duplicate or unordered target".into())}
   rows.push(Row{origin:o,horizon:h,forecast:p,last,target:y});
