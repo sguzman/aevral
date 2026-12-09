@@ -1,0 +1,1089 @@
+{
+  "requests": 62,
+  "recorded_body_bytes": 7864697,
+  "series": [
+    {
+      "series": "ROUTPUT",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/routput"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/routput",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ROUTPUTQvQd.xlsx?sc_lang=en&hash=34FA1C6BF0007996E1885C8C32E3BEF9"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/routputMvQd.xlsx?sc_lang=en&hash=B3AD0AED9E268AA077E8D9B8AAF2AC83"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (ROUTPUT) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (ROUTPUT) Data Files - Real-Time Data Set (ROUTPUT) Real GNP/GDP (ROUTPUT) 27 Nov \u201926 Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real GNP/GDP (24 KB, 5 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ROUTPUTQvQd.xlsx?sc_lang=en&hash=34FA1C6BF0007996E1885C8C32E3BEF9",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "ROUTPUT",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "NOUTPUT",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/noutput"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/noutput",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/NOUTPUTQvQd.xlsx?sc_lang=en&hash=743C0789A7AA0E19F757021DDFF76963"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/noutputMvQd.xlsx?sc_lang=en&hash=9A20CEF072FD750998CD62A38E6A8232"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (NOUTPUT) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (NOUTPUT) Data Files - Real-Time Data Set (NOUTPUT) Nominal GNP/GDP (NOUTPUT) 27 Nov \u201926 Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (197 KB, 29 pages) Specific notes on data collected for nominal GNP/GDP (60 KB, 2 pages) Notes on first-, second-, and third-release values (105 KB, 10 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/NOUTPUTQvQd.xlsx?sc_lang=en&hash=743C0789A7AA0E19F757021DDFF76963",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "NOUTPUT",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RINVBF",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rinvbf"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rinvbf",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rinvbfQvQd.xlsx?sc_lang=en&hash=F643A6F2D49BB3F6A983B5CE6F35A192"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RINVBF) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RINVBF) Data Files - Real-Time Data Set (RINVBF) Real Gross Private Domestic Investment: Nonresidential (RINVBF) 27 Nov \u201926 Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintases 1965:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real gross private domestic investment: nonresidential (PDF, 18 KB, 4 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rinvbfQvQd.xlsx?sc_lang=en&hash=F643A6F2D49BB3F6A983B5CE6F35A192",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "rinvbf",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RINVRESID",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rinvresid"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rinvresid",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rinvresidQvQd.xlsx?sc_lang=en&hash=029717D59E9D9994C33C5098A3D5A64F"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rinvresidMvQd.xlsx?sc_lang=en&hash=B56BB94329F707BD7BAD7FE009DA0A34"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RINVRESID) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RINVRESID) Data Files - Real-Time Data Set (RINVRESID) Real Gross Private Domestic Investment: Residential (RINVRESID) 27 Nov \u201926 Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real gross private domestic investment: residential (18 KB, 4 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rinvresidQvQd.xlsx?sc_lang=en&hash=029717D59E9D9994C33C5098A3D5A64F",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "rinvresid",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RINVCHI",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rinvchi"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rinvchi",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rinvchiQvQd.xlsx?sc_lang=en&hash=6601522D10A483DF500F6851F99F0C3B"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RINVCHI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RINVCHI) Data Files - Real-Time Data Set (RINVCHI) Real Gross Private Domestic Investment: Change in Private Inventories (RINVCHI) 27 Nov \u201926 Billions of real dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present Monthly Vintages Vintage 1965:M11 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real gross private domestic investment: change in private inventories (17 KB, 4 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rinvchiQvQd.xlsx?sc_lang=en&hash=6601522D10A483DF500F6851F99F0C3B",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "rinvchi",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RNX",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rnx"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rnx",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RNXQvQd.xlsx?sc_lang=en&hash=7A703A9ED2523C67FCD3ABFCEFFB8162"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rnxMvQd.xlsx?sc_lang=en&hash=DDBEE081469EF1638FF12B3C340D40A3"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RNX) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RNX) Data Files - Real-Time Data Set (RNX) Real Net Exports of Goods and Services (RNX) 27 Nov \u201926 Billions of real dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present Monthly Vintages Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real net exports of goods and services (20 KB, 5 page) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RNXQvQd.xlsx?sc_lang=en&hash=7A703A9ED2523C67FCD3ABFCEFFB8162",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "RNX",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "REX",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rex"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rex",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/REXQvQd.xlsx?sc_lang=en&hash=4857CA69EEAFC6ED83A3C56804548021"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rexMvQd.xlsx?sc_lang=en&hash=23582F3942054AE93F4D0BEA16DBFDCA"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (REX) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (REX) Data Files - Real-Time Data Set (REX) Real Exports of Goods and Services (REX) 27 Nov \u201926 Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real exports of goods and services (37 KB, 4 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/REXQvQd.xlsx?sc_lang=en&hash=4857CA69EEAFC6ED83A3C56804548021",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "REX",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RIMP",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rimp"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rimp",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RIMPQvQd.xlsx?sc_lang=en&hash=682CE71F35C13A0ADB3206143D4E106B"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rimpMvQd.xlsx?sc_lang=en&hash=8B451B178822B9D863FC774C2880FAA6"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RIMP) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RIMP) Data Files - Real-Time Data Set (RIMP) Real Imports of Goods and Services (RIMP) 27 Nov \u201926 Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real imports of goods and services (31 KB, 4 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RIMPQvQd.xlsx?sc_lang=en&hash=682CE71F35C13A0ADB3206143D4E106B",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "RIMP",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RG",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rg"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rg",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RGQvQd.xlsx?sc_lang=en&hash=7DF339C50B341F5ECE075E9A4A75E72A"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rgMvQd.xlsx?sc_lang=en&hash=CA8C7FA6478CFC657056EC69DD2351C3"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RG) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RG) Data Files - Real-Time Data Set (RG) Real Government Consumption & Gross Investment: Total (RG) 27 Nov \u201926 Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real government consumption & gross investment: total (52 KB, 4 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RGQvQd.xlsx?sc_lang=en&hash=7DF339C50B341F5ECE075E9A4A75E72A",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "RG",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RGF",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rgf"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rgf",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RGFQvQd.xlsx?sc_lang=en&hash=DDC4C3949F82B0163C9DB506E0007845"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rgfMvQd.xlsx?sc_lang=en&hash=319544889DA285D6475B3B9B674F0925"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RGF) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RGF) Data Files - Real-Time Data Set (RGF) Real Government Consumption & Gross Investment: Federal (RGF) 27 Nov \u201926 Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real government consumption & gross investment: federal (PDF, 15 KB, 5 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RGFQvQd.xlsx?sc_lang=en&hash=DDC4C3949F82B0163C9DB506E0007845",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "RGF",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RGSL",
+      "group": "activity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rgsl"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rgsl",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RGSLQvQd.xlsx?sc_lang=en&hash=D12318ABBF20348C1806FD069117CE97"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rgslMvQd.xlsx?sc_lang=en&hash=C8C86A57F405C9CBE6AD12637934EB9A"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RGSL) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RGSL) Data Files - Real-Time Data Set (RGSL) Real Government Consumption & Gross Investment: State and Local (RGSL) 27 Nov \u201926 Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to present Monthly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for real government consumption & gross investment: state and local (25 KB, 5 pages) Notes on first-, second-, and third-release values (105 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/RGSLQvQd.xlsx?sc_lang=en&hash=D12318ABBF20348C1806FD069117CE97",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "RGSL",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "WSD",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/wsd"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/wsd",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/wsdQvQd.xlsx?sc_lang=en&hash=D28DE9B48C583457CE688E9F2BD0012C"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (WSD) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (WSD) Data Files - Real-Time Data Set (WSD) Wage and Salary Disbursements (WSD) 27 Nov \u201926 Beginning with the vintage for BEA's comprehensive revision of July 31, 2013, this is the variable that BEA calls: Wage and Salaries. Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for wage and salary disbursements (22 KB, 4 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/wsdQvQd.xlsx?sc_lang=en&hash=D28DE9B48C583457CE688E9F2BD0012C",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "wsd",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "OLI",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/oli"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/oli",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/oliQvQd.xlsx?sc_lang=en&hash=DBA9ABDBEE1E1454E7F01F85A15CFB0C"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (OLI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (OLI) Data Files - Real-Time Data Set (OLI) Other Labor Income (OLI) 27 Nov \u201926 More recently known as: Supplements to Wages and Salaries Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (56 KB, 17 pages) Specific notes on data collected for other labor income (25 KB, 3 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/oliQvQd.xlsx?sc_lang=en&hash=DBA9ABDBEE1E1454E7F01F85A15CFB0C",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "oli",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "PROPI",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/propi"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/propi",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/propiQvQd.xlsx?sc_lang=en&hash=172EAD66C5490406C89C0BCC38BB583B"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (PROPI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (PROPI) Data Files - Real-Time Data Set (PROPI) Proprietors' Income (PROPI) 27 Nov \u201926 More recently known as: Proprietors' Income with IVA and CCadj Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for proprietors' income (20 KB, 3 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/propiQvQd.xlsx?sc_lang=en&hash=172EAD66C5490406C89C0BCC38BB583B",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "propi",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RENTI",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/renti"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/renti",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rentiQvQd.xlsx?sc_lang=en&hash=A7608C84B23651A69C2119ABCBA4CE59"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RENTI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RENTI) Data Files - Real-Time Data Set (RENTI) Rental Income of Persons (RENTI) 27 Nov \u201926 More recently known as: Rental Income of Persons with CCadj Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for rental income of persons (23 KB, 3 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/rentiQvQd.xlsx?sc_lang=en&hash=A7608C84B23651A69C2119ABCBA4CE59",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "renti",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "DIV",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/div"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/div",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/divQvQd.xlsx?sc_lang=en&hash=1FF1239EEBB0C3C482026559E4315483"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (DIV) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (DIV) Data Files - Real-Time Data Set (DIV) Dividends (DIV) 27 Nov \u201926 More recently known as: Personal Dividend Income Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (56 KB, 17 pages) Specific notes on data collected for dividends (25 KB, 3 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/divQvQd.xlsx?sc_lang=en&hash=1FF1239EEBB0C3C482026559E4315483",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "div",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "PINTI",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pinti"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pinti",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pintiQvQd.xlsx?sc_lang=en&hash=00F9FF879E6E03C8E6E46A6C81A11DF5"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (PINTI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (PINTI) Data Files - Real-Time Data Set (PINTI) Personal Interest Income (PINTI) 27 Nov \u201926 Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for personal interest income (20 KB, 3 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pintiQvQd.xlsx?sc_lang=en&hash=00F9FF879E6E03C8E6E46A6C81A11DF5",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "pinti",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "TRANR",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/tranr"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/tranr",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/tranrQvQd.xlsx?sc_lang=en&hash=ED42291D4FEE2A989133F5538473971A"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (TRANR) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (TRANR) Data Files - Real-Time Data Set (TRANR) Transfer Payments (TRANR) 27 Nov \u201926 More recently known as: Transfer Payments to Persons/Personal Current Transfer Receipts Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for transfer payments (20 KB, 3 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/tranrQvQd.xlsx?sc_lang=en&hash=ED42291D4FEE2A989133F5538473971A",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "tranr",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "NPI",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/npi"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/npi",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/npiQvQd.xlsx?sc_lang=en&hash=43F440197620CAB48FFCFDB71CDBCF16"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (NPI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (NPI) Data Files - Real-Time Data Set (NPI) Nominal Personal Income (NPI) 27 Nov \u201926 Billions of dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (56 KB, 17 pages) Specific notes on data collected for nominal personal income (15 KB, 2 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/npiQvQd.xlsx?sc_lang=en&hash=43F440197620CAB48FFCFDB71CDBCF16",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "npi",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "PTAX",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ptax"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ptax",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ptaxQvQd.xlsx?sc_lang=en&hash=3CB69F0AEBD238C9E5CB53110841D435"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (PTAX) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (PTAX) Data Files - Real-Time Data Set (PTAX) Personal Tax & Nontax Payments (PTAX) 27 Nov \u201926 More recently known as: Personal Current Taxes Billions of dollars, seasonally adjusted, at annual rate. Quarterly Vintages and Quarterly Observations Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for personal tax & nontax payments (19 KB, 3 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ptaxQvQd.xlsx?sc_lang=en&hash=3CB69F0AEBD238C9E5CB53110841D435",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "ptax",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "NDPI",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ndpi"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ndpi",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ndpiQvQd.xlsx?sc_lang=en&hash=F435B87F23B1082C084D1E0D087CFC4F"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (NDPI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (NDPI) Data Files - Real-Time Data Set (NDPI) Nominal Disposable Personal Income (NDPI) 27 Nov \u201926 Billions of dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (56 KB, 17 pages) Specific notes on data collected for nominal disposable personal income (15 KB, 2 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ndpiQvQd.xlsx?sc_lang=en&hash=F435B87F23B1082C084D1E0D087CFC4F",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "ndpi",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "NPSAV",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/npsav"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/npsav",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/npsavQvQd.xlsx?sc_lang=en&hash=F3445A6FF960C254C3E7AAB76171B1C3"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (NPSAV) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (NPSAV) Data Files - Real-Time Data Set (NPSAV) Nominal Personal Saving (NPSAV) 27 Nov \u201926 Billions of dollars, seasonally adjusted. Quarterly Vintages Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (56 KB, 17 pages) Specific notes on data collected for nominal personal saving (15 KB, 2 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/npsavQvQd.xlsx?sc_lang=en&hash=F3445A6FF960C254C3E7AAB76171B1C3",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "npsav",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "RATESAV",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ratesav"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ratesav",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ratesavQvQd.xlsx?sc_lang=en&hash=99DD44D2FDC33B75A979764B3E7D4FA8"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (RATESAV) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (RATESAV) Data Files - Real-Time Data Set (RATESAV) Personal Saving Rate, Constructed (RATESAV) 27 Nov \u201926 Seasonally adjusted. Percentage points. Constructed as the ratio of nominal personal savings to nominal personal disposable income , multiplied by 100. Quarterly Vintages Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for the constructed personal saving rate (17 KB, 1 page) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ratesavQvQd.xlsx?sc_lang=en&hash=99DD44D2FDC33B75A979764B3E7D4FA8",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "ratesav",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "NCPROFAT",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ncprofat"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ncprofat",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/NCPROFATQvQd.xlsx?sc_lang=en&hash=E47B86BC338B1A18C3724057CBD00363"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ncprofatMvQd.xlsx?sc_lang=en&hash=FB231C464734E4A785A1D90698833ABE"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (NCPROFAT) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (NCPROFAT) Data Files - Real-Time Data Set (NCPROFAT) Nominal Corporate Profits After Tax Without IVA/CCAdj (NCPROFAT) 27 Nov \u201926 Billions of dollars, seasonally adjusted, after tax without inventory valuation (IVA) and capital consumption adjustments (CCAdj). Quarterly Vintages Vintages 1965:Q4 to present Monthly Vintages Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond. We thank Dean Croushore (University of Richmond) for his assistance. Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (197 KB, 29 pages) Specific notes on data collected for nominal corporate profits after tax (66 KB, 4 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/NCPROFATQvQd.xlsx?sc_lang=en&hash=E47B86BC338B1A18C3724057CBD00363",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "NCPROFAT",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "NCPROFATW",
+      "group": "income",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ncprofatw"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ncprofatw",
+      "candidate_links": [
+        [
+          "Vintages 1981:Q1 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/NCPROFATWQvQd.xlsx?sc_lang=en&hash=629C4D3DB44C5C42D46931A79443E6BA"
+        ],
+        [
+          "Vintages 1981:M1 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ncprofatwMvQd.xlsx?sc_lang=en&hash=31E047286266702D69ADBA9C1A5D96F2"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (NCPROFATW) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (NCPROFATW) Data Files - Real-Time Data Set (NCPROFATW) Nominal Corporate Profits After Tax With IVA/CCAdj (NCPROFATW) 27 Nov \u201926 Billions of dollars, seasonally adjusted, after tax with inventory valuation (IVA) and capital consumption adjustments (CCAdj). Quarterly Vintages Vintages 1981:Q1 to present Monthly Vintages Vintages 1981:M1 to present Monthly vintages have been assembled as a joint project with the University of Richmond. We thank Dean Croushore (University of Richmond) for his assistance. Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (197 KB, 29 pages) Specific notes on data collected for nominal corporate profits after tax (66 KB, 3 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1981:Q1 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/NCPROFATWQvQd.xlsx?sc_lang=en&hash=629C4D3DB44C5C42D46931A79443E6BA",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "NCPROFATW",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:GC324",
+            "rows": 325
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "P",
+      "group": "prices",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/p"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/p",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to Present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/PQvQd.xlsx?sc_lang=en&hash=FC4C41BE96FDB3474C4A94C9DDFE9A2E"
+        ],
+        [
+          "Vintages 1965:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pMvQd.xlsx?sc_lang=en&hash=A9B06A9E6E7E92CA131A04BD5AE6856D"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (P) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (P) Data Files - Real-Time Data Set (P) Price Index for GNP/GDP (P) 27 Nov \u201926 Quarterly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:Q4 to Present Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1965:M11 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (197 KB, 29 pages) Specific notes on data collected for price index for GNP/GDP (63 KB, 3 pages) Notes on first-, second-, and third-release values (105 KB, 10 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to Present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/PQvQd.xlsx?sc_lang=en&hash=FC4C41BE96FDB3474C4A94C9DDFE9A2E",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "P",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "PCON",
+      "group": "prices",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pcon"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pcon",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pconQvQd.xlsx?sc_lang=en&hash=846BC4E9E2C9986E7A1A5268440E0F82"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (PCON) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (PCON) Data Files - Real-Time Data Set (PCON) Price Index for Personal Consumption Expenditures, Constructed (PCON) 27 Nov \u201926 Seasonally adjusted. Constructed as the ratio of nominal PCE to real PCE, multiplied by 100. Quarterly Vintages Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (56 KB, 17 pages) Specific notes on data collected for the constructed price index for personal consumption expenditures (12 KB, 1 page) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pconQvQd.xlsx?sc_lang=en&hash=846BC4E9E2C9986E7A1A5268440E0F82",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "pcon",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "PCONX",
+      "group": "prices",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pconx"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pconx",
+      "candidate_links": [
+        [
+          "Vintages 1996:Q1 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/PCONXQvQd.xlsx?sc_lang=en&hash=934D59429D1F6443116AB755080F2B11"
+        ],
+        [
+          "Vintages 1996:M2 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pconxMvQd.xlsx?sc_lang=en&hash=479FAFAFB059423E1688E76CFAD95FBC"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (PCONX) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (PCONX) Data Files - Real-Time Data Set (PCONX) Core Price Index for Personal Consumption Expenditures (PCONX) 27 Nov \u201926 Quarterly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1996:Q1 to present Monthly Vintages (Index level, seasonally adjusted. Base period varies across vintages.) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1996:M2 to present Monthly vintages have been assembled as a joint project with the University of Richmond and the Bureau of Economic Analysis. We thank Dean Croushore (University of Richmond) and Nicole Belanger, Bruce Grimm, Richard Kane, and Rosemary Marcuss (BEA) for their help on this project. First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for core price index for personal consumption expenditures (16 KB, 2 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1996:Q1 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/PCONXQvQd.xlsx?sc_lang=en&hash=934D59429D1F6443116AB755080F2B11",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "PCONX",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:DU320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "PIMP",
+      "group": "prices",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pimp"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pimp",
+      "candidate_links": [
+        [
+          "Vintages 1965:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pimpQvQd.xlsx?sc_lang=en&hash=22A3EBEA13A6CDA971A8583408034C6F"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (PIMP) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (PIMP) Data Files - Real-Time Data Set (PIMP) Price Index for Imports of Goods and Services (PIMP) 27 Nov \u201926 Index level, seasonally adjusted. Base period varies across vintages. Quarterly Vintages Vintages 1965:Q4 to present Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. General notes (119 KB, 52 pages) Specific notes on data collected for price index for imports of goods and services (15 KB, 2 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1965:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pimpQvQd.xlsx?sc_lang=en&hash=22A3EBEA13A6CDA971A8583408034C6F",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "pimp",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:IL320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "OPH",
+      "group": "productivity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/oph"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/oph",
+      "candidate_links": [
+        [
+          "Vintages 1998:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/OPHQvQd.xlsx?sc_lang=en&hash=9DA19B430EBEB3DF82AF8306F2AD6703"
+        ],
+        [
+          "Vintages 1998:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ophMvQd.xlsx?sc_lang=en&hash=CC76472C8E2F978B33D73944321B0CFF"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (OPH) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (OPH) Data Files - Real-Time Data Set (OPH) Output Per Hour: Business Sector (OPH) 27 Nov \u201926 Quarterly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1998:Q4 to present Monthly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1998:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. Specific notes on data collected for output per hour: business sector (13 KB, 1 page) Notes on first-, second-, and third-release values (105 KB, 10 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1998:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/OPHQvQd.xlsx?sc_lang=en&hash=9DA19B430EBEB3DF82AF8306F2AD6703",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "OPH",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:DJ320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "ULC",
+      "group": "productivity",
+      "catalog_pages": [
+        "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ulc"
+      ],
+      "page": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ulc",
+      "candidate_links": [
+        [
+          "Vintages 1998:Q4 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ULCQvQd.xlsx?sc_lang=en&hash=A3804A311235AD0E047BCF55F9CBE33B"
+        ],
+        [
+          "Vintages 1998:M11 to present",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ulcMvQd.xlsx?sc_lang=en&hash=6800A87883B00219A8D216FB7AD6EF7B"
+        ]
+      ],
+      "page_context": "Data Files - Real-Time Data Set (ULC) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .article-body h3.regional-charts-data-cards-footer-title { color: #00025b; font-size: 1.5rem; line-height: 1.875rem; margin-bottom: 6px; font-family: TiemposHeadline-Medium; } @media (min-width: 1236px) { .article-body > .regional-charts-data-cards .card-data, .regional-charts-data-cards .card-data:nth-child(2n), .regional-charts-data-cards .card-data:nth-child(odd) { margin: 0; width: calc(50% - 5px); } } .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Real-Time Data Research Data Files - Real-Time Data Set (ULC) Data Files - Real-Time Data Set (ULC) Unit Labor Costs: Business Sector (ULC) 27 Nov \u201926 Quarterly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1998:Q4 to present Monthly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. Vintages 1998:M11 to present First-, Second-, and Third-Release Values (Units indicated in the file) For each observation, we report the appropriate values from each vintage that correspond with the statistical agency's first-, second-, and third-release values for that observation. (We also report the values as they appear in the most recent vintage available when we ran our programs.) All available observations Documentation Please review the documentation for information on our data collection methods, data sources, and any specific information on this variable. Specific notes on data collected for unit labor costs: business sector (17 KB, 2 pages) Notes on first-, second-, and third-release values (102 KB, 11 pages) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia new SimpleLightbox({elements: '.glightbox'});",
+      "selected_label": "Vintages 1998:Q4 to present",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/ULCQvQd.xlsx?sc_lang=en&hash=A3804A311235AD0E047BCF55F9CBE33B",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "ULC",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:DJ320",
+            "rows": 321
+          }
+        }
+      },
+      "status": "usable"
+    }
+  ]
+}
