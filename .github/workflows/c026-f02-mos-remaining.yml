@@ -1,0 +1,69 @@
+name: C026 F02 remaining dense station corpus
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f02-mos-remaining.yml']
+permissions:
+  contents: read
+jobs:
+  dense:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify monthly pilot evidence
+        run: |
+          set -euo pipefail
+          (cd results/C026/f01-mos && sha256sum -c EVIDENCE.sha256)
+      - name: Read frozen station shard under hard ingress cap
+        run: |
+          set -euo pipefail
+          out=$(printf "results/C026/f02-mos/shard-%02d" "$SHARD")
+          mkdir -p "$out"
+          chain=C026_MOS
+          cleanup() {
+            sudo iptables -w -nvxL "$chain" > "$out/ingress.txt" || true
+            sudo iptables -w -D INPUT ! -i lo -j "$chain" || true
+            sudo iptables -w -F "$chain" || true
+            sudo iptables -w -X "$chain" || true
+            sudo ip6tables -w -D INPUT ! -i lo -j DROP || true
+          }
+          trap cleanup EXIT
+          sudo iptables -w -N "$chain"
+          sudo iptables -w -A "$chain" -m quota --quota 20971520 -j ACCEPT
+          sudo iptables -w -A "$chain" -j DROP
+          sudo ip6tables -w -I INPUT 1 ! -i lo -j DROP
+          sudo iptables -w -I INPUT 1 ! -i lo -j "$chain"
+          sudo iptables -w -C INPUT ! -i lo -j "$chain"
+          sudo ip6tables -w -C INPUT ! -i lo -j DROP
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          set +e
+          (ulimit -v 2097152; timeout --kill-after=5s 600s /usr/bin/time -v -o "$out/resources.txt" python scripts/c026-mos-corpus.py) > "$out/pilot.log" 2>&1
+          status=$?
+          set -e
+          cleanup
+          trap - EXIT
+          printf 'exit_status=%s\nquota_bytes=20971520\nfits=0\n' "$status" > "$out/status.txt"
+          cat "$out/pilot.log" "$out/ingress.txt" "$out/status.txt"
+          (cd "$out" && find . -maxdepth 1 -type f ! -name EVIDENCE.sha256 -printf '%f\n' | sort | xargs sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          test "$status" -eq 0
+          months=$(awk -F, -v s="$SHARD" '$3==s {n++} END {print n+0}' campaigns/026-noaa-forecast/F02-mos-months.csv)
+          test "$months" -ge 1 && test "$months" -le 2
+          test "$(wc -l < "$out/coverage.csv")" -eq "$((4*months+1))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c026-mos-shard-${{ matrix.shard }}
+          path: results/C026/f02-mos/shard-${{ matrix.shard < 10 && format('0{0}', matrix.shard) || matrix.shard }}/
+          if-no-files-found: error
+          retention-days: 90
