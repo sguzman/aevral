@@ -1,0 +1,58 @@
+{
+  "requests": 4,
+  "received_body_bytes": 224044,
+  "sources": [
+    {
+      "id": "fred_md_2026_01",
+      "kind": "csv",
+      "source_url": "https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/monthly/2026-01-md.csv",
+      "status": "transport_failure",
+      "error": "The read operation timed out"
+    },
+    {
+      "id": "bls_index",
+      "kind": "html",
+      "source_url": "https://www.bls.gov/bls/news-release/cpi.htm",
+      "status": "http_403",
+      "request": 2
+    },
+    {
+      "id": "bls_2023_12",
+      "kind": "html",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_01112024.htm",
+      "status": "skipped_host_blocked"
+    },
+    {
+      "id": "bls_2024_01",
+      "kind": "html",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_02132024.htm",
+      "status": "skipped_host_blocked"
+    },
+    {
+      "id": "philly_cpi",
+      "kind": "html",
+      "source_url": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/cpi",
+      "status": "usable",
+      "inspection": {
+        "text_chars": 3457,
+        "excerpt": "Data Files - Real-Time Data Set (CPI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&",
+        "has_cpi": true,
+        "has_nowcast": false
+      },
+      "request": 3
+    },
+    {
+      "id": "cleveland_nowcast",
+      "kind": "html",
+      "source_url": "https://www.clevelandfed.org/our-research/indicators-and-data/inflation-nowcasting",
+      "status": "usable",
+      "inspection": {
+        "text_chars": 49458,
+        "excerpt": "Inflation Nowcasting { \"@context\": \"https://schema.org\", \"@type\": \"BreadcrumbList\", \"itemListElement\": [ { \"@type\": \"ListItem\", \"position\": 1, \"name\": \"Indicators and Data\", \"item\": \"https://www.clevelandfed.org/our-research/indicators-and-",
+        "has_cpi": true,
+        "has_nowcast": true
+      },
+      "request": 4
+    }
+  ]
+}

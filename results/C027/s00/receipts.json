@@ -1,0 +1,56 @@
+[
+  {
+    "id": "fred_md_2026_01",
+    "request": 1,
+    "url": "https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/monthly/2026-01-md.csv",
+    "requested_utc": "2026-12-09T15:17:57.218813+00:00",
+    "outcome": "transport_failure",
+    "error": "The read operation timed out",
+    "retrieved_utc": "2026-12-09T15:18:57.320268+00:00"
+  },
+  {
+    "id": "bls_index",
+    "request": 2,
+    "url": "https://www.bls.gov/bls/news-release/cpi.htm",
+    "requested_utc": "2026-12-09T15:18:57.320441+00:00",
+    "http_status": 403,
+    "content_type": "text/html",
+    "response_date": "Wed, 09 Dec 2026 15:18:57 GMT",
+    "location": "",
+    "body_bytes": 1325,
+    "sha256": "dc897a41766430f4b9ac52509ff1d2f46938bd61a5f36229fe2d9e82610a2e5c",
+    "file": "raw/bls_index-2.body",
+    "retrieved_utc": "2026-12-09T15:18:57.560692+00:00",
+    "outcome": "http_403"
+  },
+  {
+    "id": "philly_cpi",
+    "request": 3,
+    "url": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/cpi",
+    "requested_utc": "2026-12-09T15:18:59.320533+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "response_date": "Wed, 09 Dec 2026 15:18:59 GMT",
+    "location": "",
+    "body_bytes": 23844,
+    "sha256": "7c1e8901612e71c6ab5321745a3a0e98aecad17cb16a51ef916f0c2f9366780f",
+    "file": "raw/philly_cpi-3.body",
+    "retrieved_utc": "2026-12-09T15:18:59.850302+00:00",
+    "outcome": "usable"
+  },
+  {
+    "id": "cleveland_nowcast",
+    "request": 4,
+    "url": "https://www.clevelandfed.org/our-research/indicators-and-data/inflation-nowcasting",
+    "requested_utc": "2026-12-09T15:19:01.320622+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "response_date": "Wed, 09 Dec 2026 15:19:02 GMT",
+    "location": "",
+    "body_bytes": 198875,
+    "sha256": "01a4f3a6e92653d32f4e2009e56ecb9c0fcbdbee9b416995230705f045062996",
+    "file": "raw/cleveland_nowcast-4.body",
+    "retrieved_utc": "2026-12-09T15:19:02.121107+00:00",
+    "outcome": "usable"
+  }
+]
