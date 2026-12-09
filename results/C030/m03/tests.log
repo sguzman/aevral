@@ -1,0 +1,15 @@
+
+running 10 tests
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test robust_pls::tests::huber_guards ... ok
+test robust_pls::tests::pls_degenerate ... ok
+test robust_pls::tests::huber_dual ... ok
+test robust_pls::tests::huber_outlier ... ok
+test robust_pls::tests::huber_location ... ok
+test robust_pls::tests::pls_rank_two ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
