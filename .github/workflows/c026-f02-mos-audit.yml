@@ -1,0 +1,53 @@
+name: C026 F02 complete station corpus offline audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f02-mos-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact registered artifacts
+        run: |
+          set -euo pipefail
+          while IFS=, read -r shard id digest bytes expiry; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > mos.zip
+            test "$(stat -c%s mos.zip)" = "$bytes"
+            echo "$digest  mos.zip" | sha256sum -c -
+            mkdir mos-temp
+            unzip -q mos.zip -d mos-temp
+            expected=$(printf "shard-%02d" "$shard")
+            coverage=$(find mos-temp -path "*/$expected/coverage.csv")
+            if [ -z "$coverage" ] && [ -f mos-temp/coverage.csv ]; then coverage=mos-temp/coverage.csv; fi
+            test -n "$coverage"
+            test "$(printf '%s\n' "$coverage" | wc -l)" -eq 1
+            src=$(dirname "$coverage")
+            (cd "$src" && sha256sum -c EVIDENCE.sha256)
+            dst="results/C026/f02-mos/$expected"
+            test ! -e "$dst"
+            mv "$src" "$dst"
+            rm -rf mos-temp mos.zip
+          done < <(tail -n+2 results/C026/f02-mos-artifacts.csv)
+          (cd results/C026/f01-mos && sha256sum -c EVIDENCE.sha256)
+          (cd results/C026/f02-mos/shard-00 && sha256sum -c EVIDENCE.sha256)
+      - name: Independently validate every normalized value and coverage
+        run: |
+          set -euo pipefail
+          python3 scripts/c026-mos-audit.py
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C026/f02-mos results/C026/f02-mos-audit.csv results/C026/f02-mos-leads.csv results/C026/f02-mos-audit-summary.json
+          git commit -m "Preserve independently verified complete station forecast corpus"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
