@@ -1,0 +1,66 @@
+{
+  "requests": 4,
+  "recorded_body_bytes": 79247,
+  "series": [
+    {
+      "series": "CPI",
+      "group": "headline",
+      "page": "https://www.philadelphiafed.org/surveys-and-data/cpi-spf",
+      "candidate_links": [
+        [
+          "Median Responses",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Median_CPI_Level.xlsx?sc_lang=en&hash=33EB44A05F94755784AAA8D7E71AD1DB"
+        ]
+      ],
+      "page_context": "Data Files - Survey of Professional Forecasters (CPI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Survey of Professional Forecasters Data Files - Survey of Professional Forecasters (CPI) Data Files - Survey of Professional Forecasters (CPI) CPI Inflation Rate (CPI) 16 Nov \u201926 Annualized percentage points. Seasonally adjusted. Based on quarterly average index level. Individual Responses Mean Responses Median Responses Measures of Cross-Sectional Forecast Dispersion Documentation Forecast Evaluation Tools Real-time data for this variable SPF forecast error statistics (PDF version) SPF forecast error statistics (TXT version) Data for error statistics (projections and realizations) Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia",
+      "selected_label": "Median Responses",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Median_CPI_Level.xlsx?sc_lang=en&hash=33EB44A05F94755784AAA8D7E71AD1DB",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "Median_Level",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:K234",
+            "rows": 235
+          }
+        }
+      },
+      "status": "usable"
+    },
+    {
+      "series": "CORECPI",
+      "group": "core",
+      "page": "https://www.philadelphiafed.org/surveys-and-data/corecpi",
+      "candidate_links": [
+        [
+          "Median Responses",
+          "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Median_CORECPI_Level.xlsx?sc_lang=en&hash=62D40007994C18991419F9F1B06923E4"
+        ]
+      ],
+      "page_context": "Data Files - Survey of Professional Forecasters (CORECPI) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-KS5HGCQ'); .data-release-archive-filter-result ul li a[href$=xlsx]:after { content: \"\"; width: 19px; height: 19px; vertical-align: middle; margin-left: 1px; margin-top: -4px; display: inline-block; background-size: contain; background-repeat: no-repeat; background-image: url(/assets/images/svg/icon-utility/xlsx.svg); } Federal Reserve Bank of Philadelphia skip to main content skip to footer Search Expand Menu About Us Our People Education Banking Careers Calendar of Events The Economy Expand Sub-Topics Monetary Policy Banking & Financial Markets Macroeconomics Regional Economics Consumer Finance Expand Sub-Topics Payment Systems Consumer Credit Education Finance Mortgage Markets Community Development Expand Sub-Topics Inclusive Growth Credit & Capital Housing & Neighborhoods Workforce & Economic Development SURVEYS & DATA Expand Sub-Topics REAL-TIME DATA RESEARCH Regional Economic Analysis CONSUMER FINANCE DATA COMMUNITY DEVELOPMENT DATA Search FRBP.extend( 'components', { id: '{1AB82ADB-523D-409F-9382-0FD7B6C870D4}', name: 'global-nav', element: document.querySelector( '[data-id=\"{1AB82ADB-523D-409F-9382-0FD7B6C870D4}\"]' ), options: { searchPagePath: '/search-results', //url to search page (everything but the domain) showSearchOverlay: true, endpoint: '/api/suggest' }, attributes: {\"suggestedSearch\":[{\"title\":\"Manufacturing Business Outlook Survey\",\"url\":\"/search-results?searchQuery=Manufacturing Business Outlook Survey\"},{\"title\":\"Housing Improvement\",\"url\":\"/search-results?searchQuery=Housing Improvement\"},{\"title\":\"Workforce Development\",\"url\":\"/search-results?searchQuery=Workforce Development\"},{\"title\":\"Economic Research\",\"url\":\"/search-results?searchQuery=Economic Research\"}]} } ); Federal Reserve Bank of Philadelphia Surveys & Data Survey of Professional Forecasters Data Files - Survey of Professional Forecasters (CORECPI) Data Files - Survey of Professional Forecasters (CORECPI) Core CPI Inflation Rate (CORECPI) 16 Nov \u201926 Annualized percentage points. Seasonally adjusted. Based on quarterly average index level. Individual Responses Mean Responses Median Responses Measures of Cross-Sectional Forecast Dispersion Documentation Share Contact Us Ten Independence Mall Philadelphia, PA 19106 (215) 574-6000 Privacy Notice Newsroom Subscribe Contact Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia",
+      "selected_label": "Median Responses",
+      "selected_url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Median_CORECPI_Level.xlsx?sc_lang=en&hash=62D40007994C18991419F9F1B06923E4",
+      "inspection": {
+        "format": "xlsx",
+        "sheets": [
+          {
+            "name": "Median_Level",
+            "id": "1"
+          }
+        ],
+        "dimensions": {
+          "xl/worksheets/sheet1.xml": {
+            "dimension": "A1:K234",
+            "rows": 235
+          }
+        }
+      },
+      "status": "usable"
+    }
+  ]
+}
