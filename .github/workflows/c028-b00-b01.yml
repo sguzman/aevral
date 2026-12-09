@@ -1,0 +1,73 @@
+name: C028 B00 B01 audited inflation reference forecasts
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c028-b00-b01.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  references:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact locked evidence and source cohort
+        run: |
+          set -euo pipefail
+          src=results/C027/s01
+          IFS=, read -r id digest bytes expiry < <(tail -n1 "$src/reconciliation-artifact.csv")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > evidence.zip
+          test "$(stat -c%s evidence.zip)" = "$bytes"
+          echo "$digest  evidence.zip" | sha256sum -c -
+          mkdir evidence
+          unzip -q evidence.zip -d evidence
+          (cd evidence && sha256sum -c EVIDENCE.sha256)
+          cmp evidence/EVIDENCE.sha256 "$src/reconciliation.sha256"
+          (cd results/C027/s04 && sha256sum -c EVIDENCE.sha256)
+          cmp results/C027/s04/monthly-cohort.csv results/C027/s04-local/monthly-cohort.csv
+          test -f campaigns/027-inflation-vintages/FINAL.md
+      - name: Test Rust primitives, ingest and independently replay every feature
+        run: |
+          set -euo pipefail
+          mkdir -p results/C028/b00 results/C028/b01 derived/b00 derived/b01
+          cargo test --locked --bin c028_ingest --test inflation_classical | tee results/C028/b00/tests.log
+          cargo run --locked --release --bin c028_ingest -- evidence results/C027/s04/monthly-cohort.csv derived/b00 | tee results/C028/b00/ingest.log
+          python3 scripts/c028-audit-ingest.py evidence results/C027/s04 derived/b00 | tee results/C028/b00/audit.log
+          grep -q '^PASS independent B00 audit:' results/C028/b00/audit.log
+          (cd derived/b00 && sha256sum *.csv > EVIDENCE.sha256)
+          cp derived/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+      - name: Run twelve deterministic recipes on development origins only
+        run: |
+          set -euo pipefail
+          grep -q '^PASS independent B00 audit:' results/C028/b00/audit.log
+          (cd derived/b00 && sha256sum -c EVIDENCE.sha256)
+          cargo run --locked --release --bin c028_references -- derived/b00/preassessment.csv derived/b01 | tee results/C028/b01/run.log
+          (cd derived/b01 && sha256sum *.csv > EVIDENCE.sha256)
+          cp derived/b01/development-metrics.csv results/C028/b01/
+          cp derived/b01/EVIDENCE.sha256 results/C028/b01/derived.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c028-b00-b01-derived
+          path: derived/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist audit and development summaries
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d results/C028 || exit 0
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C028/b00 results/C028/b01
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C028 audited ingestion and development-only baseline metrics"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
