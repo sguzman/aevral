@@ -1,0 +1,53 @@
+name: C026 F04 independent correction replay
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c026-f04-replay.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and verify frozen evidence
+        run: |
+          set -euo pipefail
+          restore() {
+            local id="$1" digest="$2" bytes="$3" dest="$4"
+            mkdir -p "$dest"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > artifact.zip
+            test "$(stat -c%s artifact.zip)" = "$bytes"
+            echo "$digest  artifact.zip" | sha256sum -c -
+            unzip -q artifact.zip -d "$dest"
+            (cd "$dest" && sha256sum -c EVIDENCE.sha256)
+            rm artifact.zip
+          }
+          while IFS=, read -r site id digest bytes expiry; do
+            restore "$id" "$digest" "$bytes" "restored/controls/$site"
+          done < <(tail -n+2 results/C026/f03-controls-artifacts.csv)
+          IFS=, read -r run id digest < <(tail -n1 results/C026/f03-dev/artifact.csv)
+          restore "$id" "$digest" 23230347 restored/f03
+          while IFS=, read -r site id digest bytes expiry; do
+            restore "$id" "$digest" "$bytes" "restored/f04/$site"
+          done < <(tail -n+2 results/C026/f04-dev/artifacts.csv)
+          (cd results/C026/f02-cohort && sha256sum -c EVIDENCE.sha256)
+          cmp restored/f03/EVIDENCE.sha256 results/C026/f03-dev/EVIDENCE.sha256
+      - name: Independently replay all frozen corrections without training
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; timeout 600s python3 scripts/c026-f04-replay.py restored) | tee results/C026/f04-dev/independent-audit.txt
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C026/f04-dev/independent-audit.txt
+          git commit -m "Preserve independent F04 frozen correction replay"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
