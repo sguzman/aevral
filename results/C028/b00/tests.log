@@ -1,0 +1,17 @@
+
+running 3 tests
+test tests::chronological_boundaries ... ok
+test tests::label_maturity ... ok
+test tests::same_vintage_and_calendar_gap ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test classical::tests::calendar_alignment_and_drift ... ok
+test classical::tests::constant_series ... ok
+test classical::tests::missing_slots_no_backfill ... ok
+test classical::tests::reject_invalid ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

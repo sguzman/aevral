@@ -1,0 +1,2 @@
+PASS independent S04 audit: 3118 unique keys; coverage, exclusions, UTC and maturity counts exact
+PASS independent B00 audit: 3026 rows; 92 immature gap rows withheld; all 36 lag slots independently replayed; assessment outcomes absent
