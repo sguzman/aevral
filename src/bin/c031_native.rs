@@ -82,7 +82,6 @@ fn main(){
  }
  }
  }
- }
  for (recipe,m) in pooled{if m.folds==3{assert_eq!(m.n,84);m.write(&mut metrics,&t,h,"ALL",&recipe);nm+=1;}}
  }
  assert_eq!(attempts,120);if passed==120{assert_eq!(np,3360);assert_eq!(nm,160);}
