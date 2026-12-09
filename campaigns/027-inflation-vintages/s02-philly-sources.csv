@@ -1,0 +1,13 @@
+series,group,page
+EMPLOY,labor,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/employ
+IPT,production,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ipt
+HSTARTS,housing,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/hstarts
+M1,money,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/m1
+M2,money,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/m2
+RCONM,consumption,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rconm
+RCONDM,consumption,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rcondm
+RCONNDM,consumption,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rconndm
+RCONSM,consumption,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/rconsm
+PCONGM,prices,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pcongm
+PCONSHHM,prices,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pconshhm
+RUC,labor,https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ruc
