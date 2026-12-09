@@ -1,0 +1,859 @@
+{
+  "series": [
+    {
+      "series": "YNGDI",
+      "group": "income",
+      "sheet": "YNGDI",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNGDI05Q1",
+        "YNGDI05Q2",
+        "YNGDI05Q3",
+        "YNGDI05Q4",
+        "YNGDI06Q1"
+      ],
+      "last_headers": [
+        "YNGDI25Q3",
+        "YNGDI25Q4",
+        "YNGDI26Q1",
+        "YNGDI26Q2",
+        "YNGDI26Q3",
+        "YNGDI26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 88,
+      "first_vintage": "YNGDI05Q1",
+      "last_vintage": "YNGDI26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 24156
+      }
+    },
+    {
+      "series": "YNCOMPEP",
+      "group": "income",
+      "sheet": "YNCOMPEP",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNCOMPEP15Q2",
+        "YNCOMPEP15Q3",
+        "YNCOMPEP15Q4",
+        "YNCOMPEP16Q1",
+        "YNCOMPEP16Q2"
+      ],
+      "last_headers": [
+        "YNCOMPEP25Q3",
+        "YNCOMPEP25Q4",
+        "YNCOMPEP26Q1",
+        "YNCOMPEP26Q2",
+        "YNCOMPEP26Q3",
+        "YNCOMPEP26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNCOMPEP15Q2",
+      "last_vintage": "YNCOMPEP26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNWS",
+      "group": "income",
+      "sheet": "YNWS",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNWS15Q2",
+        "YNWS15Q3",
+        "YNWS15Q4",
+        "YNWS16Q1",
+        "YNWS16Q2"
+      ],
+      "last_headers": [
+        "YNWS25Q3",
+        "YNWS25Q4",
+        "YNWS26Q1",
+        "YNWS26Q2",
+        "YNWS26Q3",
+        "YNWS26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNWS15Q2",
+      "last_vintage": "YNWS26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNSWS",
+      "group": "income",
+      "sheet": "YNSWS",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNSWS15Q2",
+        "YNSWS15Q3",
+        "YNSWS15Q4",
+        "YNSWS16Q1",
+        "YNSWS16Q2"
+      ],
+      "last_headers": [
+        "YNSWS25Q3",
+        "YNSWS25Q4",
+        "YNSWS26Q1",
+        "YNSWS26Q2",
+        "YNSWS26Q3",
+        "YNSWS26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNSWS15Q2",
+      "last_vintage": "YNSWS26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNTAXR",
+      "group": "income",
+      "sheet": "YNTAXR",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNTAXR15Q2",
+        "YNTAXR15Q3",
+        "YNTAXR15Q4",
+        "YNTAXR16Q1",
+        "YNTAXR16Q2"
+      ],
+      "last_headers": [
+        "YNTAXR25Q3",
+        "YNTAXR25Q4",
+        "YNTAXR26Q1",
+        "YNTAXR26Q2",
+        "YNTAXR26Q3",
+        "YNTAXR26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNTAXR15Q2",
+      "last_vintage": "YNTAXR26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNGSUB",
+      "group": "income",
+      "sheet": "YNGSUB",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNGSUB15Q2",
+        "YNGSUB15Q3",
+        "YNGSUB15Q4",
+        "YNGSUB16Q1",
+        "YNGSUB16Q2"
+      ],
+      "last_headers": [
+        "YNGSUB25Q3",
+        "YNGSUB25Q4",
+        "YNGSUB26Q1",
+        "YNGSUB26Q2",
+        "YNGSUB26Q3",
+        "YNGSUB26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNGSUB15Q2",
+      "last_vintage": "YNGSUB26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909,
+        "nonpositive": 47,
+        "zero": 47
+      }
+    },
+    {
+      "series": "YNOS",
+      "group": "income",
+      "sheet": "YNOS",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNOS15Q2",
+        "YNOS15Q3",
+        "YNOS15Q4",
+        "YNOS16Q1",
+        "YNOS16Q2"
+      ],
+      "last_headers": [
+        "YNOS25Q3",
+        "YNOS25Q4",
+        "YNOS26Q1",
+        "YNOS26Q2",
+        "YNOS26Q3",
+        "YNOS26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNOS15Q2",
+      "last_vintage": "YNOS26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 11609
+      }
+    },
+    {
+      "series": "YNOSP",
+      "group": "income",
+      "sheet": "YNOSP",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNOSP15Q2",
+        "YNOSP15Q3",
+        "YNOSP15Q4",
+        "YNOSP16Q1",
+        "YNOSP16Q2"
+      ],
+      "last_headers": [
+        "YNOSP25Q3",
+        "YNOSP25Q4",
+        "YNOSP26Q1",
+        "YNOSP26Q2",
+        "YNOSP26Q3",
+        "YNOSP26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNOSP15Q2",
+      "last_vintage": "YNOSP26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13865
+      }
+    },
+    {
+      "series": "YNIPAID",
+      "group": "income",
+      "sheet": "YNIPAID",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNIPAID15Q2",
+        "YNIPAID15Q3",
+        "YNIPAID15Q4",
+        "YNIPAID16Q1",
+        "YNIPAID16Q2"
+      ],
+      "last_headers": [
+        "YNIPAID25Q3",
+        "YNIPAID25Q4",
+        "YNIPAID26Q1",
+        "YNIPAID26Q2",
+        "YNIPAID26Q3",
+        "YNIPAID26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNIPAID15Q2",
+      "last_vintage": "YNIPAID26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13865
+      }
+    },
+    {
+      "series": "YNTRPAY",
+      "group": "income",
+      "sheet": "YNTRPAY",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNTRPAY15Q2",
+        "YNTRPAY15Q3",
+        "YNTRPAY15Q4",
+        "YNTRPAY16Q1",
+        "YNTRPAY16Q2"
+      ],
+      "last_headers": [
+        "YNTRPAY25Q3",
+        "YNTRPAY25Q4",
+        "YNTRPAY26Q1",
+        "YNTRPAY26Q2",
+        "YNTRPAY26Q3",
+        "YNTRPAY26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNTRPAY15Q2",
+      "last_vintage": "YNTRPAY26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNPINCW",
+      "group": "income",
+      "sheet": "YNPINCW",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNPINCW15Q2",
+        "YNPINCW15Q3",
+        "YNPINCW15Q4",
+        "YNPINCW16Q1",
+        "YNPINCW16Q2"
+      ],
+      "last_headers": [
+        "YNPINCW25Q3",
+        "YNPINCW25Q4",
+        "YNPINCW26Q1",
+        "YNPINCW26Q2",
+        "YNPINCW26Q3",
+        "YNPINCW26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNPINCW15Q2",
+      "last_vintage": "YNPINCW26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNRINC",
+      "group": "income",
+      "sheet": "YNRINC",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNRINC15Q2",
+        "YNRINC15Q3",
+        "YNRINC15Q4",
+        "YNRINC16Q1",
+        "YNRINC16Q2"
+      ],
+      "last_headers": [
+        "YNRINC25Q3",
+        "YNRINC25Q4",
+        "YNRINC26Q1",
+        "YNRINC26Q2",
+        "YNRINC26Q3",
+        "YNRINC26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNRINC15Q2",
+      "last_vintage": "YNRINC26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNCPRFW",
+      "group": "income",
+      "sheet": "YNCPRFW",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNCPRFW15Q2",
+        "YNCPRFW15Q3",
+        "YNCPRFW15Q4",
+        "YNCPRFW16Q1",
+        "YNCPRFW16Q2"
+      ],
+      "last_headers": [
+        "YNCPRFW25Q3",
+        "YNCPRFW25Q4",
+        "YNCPRFW26Q1",
+        "YNCPRFW26Q2",
+        "YNCPRFW26Q3",
+        "YNCPRFW26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNCPRFW15Q2",
+      "last_vintage": "YNCPRFW26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13865
+      }
+    },
+    {
+      "series": "YNCTAX",
+      "group": "income",
+      "sheet": "YNCTAX",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNCTAX15Q2",
+        "YNCTAX15Q3",
+        "YNCTAX15Q4",
+        "YNCTAX16Q1",
+        "YNCTAX16Q2"
+      ],
+      "last_headers": [
+        "YNCTAX25Q3",
+        "YNCTAX25Q4",
+        "YNCTAX26Q1",
+        "YNCTAX26Q2",
+        "YNCTAX26Q3",
+        "YNCTAX26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNCTAX15Q2",
+      "last_vintage": "YNCTAX26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13865
+      }
+    },
+    {
+      "series": "YNCPRFATW",
+      "group": "income",
+      "sheet": "YNCPRFATW",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNCPRFATW15Q2",
+        "YNCPRFATW15Q3",
+        "YNCPRFATW15Q4",
+        "YNCPRFATW16Q1",
+        "YNCPRFATW16Q2"
+      ],
+      "last_headers": [
+        "YNCPRFATW25Q3",
+        "YNCPRFATW25Q4",
+        "YNCPRFATW26Q1",
+        "YNCPRFATW26Q2",
+        "YNCPRFATW26Q3",
+        "YNCPRFATW26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNCPRFATW15Q2",
+      "last_vintage": "YNCPRFATW26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13865
+      }
+    },
+    {
+      "series": "YNDPAID",
+      "group": "income",
+      "sheet": "YNDPAID",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNDPAID15Q2",
+        "YNDPAID15Q3",
+        "YNDPAID15Q4",
+        "YNDPAID16Q1",
+        "YNDPAID16Q2"
+      ],
+      "last_headers": [
+        "YNDPAID25Q3",
+        "YNDPAID25Q4",
+        "YNDPAID26Q1",
+        "YNDPAID26Q2",
+        "YNDPAID26Q3",
+        "YNDPAID26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNDPAID15Q2",
+      "last_vintage": "YNDPAID26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13865,
+        "nonpositive": 4,
+        "negative": 4
+      }
+    },
+    {
+      "series": "YNUCPRFW",
+      "group": "income",
+      "sheet": "YNUCPRFW",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNUCPRFW15Q2",
+        "YNUCPRFW15Q3",
+        "YNUCPRFW15Q4",
+        "YNUCPRFW16Q1",
+        "YNUCPRFW16Q2"
+      ],
+      "last_headers": [
+        "YNUCPRFW25Q3",
+        "YNUCPRFW25Q4",
+        "YNUCPRFW26Q1",
+        "YNUCPRFW26Q2",
+        "YNUCPRFW26Q3",
+        "YNUCPRFW26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNUCPRFW15Q2",
+      "last_vintage": "YNUCPRFW26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13865,
+        "nonpositive": 175,
+        "negative": 175
+      }
+    },
+    {
+      "series": "YNOSG",
+      "group": "income",
+      "sheet": "YNOSG",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNOSG15Q2",
+        "YNOSG15Q3",
+        "YNOSG15Q4",
+        "YNOSG16Q1",
+        "YNOSG16Q2"
+      ],
+      "last_headers": [
+        "YNOSG25Q3",
+        "YNOSG25Q4",
+        "YNOSG26Q1",
+        "YNOSG26Q2",
+        "YNOSG26Q3",
+        "YNOSG26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNOSG15Q2",
+      "last_vintage": "YNOSG26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 11653,
+        "nonpositive": 5927,
+        "zero": 65,
+        "negative": 5862
+      }
+    },
+    {
+      "series": "YNCFC",
+      "group": "income",
+      "sheet": "YNCFC",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNCFC15Q2",
+        "YNCFC15Q3",
+        "YNCFC15Q4",
+        "YNCFC16Q1",
+        "YNCFC16Q2"
+      ],
+      "last_headers": [
+        "YNCFC25Q3",
+        "YNCFC25Q4",
+        "YNCFC26Q1",
+        "YNCFC26Q2",
+        "YNCFC26Q3",
+        "YNCFC26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNCFC15Q2",
+      "last_vintage": "YNCFC26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNCFCP",
+      "group": "income",
+      "sheet": "YNCFCP",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNCFCP15Q2",
+        "YNCFCP15Q3",
+        "YNCFCP15Q4",
+        "YNCFCP16Q1",
+        "YNCFCP16Q2"
+      ],
+      "last_headers": [
+        "YNCFCP25Q3",
+        "YNCFCP25Q4",
+        "YNCFCP26Q1",
+        "YNCFCP26Q2",
+        "YNCFCP26Q3",
+        "YNCFCP26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNCFCP15Q2",
+      "last_vintage": "YNCFCP26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNCFCG",
+      "group": "income",
+      "sheet": "YNCFCG",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNCFCG15Q2",
+        "YNCFCG15Q3",
+        "YNCFCG15Q4",
+        "YNCFCG16Q1",
+        "YNCFCG16Q2"
+      ],
+      "last_headers": [
+        "YNCFCG25Q3",
+        "YNCFCG25Q4",
+        "YNCFCG26Q1",
+        "YNCFCG26Q2",
+        "YNCFCG26Q3",
+        "YNCFCG26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YNCFCG15Q2",
+      "last_vintage": "YNCFCG26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    },
+    {
+      "series": "YNSD",
+      "group": "income",
+      "sheet": "YNSD",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YNSD05Q1",
+        "YNSD05Q2",
+        "YNSD05Q3",
+        "YNSD05Q4",
+        "YNSD06Q1"
+      ],
+      "last_headers": [
+        "YNSD25Q3",
+        "YNSD25Q4",
+        "YNSD26Q1",
+        "YNSD26Q2",
+        "YNSD26Q3",
+        "YNSD26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 88,
+      "first_vintage": "YNSD05Q1",
+      "last_vintage": "YNSD26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 24156,
+        "nonpositive": 7090,
+        "negative": 7062,
+        "zero": 28
+      }
+    },
+    {
+      "series": "YRGDI",
+      "group": "income",
+      "sheet": "YRGDI",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YRGDI05Q1",
+        "YRGDI05Q2",
+        "YRGDI05Q3",
+        "YRGDI05Q4",
+        "YRGDI06Q1"
+      ],
+      "last_headers": [
+        "YRGDI25Q3",
+        "YRGDI25Q4",
+        "YRGDI26Q1",
+        "YRGDI26Q2",
+        "YRGDI26Q3",
+        "YRGDI26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Billions of real dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Billions of dollars, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 88,
+      "first_vintage": "YRGDI05Q1",
+      "last_vintage": "YRGDI26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 24156
+      }
+    },
+    {
+      "series": "YPDGDP",
+      "group": "prices",
+      "sheet": "YPDGDP",
+      "frequency": "Q",
+      "rows": 320,
+      "first_headers": [
+        "DATE",
+        "YPDGDP15Q2",
+        "YPDGDP15Q3",
+        "YPDGDP15Q4",
+        "YPDGDP16Q1",
+        "YPDGDP16Q2"
+      ],
+      "last_headers": [
+        "YPDGDP25Q3",
+        "YPDGDP25Q4",
+        "YPDGDP26Q1",
+        "YPDGDP26Q2",
+        "YPDGDP26Q3",
+        "YPDGDP26Q4"
+      ],
+      "formulas": 0,
+      "excel_errors": 0,
+      "unit_context": " Quarterly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Quarterly Vintages Monthly Vintages (Index level, seasonally adjusted) The entire time-series history for each vintage (column) is available to the public at the vintage date shown in the column header. All Monthly Vintages ",
+      "status": "accepted",
+      "observation_frequency": "Q",
+      "vintages": 47,
+      "first_vintage": "YPDGDP15Q2",
+      "last_vintage": "YPDGDP26Q4",
+      "reference_rows": 319,
+      "counts": {
+        "nonmissing": 13909
+      }
+    }
+  ],
+  "accepted": 24,
+  "excluded": [],
+  "nonmissing_cells": 359693
+}

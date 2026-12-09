@@ -1,0 +1,25 @@
+YNGDI accepted {'nonmissing': 24156}
+YNCOMPEP accepted {'nonmissing': 13909}
+YNWS accepted {'nonmissing': 13909}
+YNSWS accepted {'nonmissing': 13909}
+YNTAXR accepted {'nonmissing': 13909}
+YNGSUB accepted {'nonmissing': 13909, 'nonpositive': 47, 'zero': 47}
+YNOS accepted {'nonmissing': 11609}
+YNOSP accepted {'nonmissing': 13865}
+YNIPAID accepted {'nonmissing': 13865}
+YNTRPAY accepted {'nonmissing': 13909}
+YNPINCW accepted {'nonmissing': 13909}
+YNRINC accepted {'nonmissing': 13909}
+YNCPRFW accepted {'nonmissing': 13865}
+YNCTAX accepted {'nonmissing': 13865}
+YNCPRFATW accepted {'nonmissing': 13865}
+YNDPAID accepted {'nonmissing': 13865, 'nonpositive': 4, 'negative': 4}
+YNUCPRFW accepted {'nonmissing': 13865, 'nonpositive': 175, 'negative': 175}
+YNOSG accepted {'nonmissing': 11653, 'nonpositive': 5927, 'zero': 65, 'negative': 5862}
+YNCFC accepted {'nonmissing': 13909}
+YNCFCP accepted {'nonmissing': 13909}
+YNCFCG accepted {'nonmissing': 13909}
+YNSD accepted {'nonmissing': 24156, 'nonpositive': 7090, 'negative': 7062, 'zero': 28}
+YRGDI accepted {'nonmissing': 24156}
+YPDGDP accepted {'nonmissing': 13909}
+AUDIT_COMPLETE accepted=24/24 normalized_cells=359693; zero fits
