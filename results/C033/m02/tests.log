@@ -1,0 +1,17 @@
+
+running 12 tests
+test pca::tests::degenerate_rank ... ok
+test pca::tests::frozen_projection ... ok
+test pca::tests::known_spectrum ... ok
+test pca::tests::noncentered ... ok
+test pca::tests::rotated_covariance ... ok
+test regularized::tests::dual_analytic ... ok
+test recurrent::tests::variable_lengths_and_shapes ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test recurrent::tests::all_parameters_gradient ... ok
+test recurrent::tests::fixed_training ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
