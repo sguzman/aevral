@@ -1,0 +1,64 @@
+{
+  "requests": 3,
+  "body_bytes": 18405601,
+  "sources": [
+    {
+      "id": "PPPI",
+      "url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pppiMvMd.xlsx?hash=D9C0D4D0B10B4BAD222AC0526EB5D9AD&sc_lang=en",
+      "status": "provisional_features",
+      "http_status": 200,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "location": null,
+      "response_date": "Thu, 10 Dec 2026 17:31:50 GMT",
+      "member_count": 11,
+      "expanded_bytes": 13202398,
+      "schema": {
+        "sheet": "pppi",
+        "vintages": 337,
+        "first_vintage": "1998-11",
+        "last_vintage": "2026-11",
+        "numeric_cells": 265212,
+        "future_cells_excluded": 0,
+        "usable_origins": 298,
+        "finite_features": 1490
+      },
+      "body_bytes": 816477,
+      "sha256": "aaca3749b7e969c9a4b0361ced94db6a4e9420c0c602d2cf970fed1f5af98d47"
+    },
+    {
+      "id": "PPPIX",
+      "url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/pppixMvMd.xlsx?hash=4BE076592632AD83EAC6802A38E6F9F3&sc_lang=en",
+      "status": "provisional_features",
+      "http_status": 200,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "location": null,
+      "response_date": "Thu, 10 Dec 2026 17:31:55 GMT",
+      "member_count": 11,
+      "expanded_bytes": 13310914,
+      "schema": {
+        "sheet": "pppix",
+        "vintages": 337,
+        "first_vintage": "1998-11",
+        "last_vintage": "2026-11",
+        "numeric_cells": 157035,
+        "future_cells_excluded": 0,
+        "usable_origins": 298,
+        "finite_features": 1490
+      },
+      "body_bytes": 811908,
+      "sha256": "d8696b1e71cf547488c9e1e357ec99891070b05fa63cb0576ebc9afce46768ce"
+    },
+    {
+      "id": "ADS",
+      "url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/ads/ADS_All_Vintages-zip.zip?hash=4E6B77E5055CA510D1E653F4DD7395C2&la=en&sc_lang=en",
+      "status": "probe_failure",
+      "http_status": 200,
+      "content_type": "application/x-zip-compressed",
+      "location": null,
+      "response_date": "Thu, 10 Dec 2026 17:32:00 GMT",
+      "error": "AssertionError: ",
+      "body_bytes": 16777216,
+      "sha256": "5a774b6b994cdf251d0d4936fc8fc5bc09d7d993e79ca61eafe256ea5233aa6e"
+    }
+  ]
+}
