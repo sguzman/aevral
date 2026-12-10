@@ -1,0 +1,34 @@
+name: C034 M00 component archive feasibility
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c034-m00-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe published static research downloads
+        run: |
+          set -euo pipefail
+          mkdir -p results/C034/m00
+          python3 scripts/c034-m00-probe.py results/C034/m00 | tee results/C034/m00/run.log
+          (cd results/C034/m00 && sha256sum probe.json run.log > EVIDENCE.sha256)
+      - name: Preserve receipts and structural metadata only
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C034/m00/
+          git diff --cached --quiet && exit 0
+          git commit -m "Preserve bounded C034 source feasibility receipts"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
