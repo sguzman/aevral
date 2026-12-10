@@ -1,0 +1,19 @@
+
+running 14 tests
+test forecast_blocks::tests::causal_prefix ... ok
+test forecast_blocks::tests::shape_and_shortened ... ok
+test forecast_blocks::tests::stable_diagonal_transition ... ok
+test pca::tests::degenerate_rank ... ok
+test pca::tests::frozen_projection ... ok
+test pca::tests::known_spectrum ... ok
+test pca::tests::rotated_covariance ... ok
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test pca::tests::noncentered ... ok
+test forecast_blocks::tests::fixed_training ... ok
+test forecast_blocks::tests::all_parameters_gradient ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
