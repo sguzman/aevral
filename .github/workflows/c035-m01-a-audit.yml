@@ -1,0 +1,38 @@
+name: C035 M01-A independent source replay
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c035-m01-a-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install openpyxl==3.1.5
+      - name: Execute bounded source audit
+        run: |
+          set -euo pipefail
+          mkdir -p results/C035/m01-a
+          (ulimit -v 2097152; python scripts/c035-m01-a-audit.py results/C035/m01-a) | tee results/C035/m01-a/run.log
+          (cd results/C035/m01-a && sha256sum receipts.json run.log > EVIDENCE.sha256)
+      - name: Persist evidence, never raw archive
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C035/m01-a/
+          git diff --cached --quiet && exit 0
+          git commit -m "Preserve independent PPI and expanded source feasibility evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
