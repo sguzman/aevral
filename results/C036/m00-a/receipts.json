@@ -1,0 +1,85 @@
+{
+  "requests": 3,
+  "body_bytes": 40199,
+  "sources": [
+    {
+      "id": "calendar",
+      "url": "https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/survey-of-professional-forecasters/spf-release-dates.txt",
+      "status": "calendar_verified",
+      "http_status": 200,
+      "content_length": "8346",
+      "content_type": "text/plain",
+      "preassessment_surveys": 84,
+      "body_bytes": 8346,
+      "sha256": "b5dd7c4c4b9114e455c3cce4aa55f6d90283e10b6fd34d781e46f2533812f390"
+    },
+    {
+      "id": "CPI",
+      "url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Median_CPI_Level.xlsx?hash=33EB44A05F94755784AAA8D7E71AD1DB&sc_lang=en",
+      "status": "independent_readers_passed",
+      "http_status": 200,
+      "content_length": "16865",
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "sheets": [
+        {
+          "sheet": "Median_Level",
+          "rows": 234,
+          "columns": 11,
+          "header": [
+            "YEAR",
+            "QUARTER",
+            "CPI1",
+            "CPI2",
+            "CPI3",
+            "CPI4",
+            "CPI5",
+            "CPI6",
+            "CPIA",
+            "CPIB",
+            "CPIC"
+          ]
+        }
+      ],
+      "worksheet": "Median_Level",
+      "forecast_rows": 84,
+      "candidate_slots": 420,
+      "finite": 420,
+      "body_bytes": 16865,
+      "sha256": "bfb25b9ca78219803a70b28643106cfac53d1055c8f1c06c80c4db1d11e28656"
+    },
+    {
+      "id": "CORECPI",
+      "url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Median_CORECPI_Level.xlsx?hash=62D40007994C18991419F9F1B06923E4&sc_lang=en",
+      "status": "independent_readers_passed",
+      "http_status": 200,
+      "content_length": "14988",
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "sheets": [
+        {
+          "sheet": "Median_Level",
+          "rows": 234,
+          "columns": 11,
+          "header": [
+            "YEAR",
+            "QUARTER",
+            "CORECPI1",
+            "CORECPI2",
+            "CORECPI3",
+            "CORECPI4",
+            "CORECPI5",
+            "CORECPI6",
+            "CORECPIA",
+            "CORECPIB",
+            "CORECPIC"
+          ]
+        }
+      ],
+      "worksheet": "Median_Level",
+      "forecast_rows": 84,
+      "candidate_slots": 420,
+      "finite": 280,
+      "body_bytes": 14988,
+      "sha256": "b09295adb07d95d887afd83db3b5369d936bc21a6720533594c48e14819d343d"
+    }
+  ]
+}
