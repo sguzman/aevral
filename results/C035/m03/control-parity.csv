@@ -1,0 +1,9 @@
+original_family,recipe,matched_predictions,max_abs_prediction_difference
+t02,cpi_et_s137,840,0
+t02,cpi_et_s42,840,0
+m01,cpi_ridge01,840,6.9388939039072284e-18
+m01,cpi_ridge10,840,0
+t02,combined_et_s137,840,0
+t02,combined_et_s42,840,0
+m01,combined_ridge01,840,6.9388939039072284e-18
+m01,combined_ridge10,840,6.9388939039072284e-18
