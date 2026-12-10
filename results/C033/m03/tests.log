@@ -1,0 +1,18 @@
+
+running 13 tests
+test pca::tests::degenerate_rank ... ok
+test pca::tests::frozen_projection ... ok
+test pca::tests::rotated_covariance ... ok
+test regularized::tests::dual_analytic ... ok
+test pca::tests::known_spectrum ... ok
+test pca::tests::noncentered ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test temporal::tests::causal_prefix ... ok
+test temporal::tests::shape_and_shortened ... ok
+test temporal::tests::all_parameters_gradient ... ok
+test temporal::tests::fixed_training ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
