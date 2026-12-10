@@ -1,0 +1,14 @@
+
+running 9 tests
+test forest::tests::constant_leaf ... ok
+test forest::tests::reject_invalid ... ok
+test forest::tests::splitmix_fixture ... ok
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test forest::tests::extra_no_bootstrap ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test forest::tests::deterministic_draws ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
