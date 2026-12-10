@@ -1,0 +1,1 @@
+PASS {"eligible_quarterly_fit_groups": 5, "finite_forecasts": 700, "forecast_slots": 840, "model_fits": 0, "monthly_finite_features": 2110, "monthly_origins": 322, "monthly_status": {"no_survey": 2, "stale_survey": 67, "usable": 253}, "outcomes_parsed": false, "quarterly_cohort_keys": 840, "quarterly_support_groups": 30, "survey_quarters": 84, "vintage_keys_read": 369270}

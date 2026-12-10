@@ -1,0 +1,18 @@
+{
+  "survey_quarters": 84,
+  "forecast_slots": 840,
+  "finite_forecasts": 700,
+  "vintage_keys_read": 369270,
+  "quarterly_cohort_keys": 840,
+  "quarterly_support_groups": 30,
+  "eligible_quarterly_fit_groups": 5,
+  "monthly_origins": 322,
+  "monthly_finite_features": 2110,
+  "monthly_status": {
+    "no_survey": 2,
+    "usable": 253,
+    "stale_survey": 67
+  },
+  "outcomes_parsed": false,
+  "model_fits": 0
+}
