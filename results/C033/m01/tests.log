@@ -1,0 +1,13 @@
+
+running 8 tests
+test mlp::tests::reject_constant_target ... ok
+test mlp::tests::seed_and_shape ... ok
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test mlp::tests::gradient_central_difference ... ok
+test mlp::tests::fixed_training ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
