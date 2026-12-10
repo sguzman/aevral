@@ -85,4 +85,6 @@ impl Model{
  #[test]fn shape_and_shortened(){for kind in [Kind::Blocks,Kind::Ssm,Kind::Mixer]{for p in [1,4]{let m=Model::new(kind,p,42,0.,1.);assert_eq!(m.w.len(),match kind{Kind::Blocks=>124*p+18,Kind::Ssm=>4*p+13,Kind::Mixer=>4*p+77});assert!(m.predict(&[vec![0.2;p]]).is_finite());assert!(m.predict(&vec![vec![0.2;p];12]).is_finite());}}}
  #[test]fn fixed_training(){let x=(0..30).map(|i|vec![vec![i as f64/30.];6]).collect::<Vec<_>>();let y=(0..30).map(|i|i as f64/15.).collect::<Vec<_>>();for kind in [Kind::Blocks,Kind::Ssm,Kind::Mixer]{let(a,h)=Model::fit(kind,&x,&y,4,42).unwrap();let(b,_)=Model::fit(kind,&x,&y,4,42).unwrap();assert_eq!(a.w,b.w);assert_eq!(h.len(),65);assert!(h[64].objective<h[0].objective);}}
  #[test]fn causal_prefix(){let m=Model::new(Kind::Mixer,1,137,0.,1.);let mut x=vec![vec![0.2],vec![0.5]];let p=m.predict(&x);x.push(vec![100.]);assert_eq!(m.predict(&x[..2]),p);}
+ #[test]fn stable_diagonal_transition(){let mut m=Model::new(Kind::Ssm,1,42,0.,1.);m.w.fill(0.);m.w[0]=1.;m.w[12]=1.;let x=vec![vec![1.];12];let expected=(1.-0.495_f64.powi(12)).tanh();assert!((m.predict(&x)-expected).abs()<1e-12);for v in [-100.,100.]{m.w[8]=v;assert!(m.predict(&x).is_finite());}}
+
 }
