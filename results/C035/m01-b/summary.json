@@ -1,0 +1,32 @@
+{
+  "base_source_series": 96,
+  "new_source_series": 2,
+  "source_series": 98,
+  "base_features": 868,
+  "new_features": 10,
+  "candidate_columns": 878,
+  "origins": 322,
+  "cohort_keys": 3118,
+  "source_origin_rows": 31556,
+  "new_nonmissing": 2980,
+  "nonmissing_feature_cells": 227213,
+  "original_feature_positions_verified": 279496,
+  "outcomes_read": false,
+  "model_fits": 0,
+  "sources": {
+    "PPPI": {
+      "finite": 1490,
+      "status": {
+        "usable": 298,
+        "replaced_vintage": 24
+      }
+    },
+    "PPPIX": {
+      "finite": 1490,
+      "status": {
+        "usable": 298,
+        "replaced_vintage": 24
+      }
+    }
+  }
+}

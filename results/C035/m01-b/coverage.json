@@ -1,0 +1,44 @@
+{
+  "CF": {
+    "finite": 0,
+    "statuses": {
+      "no_calendar": 322
+    }
+  },
+  "CF3": {
+    "finite": 0,
+    "statuses": {
+      "no_calendar": 322
+    }
+  },
+  "DIFF": {
+    "finite": 0,
+    "statuses": {
+      "no_calendar": 322
+    }
+  },
+  "PI": {
+    "finite": 0,
+    "statuses": {
+      "no_calendar": 322
+    }
+  },
+  "EUH": {
+    "finite": 0,
+    "statuses": {
+      "no_calendar": 322
+    }
+  },
+  "CH": {
+    "finite": 0,
+    "statuses": {
+      "no_calendar": 322
+    }
+  },
+  "SOI": {
+    "finite": 0,
+    "statuses": {
+      "no_calendar": 322
+    }
+  }
+}

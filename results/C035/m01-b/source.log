@@ -1,0 +1,4 @@
+CFNAI_2001_2011 failed
+CFNAI_2012_2018 skipped_host_stopped
+CFNAI_2019_present skipped_host_stopped
+CFNAI_SOURCE_COMPLETE {"CF": {"finite": 0, "statuses": {"no_calendar": 322}}, "CF3": {"finite": 0, "statuses": {"no_calendar": 322}}, "CH": {"finite": 0, "statuses": {"no_calendar": 322}}, "DIFF": {"finite": 0, "statuses": {"no_calendar": 322}}, "EUH": {"finite": 0, "statuses": {"no_calendar": 322}}, "PI": {"finite": 0, "statuses": {"no_calendar": 322}}, "SOI": {"finite": 0, "statuses": {"no_calendar": 322}}} no fits

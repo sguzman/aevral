@@ -1,0 +1,26 @@
+{
+  "requests": 1,
+  "body_bytes": 5241103,
+  "sources": [
+    {
+      "id": "CFNAI_2001_2011",
+      "url": "https://www.chicagofed.org/-/media/publications/cfnai/cfnai-realtime-1-xlsx.xlsx?hash=C435E294FCA7CE724F4544CC7E4DF3D1&sc_lang=en",
+      "status": "failed",
+      "http_status": 200,
+      "content_length": "5241103",
+      "error": "AssertionError: ('duplicate header', ('PI', 24139))",
+      "body_bytes": 5241103,
+      "sha256": "7d28b325ea0820e8d88f78886f7f0619c482e76ece8f99a84ca7e8d5c4662ffc"
+    },
+    {
+      "id": "CFNAI_2012_2018",
+      "url": "https://www.chicagofed.org/-/media/publications/cfnai/cfnai-realtime-2-xlsx.xlsx?hash=F6C0A3298692FEA8BE54958F8CF6B596&sc_lang=en",
+      "status": "skipped_host_stopped"
+    },
+    {
+      "id": "CFNAI_2019_present",
+      "url": "https://www.chicagofed.org/-/media/publications/cfnai/cfnai-realtime-3-xlsx.xlsx?hash=92F0DA8E5219D0C6CCB92721133EADBB&sc_lang=en",
+      "status": "skipped_host_stopped"
+    }
+  ]
+}
