@@ -1,0 +1,81 @@
+name: C033 M05 development tournament replay
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c033-m05-tournament.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  tournament:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install replay dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Download immutable evidence
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C033/m05
+          while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "inputs/$name"
+          done <<'ARCHIVES'
+          16316426979 input-16316426979.zip
+          16315967407 c028-b02.zip
+          16319999071 c028-b03a.zip
+          16322312765 c028-b03b.zip
+          16335948163 c030-m01.zip
+          16336699305 c030-m02.zip
+          16340387341 c030-m03.zip
+          16340039142 c030-m04.zip
+          16345755069 c031-m01.zip
+          16345780866 c031-m02.zip
+          16345363229 c031-m03.zip
+          16346852757 c031-m04.zip
+          16348559473 c032-m01.zip
+          16349443213 c032-m02.zip
+          16351475564 c032-m03.zip
+          16351653830 c032-m04.zip
+          16354332646 c033-m01.zip
+          16354409219 c033-m02.zip
+          16419562533 c033-m03.zip
+          16419189337 c033-m04.zip
+          16335291356 input-16335291356.zip
+          ARCHIVES
+      - name: Independently replay final neural architecture training
+        run: |
+          set -euo pipefail
+          python scripts/c033-m04-independent-audit.py inputs | tee derived/independent-audit.log
+          grep -Fx PASS derived/independent-audit.log
+      - name: Compute all matched development rankings and uncertainty
+        run: |
+          set -euo pipefail
+          python scripts/c033-m05-tournament.py inputs derived | tee derived/run.log
+          (cd derived && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c033-m05-development-tournament
+          path: derived/
+          retention-days: 90
+      - name: Persist verified full rankings
+        run: |
+          set -euo pipefail
+          cp derived/{rankings.csv,fold-rankings.csv,winners.csv,block-sensitivity.csv,EVIDENCE.sha256,run.log,independent-audit.log} results/C033/m05/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C033/m05
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist independently audited C033 development tournament"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
