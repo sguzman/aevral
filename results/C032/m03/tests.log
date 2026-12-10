@@ -1,0 +1,18 @@
+
+running 13 tests
+test boost::tests::constant_target ... ok
+test boost::tests::invalid_rate ... ok
+test boost::tests::monotone_and_fixed_rounds ... ok
+test boost::tests::one_round_shrinkage ... ok
+test cart::tests::constant_leaf ... ok
+test cart::tests::exact_split ... ok
+test cart::tests::lexical_tie ... ok
+test cart::tests::minimum_leaf ... ok
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test cart::tests::rejects_nonfinite ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test regularized::tests::primal_analytic ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
