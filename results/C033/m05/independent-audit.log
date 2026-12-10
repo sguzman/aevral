@@ -1,0 +1,15 @@
+PCPIX_SA_FIRST_VINTAGE_MOM 1 {'release_mapping': 498, 'loadings': 2448, 'tokens': 1224, 'windows': 1218, 'epochs': 2340, 'weights': 5256, 'fits': 36, 'predictions': 1008}
+PCPIX_SA_FIRST_VINTAGE_MOM 3 {'release_mapping': 498, 'loadings': 4896, 'tokens': 2448, 'windows': 2424, 'epochs': 4680, 'weights': 10512, 'fits': 72, 'predictions': 2016}
+PCPIX_SA_FIRST_VINTAGE_MOM 6 {'release_mapping': 498, 'loadings': 7344, 'tokens': 3672, 'windows': 3612, 'epochs': 7020, 'weights': 15768, 'fits': 108, 'predictions': 3024}
+PCPIX_SA_FIRST_VINTAGE_MOM 12 {'release_mapping': 498, 'loadings': 9792, 'tokens': 4896, 'windows': 4764, 'epochs': 9360, 'weights': 21024, 'fits': 144, 'predictions': 4032}
+PCPIX_SA_FIRST_VINTAGE_MOM 24 {'release_mapping': 498, 'loadings': 12240, 'tokens': 6120, 'windows': 5844, 'epochs': 11700, 'weights': 26280, 'fits': 180, 'predictions': 5040}
+PCPI_SA_FIRST_VINTAGE_MOM 1 {'release_mapping': 498, 'loadings': 14688, 'tokens': 7344, 'windows': 7062, 'epochs': 14040, 'weights': 31536, 'fits': 216, 'predictions': 6048}
+PCPI_SA_FIRST_VINTAGE_MOM 3 {'release_mapping': 498, 'loadings': 17136, 'tokens': 8568, 'windows': 8268, 'epochs': 16380, 'weights': 36792, 'fits': 252, 'predictions': 7056}
+PCPI_SA_FIRST_VINTAGE_MOM 6 {'release_mapping': 498, 'loadings': 19584, 'tokens': 9792, 'windows': 9456, 'epochs': 18720, 'weights': 42048, 'fits': 288, 'predictions': 8064}
+PCPI_SA_FIRST_VINTAGE_MOM 12 {'release_mapping': 498, 'loadings': 22032, 'tokens': 11016, 'windows': 10608, 'epochs': 21060, 'weights': 47304, 'fits': 324, 'predictions': 9072}
+PCPI_SA_FIRST_VINTAGE_MOM 24 {'release_mapping': 498, 'loadings': 24480, 'tokens': 12240, 'windows': 11688, 'epochs': 23400, 'weights': 52560, 'fits': 360, 'predictions': 10080}
+{'release_mapping': 498, 'loadings': 24480, 'tokens': 12240, 'windows': 11688, 'epochs': 23400, 'weights': 52560, 'fits': 360, 'predictions': 10080, 'metrics': 480}
+{'lag_mapping': 0.0, 'release_mapping': 2.930988785010413e-14, 'lag_mean': 1.1102230246251565e-16, 'lag_scale': 1.6653345369377348e-16, 'feature_mean': 6.938893903907228e-18, 'feature_scale': 6.938893903907228e-18, 'loadings': 1.6828552440451006e-14, 'eigenvalues': 1.9895196601282805e-13, 'tokens': 3.2210345501937354e-13, 'target_mean': 1.6653345369377348e-16, 'target_scale': 1.6653345369377348e-16, 'mse': 3.952393967665557e-14, 'objective': 1.9984014443252818e-14, 'grad_norm': 6.084022174945858e-14, 'initial_objective': 1.9984014443252818e-14, 'final_objective': 7.466249840604178e-15, 'weights': 7.331218965234143e-13, 'actual': 0.0, 'prediction': 1.4022116801015727e-13, 'metrics': 1.1102230246251565e-16}
+parameter_range 17 514 ratio_range 0.08374384236453201 4.283333333333333
+objective_decreased 360
+PASS

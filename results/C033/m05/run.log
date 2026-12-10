@@ -1,0 +1,34 @@
+                    target  horizon old_family              old_recipe  old_mae new_family               new_recipe  new_mae  improvement_pct  ci_low_pp  ci_high_pp best_family              best_recipe  best_mae  wins  ties  losses
+PCPIX_SA_FIRST_VINTAGE_MOM        1        t03 combined_gb_d1_r32_e005 0.057072        n02      factor_lstm_h4_s137 0.057284        -0.372389  -0.003722    0.003921         t03  combined_gb_d1_r32_e005  0.057072    43     0      41
+PCPIX_SA_FIRST_VINTAGE_MOM        3        t03 combined_gb_d1_r32_e005 0.056729        n03    cpi_attention_h4_s137 0.058539        -3.191450  -0.002523    0.006581         t03  combined_gb_d1_r32_e005  0.056729    40     0      44
+PCPIX_SA_FIRST_VINTAGE_MOM        6        t01        combined_cart_d1 0.056190        n04     factor_mixer_h4_s137 0.055737         0.806640  -0.007997    0.007458         n04     factor_mixer_h4_s137  0.055737    40     0      44
+PCPIX_SA_FIRST_VINTAGE_MOM       12        t03 combined_gb_d1_r32_e005 0.057567        n02      factor_lstm_h4_s137 0.059026        -2.533995  -0.001429    0.004060         t03  combined_gb_d1_r32_e005  0.057567    37     0      47
+PCPIX_SA_FIRST_VINTAGE_MOM       24        m01         monthly_ridge10 0.077399        n02       factor_gru_h4_s137 0.079280        -2.430287  -0.000298    0.004106         m01          monthly_ridge10  0.077399    39     0      45
+ PCPI_SA_FIRST_VINTAGE_MOM        1        t02        combined_et_s137 0.182377        n04      factor_mixer_h4_s42 0.183807        -0.784084  -0.009340    0.012368         t02         combined_et_s137  0.182377    41     0      43
+ PCPI_SA_FIRST_VINTAGE_MOM        3        t02         combined_et_s42 0.181293        n04        factor_ssm_h4_s42 0.181173         0.065983  -0.007420    0.008088         n04        factor_ssm_h4_s42  0.181173    42     0      42
+ PCPI_SA_FIRST_VINTAGE_MOM        6        t02         combined_rf_s42 0.177891        n04      factor_mixer_h4_s42 0.180767        -1.616790  -0.004971    0.011375         t02          combined_rf_s42  0.177891    44     0      40
+ PCPI_SA_FIRST_VINTAGE_MOM       12        t02         combined_et_s42 0.169405        n03 factor_attention_h4_s137 0.169011         0.232686  -0.010134    0.008899         n03 factor_attention_h4_s137  0.169011    41     0      43
+ PCPI_SA_FIRST_VINTAGE_MOM       24        m01       quarterly_ridge10 0.173324        n04       factor_ssm_h4_s137 0.181321        -4.613942   0.000493    0.015482         m01        quarterly_ridge10  0.173324    33     0      51
+PASS 152880 1820 5460 10
+family
+b01     10080
+b02     13440
+b03a    18480
+b03b     6720
+f01      6720
+f02      3360
+f03      3360
+f04      3360
+m01     21840
+m02      5040
+m03      3360
+m04      3360
+n01      6720
+n02      6720
+n03      6720
+n04     10080
+t01      5040
+t02      6720
+t03      6720
+t04      5040
+dtype: int64
