@@ -1,0 +1,156 @@
+name: C033 M04 forecast blocks SSM and mixer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c033-m04-forecast-blocks.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  forecast_blocks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and verify locked archives
+        run: |
+          set -euo pipefail
+          mkdir -p inputs/panel derived results/C033/m04
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
+            test "$(stat -c%s "$name.zip")" = "$bytes"
+            echo "$digest  $name.zip" | sha256sum -c -
+            if [[ "$name" == b00 ]]; then
+              unzip -q "$name.zip" 'b00/*' -d inputs
+              (cd inputs/b00 && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+            else
+              unzip -q "$name.zip" -d inputs/panel
+              (cd inputs/panel && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/panel/EVIDENCE.sha256 results/C029/p03/EVIDENCE.sha256
+            fi
+            rm "$name.zip"
+          done <<'REGISTRIES'
+          b00 results/C028/b01/artifact.csv
+          panel results/C029/p03/artifact.csv
+          REGISTRIES
+          cmp inputs/panel/cohort-feature-index.csv results/C027/s04/monthly-cohort.csv
+          python3 - <<'PY'
+          import csv
+          def read(p):
+              with open(p,newline="") as f:return list(csv.DictReader(f))
+          c=read("inputs/panel/cohort-feature-index.csv")
+          b=read("inputs/b00/preassessment.csv")
+          a=read("inputs/b00/assessment-features.csv")
+          k=lambda r:(r["target"],r["horizon"],r["origin_et_month"])
+          assert len(c)==3118 and len(b)==2428 and len(a)==598
+          assert len({k(r) for r in c})==3118 and len({k(r) for r in b})==2428 and len({k(r) for r in a})==598
+          assert all("actual_pp" not in r for r in a)
+          assert {k(r) for r in a}=={k(r) for r in c if r["partition"]=="assessment"}
+          assert {k(r) for r in b}=={k(r) for r in c if r["partition"]!="assessment" and r["target_available_et_date"]<="2021-01-01"}
+          d=read("inputs/panel/feature-dictionary.csv")
+          with open("inputs/feature-blocks.csv","w",newline="") as f:
+              w=csv.writer(f);w.writerow(["feature","observation_frequency"])
+              w.writerows((r["feature"],r["observation_frequency"]) for r in d if r["series"] not in {"PCPI","PCPIX"})
+          # Verify the same-origin lag contract and the causal vintage calendar.
+          def month(s):
+              y,m=map(int,s.split("-"))
+              assert 1<=m<=12
+              return 12*y+m-1
+          base={(r["target"],month(r["origin_et_month"])):r for r in b if r["horizon"]=="1"}
+          assert len(base)==502 and all(r["lag2"] for r in base.values())
+          assert all(abs(float(r["lag2"])-float(base[(r["target"],month(r["origin_et_month"]))]["lag2"]))<=1e-10 for r in b)
+          matched=0
+          for (t,m),r in base.items():
+              old=base.get((t,m-2))
+              if old is not None:
+                  assert old["target_available_et_date"]<=r["origin_et_month"]+"-01"
+                  assert abs(float(r["lag2"])-float(old["actual_pp"]))<=1e-10
+                  matched+=1
+          assert matched==498
+          dates=[month(r["origin_et_month"]) for r in read("inputs/panel/origin-features.csv")]
+          assert len(dates)==322 and all(b==a+1 for a,b in zip(dates,dates[1:]))
+          provenance=read("inputs/panel/source-origin-provenance.csv")
+          usable=[r for r in provenance if r["status"]=="usable"]
+          assert len(provenance)==30912 and len(usable)==24793
+          assert all(r["available_et_date"] and r["latest_reference_month"] and r["available_et_date"]<=r["origin_et_month"]+"-01" and r["latest_reference_month"]<r["origin_et_month"] for r in usable)
+          print("PASS M00 exact cohort, outcome isolation, causal origin vintage and lag2 mapping")
+          PY
+      - name: Forecast block gradient and preprocessing fixtures, hard eligibility gate, frozen development grid
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin c033_forecast_blocks | tee results/C033/m04/tests.log
+          cargo build --locked --release --bin c033_forecast_blocks
+          mkdir -p gate previous
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C030/m01/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > prior.zip
+          test "$(stat -c%s prior.zip)" = "$bytes"
+          echo "$digest  prior.zip" | sha256sum -c -
+          unzip -q prior.zip -d previous
+          (cd previous && sha256sum -c EVIDENCE.sha256)
+          cmp previous/EVIDENCE.sha256 results/C030/m01/EVIDENCE.sha256
+          (ulimit -v 2097152; timeout 90s target/release/c033_forecast_blocks inputs/b00/preassessment.csv inputs/panel/origin-features.csv inputs/feature-blocks.csv gate --audit-only)
+          cmp gate/eligibility.csv previous/eligibility.csv
+          cmp gate/preprocessing.csv previous/preprocessing.csv
+          cmp gate/eligibility.csv results/C030/m01/eligibility.csv
+          test "$(wc -l < gate/fits.csv)" = 1
+          mkdir -p results/C033/m04/gate
+          cp gate/eligibility.csv results/C033/m04/gate/
+          sha256sum gate/eligibility.csv gate/preprocessing.csv > results/C033/m04/gate/gate.sha256
+          printf 'PASS exact 150 eligibility groups and 77220 preprocessing decisions; zero fits before gate; cohort and archives verified\n' | tee results/C033/m04/gate/run.log
+          (ulimit -v 2097152; timeout 850s target/release/c033_forecast_blocks inputs/b00/preassessment.csv inputs/panel/origin-features.csv inputs/feature-blocks.csv derived) | tee results/C033/m04/run.log
+          python3 - <<'PY'
+          import csv
+          with open("derived/windows.csv") as f: rows=list(csv.DictReader(f))
+          assert len(rows)==11688
+          for block in ("cpi","factor"):
+              r=[x for x in rows if x["block"]==block]
+              tr=[x for x in r if x["partition"]=="train"]
+              dev=[x for x in r if x["partition"]=="development"]
+              assert len(tr)==5004 and len(dev)==840
+              assert sum(int(x["length"])<12 for x in tr)==330
+              assert all(int(x["length"])==12 for x in dev)
+              assert sum(int(x["length"]) for x in r)==68148
+              assert all(x["start"]<=x["origin"] for x in r)
+          print("PASS all 11688 causal sequence windows")
+          PY
+          (cd derived && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          python3 - <<'PY'
+          from pathlib import Path
+          def hashes(p):
+              return dict((n,h) for h,n in map(str.split,Path(p).read_text().splitlines()))
+          previous=hashes("results/C033/m03/EVIDENCE.sha256")
+          current=hashes("derived/EVIDENCE.sha256")
+          for n in ["eligibility.csv","preprocessing.csv","loadings.csv","tokens.csv","windows.csv","lag-scaling.csv"]:
+              assert previous[n]==current[n],n
+          print("PASS exact six-file temporal input parity")
+          PY
+          cp derived/{fits.csv,eligibility.csv,development-metrics.csv,EVIDENCE.sha256} results/C033/m04/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c033-m04-development-forecast-blocks
+          path: derived/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist development summaries
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C033/m04
+          test -d "$out" || exit 0
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          if test -d results/C033/m04/gate; then git add results/C033/m04/gate; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C033 M04 forecast block development evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
