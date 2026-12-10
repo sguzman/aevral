@@ -1,0 +1,42 @@
+name: C036 M01 professional alignment and feasibility
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c036-m01-alignment.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  alignment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore locked CPI vintage keys
+        run: |
+          set -euo pipefail
+          mkdir -p inputs/vintage results/C036/m01
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16300967993/zip" > vintage.zip
+          echo "9dd1365406e937799e39b40a5197e276eda0806dee3516ca54419203a4a45a81  vintage.zip" | sha256sum -c -
+          unzip -q vintage.zip -d inputs/vintage
+          root="$(dirname "$(find inputs/vintage -name vintage-panel.csv -print -quit)")"
+          test -f "$root/vintage-panel.csv"
+          (ulimit -v 2097152; python3 scripts/c036-m01-alignment.py "$root" results/C036/m01) | tee results/C036/m01/run.log
+          (cd results/C036/m01 && sha256sum *.csv summary.json run.log > EVIDENCE.sha256)
+      - name: Persist outcome-free evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C036/m01/
+          git diff --cached --quiet && exit 0
+          git commit -m "Preserve exact professional issue and quarterly feasibility keys"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
