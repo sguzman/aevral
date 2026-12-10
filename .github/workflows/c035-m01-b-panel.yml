@@ -1,0 +1,61 @@
+name: C035 M01-B CFNAI replay and expanded panel
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c035-m01-b-panel.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install openpyxl==3.1.5
+      - name: Restore immutable base features
+        run: |
+          set -euo pipefail
+          mkdir -p inputs/base results/C035/m01-b derived
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16335291356/zip" > base.zip
+          echo "60a7cd77962dc682560d3869a575eb9f4b310b0d5dc0733f59d545f8ca6c3bf6  base.zip" | sha256sum -c -
+          unzip -q base.zip -d inputs/base
+          (cd inputs/base && sha256sum -c EVIDENCE.sha256)
+          cmp inputs/base/EVIDENCE.sha256 results/C029/p03/EVIDENCE.sha256
+          cmp inputs/base/cohort-feature-index.csv results/C027/s04/monthly-cohort.csv
+      - name: Replay exact CFNAI calendar and construct verified expanded panel
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python scripts/c035-m01-b-cfnai.py results/C035/m01-b) | tee results/C035/m01-b/source.log
+          (cd results/C035/m01-b && sha256sum receipts.json release-calendar.csv coverage.json source.log > EVIDENCE.sha256; for f in *-candidate-features.csv; do if test -f "$f"; then sha256sum "$f" >> EVIDENCE.sha256; fi; done)
+          (ulimit -v 2097152; python scripts/c035-m01-panel.py inputs/base results/C035/m01-b derived) | tee results/C035/m01-b/panel.log
+          (cd derived && sha256sum *.csv summary.json > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cp derived/{summary.json,feature-coverage.csv,feature-dictionary.csv,EVIDENCE.sha256} results/C035/m01-b/
+          # Keep separate source manifest; panel manifest is copied under a distinct name.
+          mv results/C035/m01-b/EVIDENCE.sha256 results/C035/m01-b/panel.sha256
+          (cd results/C035/m01-b && sha256sum receipts.json release-calendar.csv coverage.json source.log > EVIDENCE.sha256; for f in *-candidate-features.csv; do if test -f "$f"; then sha256sum "$f" >> EVIDENCE.sha256; fi; done)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c035-m01-expanded-panel
+          path: derived/
+          retention-days: 90
+      - name: Persist source and panel summaries
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C035/m01-b/
+          git diff --cached --quiet && exit 0
+          git commit -m "Preserve verified expanded panel and source replay evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
