@@ -1,0 +1,29 @@
+{
+  "requests": 1,
+  "body_bytes": 0,
+  "sources": [
+    {
+      "id": "appendix",
+      "method": "GET",
+      "url": "https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/fred-md_appendix0324.zip?hash=C8B84CF979313F21D9034FE68134E8EF&sc_lang=en",
+      "status": "probe_failure",
+      "requested_utc": "2026-12-10T16:58:50.328920+00:00",
+      "error": "TimeoutError: The read operation timed out",
+      "body_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "completed_utc": "2026-12-10T16:59:35.476819+00:00"
+    },
+    {
+      "id": "historical_1999_2014",
+      "method": "HEAD",
+      "url": "https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/historical_fred-md.zip?hash=8A23C5FAF7A0D743A353D77DF4704028&sc_lang=en",
+      "status": "skipped_host_blocked"
+    },
+    {
+      "id": "historical_2015_2025",
+      "method": "HEAD",
+      "url": "https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/historical-vintages-of-fred-md-2015-01-to-2025-12.zip",
+      "status": "skipped_host_blocked"
+    }
+  ]
+}
