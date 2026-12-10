@@ -1,0 +1,179 @@
+name: C036 M02-B paired monthly SPF signals
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c036-m02-b-monthly.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  incremental:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and verify locked archives
+        run: |
+          set -euo pipefail
+          mkdir -p inputs/panel derived results/C036/m02-b
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
+            test "$(stat -c%s "$name.zip")" = "$bytes"
+            echo "$digest  $name.zip" | sha256sum -c -
+            if [[ "$name" == b00 ]]; then
+              unzip -q "$name.zip" 'b00/*' -d inputs
+              (cd inputs/b00 && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+            else
+              unzip -q "$name.zip" -d inputs/panel
+              (cd inputs/panel && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/panel/EVIDENCE.sha256 results/C035/m01-b/panel.sha256
+            fi
+            rm "$name.zip"
+          done <<'REGISTRIES'
+          b00 results/C028/b01/artifact.csv
+          panel results/C035/m01-b/artifact.csv
+          REGISTRIES
+          cmp inputs/panel/cohort-feature-index.csv results/C027/s04/monthly-cohort.csv
+          python3 - <<'PY'
+          import csv
+          def read(p):
+              with open(p,newline="") as f:return list(csv.DictReader(f))
+          c=read("inputs/panel/cohort-feature-index.csv")
+          b=read("inputs/b00/preassessment.csv")
+          a=read("inputs/b00/assessment-features.csv")
+          k=lambda r:(r["target"],r["horizon"],r["origin_et_month"])
+          assert len(c)==3118 and len(b)==2428 and len(a)==598
+          assert len({k(r) for r in c})==3118 and len({k(r) for r in b})==2428 and len({k(r) for r in a})==598
+          assert all("actual_pp" not in r for r in a)
+          assert {k(r) for r in a}=={k(r) for r in c if r["partition"]=="assessment"}
+          assert {k(r) for r in b}=={k(r) for r in c if r["partition"]!="assessment" and r["target_available_et_date"]<="2021-01-01"}
+          d=read("inputs/panel/feature-dictionary.csv")
+          with open("inputs/feature-blocks.csv","w",newline="") as f:
+              w=csv.writer(f);w.writerow(["feature","observation_frequency"])
+              w.writerows((r["feature"],r["observation_frequency"]) for r in d if r["series"] not in {"PCPI","PCPIX"})
+          print("PASS M00 exact cohort and outcome isolation")
+          PY
+      - name: Independently verify and append exact published survey features
+        run: |
+          set -euo pipefail
+          (cd results/C036/m01 && sha256sum -c EVIDENCE.sha256)
+          python3 - <<'PY'
+          import csv, math
+          from pathlib import Path
+          def read(p):
+              with open(p,newline="") as f:return list(csv.DictReader(f))
+          def mi(s):
+              y,m=map(int,s[:7].split("-"));return y*12+m-1
+          root=Path("results/C036/m01")
+          rates=read(root/"aligned-survey-forecasts.csv")
+          surveys={}
+          for r in rates:
+              k=(r["survey_quarter"],r["release_date"])
+              v=surveys.setdefault(k,{})
+              n=r["series"]+"_q"+r["quarter_horizon"]
+              assert n not in v
+              v[n]=r["forecast_annualized_pp"]
+          names=[t+"_q"+str(h) for t in ("CPI","CORECPI") for h in range(5)]
+          assert len(surveys)==84 and all(set(v)==set(names) for v in surveys.values())
+          assert sum(bool(v) for s in surveys.values() for v in s.values())==700
+          monthly=read(root/"monthly-professional-features.csv")
+          keyed={}
+          for r in monthly:
+              origin=r["origin_et_month"]
+              assert origin not in keyed
+              choices=sorted((d,q) for q,d in surveys if d<origin+"-01")
+              vals=[""]*10
+              if choices:
+                  d,q=choices[-1]
+                  age=mi(origin)-mi(d)
+                  assert r["release_date"]==d and r["survey_quarter"]==q and int(r["age_months"])==age
+                  if age<=4:
+                      assert r["status"]=="usable"
+                      vals=[surveys[q,d][n] for n in names]
+                  else:assert r["status"]=="stale_survey"
+              else:
+                  assert r["status"]=="no_survey" and not r["release_date"]
+              assert vals==[r[n] for n in names]
+              assert all(not v or math.isfinite(float(v)) for v in vals)
+              keyed[origin]=vals
+          assert len(keyed)==322 and sum(bool(v) for a in keyed.values() for v in a)==2110
+          with open("inputs/panel/origin-features.csv",newline="") as f:rows=list(csv.reader(f))
+          assert len(rows)==323 and len(rows[0])==879 and rows[0][0]=="origin_et_month"
+          assert len({r[0] for r in rows[1:]})==322 and {r[0] for r in rows[1:]}==set(keyed)
+          newnames=["SPF__"+n for n in names]
+          assert not set(newnames)&set(rows[0])
+          with open("inputs/monthly-panel.csv","w",newline="") as f:
+              w=csv.writer(f,lineterminator="\n")
+              w.writerow(rows[0]+newnames)
+              for r in rows[1:]:
+                  assert len(r)==879
+                  w.writerow(r+keyed[r[0]])
+          with open("inputs/monthly-panel.csv",newline="") as f:merged=list(csv.reader(f))
+          assert [r[:879] for r in merged]==rows
+          with open("inputs/feature-blocks.csv","a",newline="") as f:
+              csv.writer(f,lineterminator="\n").writerows((n,"M") for n in newnames)
+          print("PASS exact survey chronology, 322 unchanged panel keys, 2110 finite SPF values")
+          PY
+      - name: Ridge, forest and preprocessing fixtures, hard eligibility gate, frozen development grid
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin c036_monthly | tee results/C036/m02-b/tests.log
+          cargo build --locked --release --bin c036_monthly
+          mkdir -p gate previous
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C035/m02/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > prior.zip
+          test "$(stat -c%s prior.zip)" = "$bytes"
+          echo "$digest  prior.zip" | sha256sum -c -
+          unzip -q prior.zip -d previous
+          (cd previous && sha256sum -c EVIDENCE.sha256)
+          cmp previous/EVIDENCE.sha256 results/C035/m02/EVIDENCE.sha256
+          (ulimit -v 2097152; timeout 90s target/release/c036_monthly inputs/b00/preassessment.csv inputs/monthly-panel.csv inputs/feature-blocks.csv gate --audit-only)
+          python3 - <<'PY'
+          import csv
+          from pathlib import Path
+          blocks={"cpi","monthly","quarterly","macro","combined","cpi_ppi","expanded"}
+          for name,expected in [("eligibility.csv",270),("preprocessing.csv",131160)]:
+              raw=Path("gate",name).read_bytes().splitlines(keepends=True)
+              assert len(raw)==expected+1,(name,len(raw))
+              baseline=b"".join([raw[0]]+[line for line in raw[1:] if line.decode().split(",")[3] in blocks])
+              assert baseline==Path("previous",name).read_bytes(),name
+          assert Path("previous/eligibility.csv").read_bytes()==Path("results/C035/m02/eligibility.csv").read_bytes()
+          PY
+          test "$(wc -l < gate/fits.csv)" = 1
+          test "$(wc -l < gate/ridge-fits.csv)" = 1
+          mkdir -p results/C036/m02-b/gate
+          cp gate/eligibility.csv results/C036/m02-b/gate/
+          sha256sum gate/eligibility.csv gate/preprocessing.csv > results/C036/m02-b/gate/gate.sha256
+          printf 'PASS C035 210 eligibility groups and 104040 preprocessing decisions exactly unchanged; 270 groups and 131160 total decisions; zero fits before gate\n' | tee results/C036/m02-b/gate/run.log
+          (ulimit -v 2097152; timeout 850s target/release/c036_monthly inputs/b00/preassessment.csv inputs/monthly-panel.csv inputs/feature-blocks.csv derived) | tee results/C036/m02-b/run.log
+          (cd derived && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cp derived/{fits.csv,ridge-fits.csv,eligibility.csv,development-metrics.csv,EVIDENCE.sha256} results/C036/m02-b/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c036-m02-b-monthly
+          path: derived/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist development summaries
+        if: always()
+        run: |
+          set -euo pipefail
+          out=results/C036/m02-b
+          test -d "$out" || exit 0
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          if test -d results/C036/m02-b/gate; then git add results/C036/m02-b/gate; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve C036 monthly paired development evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
