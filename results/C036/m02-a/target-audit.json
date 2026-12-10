@@ -1,0 +1,7 @@
+{
+  "realizations": 176,
+  "cases": 670,
+  "dev_cases": 280,
+  "max_decimal_float_difference_pp": 1.199040866595169e-13,
+  "assessment_outcomes_parsed": false
+}
