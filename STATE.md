@@ -1,3 +1,7 @@
+# C041 M01 PASS; M02 submitted
+
+M01 run48836872182 and Rust checks48836871989 passed. Artifact16549844613, 2100 pairs,70 ensembles,240 memberships independently verified. M02 locked 3526 prediction keys, 31/70 full-support ensembles, from committed missing-key registry only. Rust prediction and independent replay submitted. Next inspect CI, then lock M03 contrasts with C040 and C039 controls. No assessment outcomes joined. Human action none.
+
 # C041 M01 selector submitted
 
 Rust all-pairs and greedy selector plus independent Python replay committed. Seven frozen recipes per task, 70 ensembles, 240 membership rows expected (4*2+3+5+8=24/task). Development-only mature-error archive restoration, no assessment joins. Next inspect CI; exact tie/rounding discrepancies require technical resolution without assessment access. Human action none.
