@@ -1,3 +1,7 @@
+# C043 M00 PASS; M01 conditional weighting locked
+
+M00 run48871347264, Rust checks48871347290 passed; artifact16566833437;838 mature dev +598 assessment keys,17232 exact lag checks. Core volatility high absent in all dev tasks, negative core level only1 per task; explicit global fallback. M01 locks inverse-risk family weights with risk floor .1 and shrinkage pseudocount24, min12 mature regime rows, two pools, global plus two conditional schemes,60 groups,160 vectors max,35 nontrivial regime/task slots. No tuning or outcome access. Next implement Rust fit and independent arithmetic replay. Human action none.
+
 # C043 M00 causal feature audit submitted
 
 Locked separate level and volatility classifiers: C037 lag2 negative/low/high at0,.2pp; sample SD of contiguous12 same-vintage growths threshold .2pp, explicit missing. Gate independently reconstructs17232 lag slots on838 mature dev +598 assessment keys from original vintage levels and verifies archives, masks and C037 membership. No assessment outcomes or fits. Direct artifact metadata endpoint unavailable; workflow restores actual bytes with hash checks. Next verify CI and freeze shrinkage/min-support/fallback rules. Human action none.
