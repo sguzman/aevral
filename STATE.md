@@ -1,3 +1,7 @@
+# C043 M01 PASS; M02 submitted
+
+M01 run48872860111 success, artifact16569110679; all160 vectors independently verified. Latest Rust checks48872860162 in progress. M02 locked60 groups,2272 flattened weights,3102 forecast keys,30 complete groups, routing counts {"global":1034,"local":1511,"fallback":181,"global_equivalent":376}. No outcomes. Rust prediction and independent replay submitted; next inspect CI and lock M03 matched comparisons. Human action none.
+
 # C043 M01 submitted
 
 Rust inverse-risk regime weights and independent Python replay committed. Fixed risk floor .1, shrinkage24, minimum12, 160 vectors expected (20 global,70 local,60 fallback,10 global-equivalent). Uses mature development errors and locked regime features; no assessment outcomes. Next verify workflow and freeze conditional prediction support. Human action none.

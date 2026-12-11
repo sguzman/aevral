@@ -1,0 +1,65 @@
+name: C043 M02 frozen regime predictions
+on:
+  push:
+    branches: [main]
+    paths: ['src/bin/c043_ensemble.rs', 'scripts/c043-m02-audit.py', '.github/workflows/c043-m02.yml', 'campaigns/043-inflation-regimes/assessment-keys.csv']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prediction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore immutable inputs
+        run: |
+          set -euo pipefail
+          mkdir -p predictions derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C039/m03/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > predictions.zip
+          test "$(stat -c%s predictions.zip)" = "$bytes"
+          echo "$digest  predictions.zip" | sha256sum -c -
+          unzip -q predictions.zip -d predictions
+          (cd predictions && sha256sum -c EVIDENCE.sha256)
+          cmp predictions/EVIDENCE.sha256 results/C039/m03/EVIDENCE.sha256
+          sha256sum -c predictions/source-identity.sha256
+          (cd results/C043/m00 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C043/m01 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C040/m00 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 160 70 60 10' results/C043/m01/audit.log
+      - uses: cachix/install-nix-action@v31
+      - name: Rust predictions
+        run: |
+          set -euo pipefail
+          nix develop --command bash -c 'ulimit -v 2097152; cargo run --locked --release --bin c043_ensemble -- predictions campaigns/043-inflation-regimes/membership.csv campaigns/043-inflation-regimes/assessment-keys.csv derived/ensemble-predictions.csv' | tee derived/prediction.log
+          grep -Fx 'PASS 60 160 2272 3102' derived/prediction.log
+      - name: Independent arithmetic replay
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python3 scripts/c043-m02-audit.py predictions derived) | tee derived/independent-audit.log
+          grep -F 'PASS 60 160 2272 3102 max_error=' derived/independent-audit.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c043-m02-verified-predictions
+          path: derived/
+          retention-days: 90
+      - name: Persist verified predictions
+        run: |
+          set -euo pipefail
+          mkdir -p results/C043/m02
+          cp derived/* results/C043/m02/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C043/m02
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist C043 independently verified regime predictions"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1

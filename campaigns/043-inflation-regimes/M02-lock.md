@@ -1,0 +1,3 @@
+# C043 M02 prediction-only lock
+
+M01 independently passed 160 vectors:20 global,70 local,60 fallback,10 global-equivalent. Freeze 60 groups, 2272 flattened weight assignments, 3102 forecast keys, 30 full-support groups. Exact conditional regime/status per origin from audited feature registry. Strict pool intersections; identical support to matching C040 equal-family pools. Counts across forecast rows: {"global":1034,"local":1511,"fallback":181,"global_equivalent":376}. Independent audit reconstructs flattened weights, regime routing, exact support and arithmetic. No assessment outcomes. M03 comparisons to corresponding global, equal and stacked controls and existing individual models, matched on exact dates. Exposed assessment only.
