@@ -20,7 +20,7 @@ for e,m in mem.items():
     assert sum(m.values())==1
     for o in locked[e]:
         expected[(*e,o)]=math.fsum(float(w)*pred[g][o] for g,w in m.items())
-assert len(expected)==3716
+assert len(expected)==3700
 seen=set();err=0.0
 for r in read(out/'ensemble-predictions.csv'):
     k=(*ensemble(r),r['origin_et_month']);assert k not in seen

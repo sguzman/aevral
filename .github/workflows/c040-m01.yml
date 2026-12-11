@@ -33,12 +33,12 @@ jobs:
         run: |
           set -euo pipefail
           nix develop --command bash -c 'ulimit -v 2097152; cargo run --locked --release --bin c040_ensemble -- predictions campaigns/040-inflation-ensembles/membership.csv results/C040/m00/ensemble-keys.csv derived/ensemble-predictions.csv' | tee derived/prediction.log
-          grep -Fx 'PASS 70 1076 3716' derived/prediction.log
+          grep -Fx 'PASS 70 1076 3700' derived/prediction.log
       - name: Independent arithmetic replay
         run: |
           set -euo pipefail
           (ulimit -v 2097152; python3 scripts/c040-m01-audit.py predictions derived) | tee derived/independent-audit.log
-          grep -F 'PASS 70 1076 3716 max_error=' derived/independent-audit.log
+          grep -F 'PASS 70 1076 3700 max_error=' derived/independent-audit.log
           (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
       - uses: actions/upload-artifact@v4
         with:

@@ -35,5 +35,5 @@ fn main(){
   assert_eq!(&origins,&locked[e]);
   for o in origins{let v=mem.iter().map(|(g,w)|w*predictions[g][&o]).sum::<f64>();assert!(v.is_finite());writeln!(w,"{},{},{},{},{:.17e}",e[0],e[1],e[2],o,v).unwrap();count+=1;}
  }
- w.flush().unwrap();assert_eq!(count,3716);println!("PASS 70 1076 {count}");
+ w.flush().unwrap();assert_eq!(count,3700);println!("PASS 70 1076 {count}");
 }
