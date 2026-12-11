@@ -1,3 +1,7 @@
+# C043 M01 submitted
+
+Rust inverse-risk regime weights and independent Python replay committed. Fixed risk floor .1, shrinkage24, minimum12, 160 vectors expected (20 global,70 local,60 fallback,10 global-equivalent). Uses mature development errors and locked regime features; no assessment outcomes. Next verify workflow and freeze conditional prediction support. Human action none.
+
 # C043 M00 PASS; M01 conditional weighting locked
 
 M00 run48871347264, Rust checks48871347290 passed; artifact16566833437;838 mature dev +598 assessment keys,17232 exact lag checks. Core volatility high absent in all dev tasks, negative core level only1 per task; explicit global fallback. M01 locks inverse-risk family weights with risk floor .1 and shrinkage pseudocount24, min12 mature regime rows, two pools, global plus two conditional schemes,60 groups,160 vectors max,35 nontrivial regime/task slots. No tuning or outcome access. Next implement Rust fit and independent arithmetic replay. Human action none.

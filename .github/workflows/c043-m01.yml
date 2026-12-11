@@ -1,0 +1,57 @@
+name: C043 M01 regime weighting
+on:
+  push:
+    branches: [main]
+    paths: ['src/bin/c043_regime.rs', 'scripts/c043-m01-audit.py', '.github/workflows/c043-m01.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore mature development errors only
+        run: |
+          set -euo pipefail
+          mkdir -p dev derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C041/m00/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > dev.zip
+          test "$(stat -c%s dev.zip)" = "$bytes"
+          echo "$digest  dev.zip" | sha256sum -c -
+          unzip -q dev.zip -d dev
+          (cd dev && sha256sum -c EVIDENCE.sha256)
+          cmp dev/EVIDENCE.sha256 results/C041/m00/EVIDENCE.sha256
+          (cd results/C043/m00 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 838 598 17232 zero assessment outcomes zero fits' results/C043/m00/gate.log
+      - uses: cachix/install-nix-action@v31
+      - name: Rust regime weights
+        run: |
+          set -euo pipefail
+          nix develop --command bash -c 'ulimit -v 2097152; cargo run --locked --release --bin c043_stack -- dev/mature-errors.csv campaigns/042-inflation-stacking/pools.csv results/C043/m00/regime-keys.csv derived' | tee derived/selection.log
+      - name: Independent risk and shrinkage replay
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python3 scripts/c043-m01-audit.py dev/mature-errors.csv campaigns/042-inflation-stacking derived) | tee derived/audit.log
+          cmp derived/selection.log derived/audit.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c043-m01-verified-regime-weights
+          path: derived/
+          retention-days: 90
+      - name: Persist selection evidence
+        run: |
+          set -euo pipefail
+          mkdir -p results/C043/m01
+          cp derived/* results/C043/m01/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C043/m01
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist independently verified C043 regime weights"
+          git pull --rebase origin main
+          git push origin HEAD:main
