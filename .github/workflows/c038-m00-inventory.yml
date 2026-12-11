@@ -1,0 +1,126 @@
+name: C038 M00 comprehensive evidence inventory
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c038-m00-inventory.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  tournament:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install replay dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Download immutable evidence
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C038/m00
+          while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "inputs/$name"
+          done <<'ARCHIVES'
+          16316426979 input-16316426979.zip
+          16315967407 c028-b02.zip
+          16319999071 c028-b03a.zip
+          16322312765 c028-b03b.zip
+          16335948163 c030-m01.zip
+          16336699305 c030-m02.zip
+          16340387341 c030-m03.zip
+          16340039142 c030-m04.zip
+          16345755069 c031-m01.zip
+          16345780866 c031-m02.zip
+          16345363229 c031-m03.zip
+          16346852757 c031-m04.zip
+          16348559473 c032-m01.zip
+          16349443213 c032-m02.zip
+          16351475564 c032-m03.zip
+          16351653830 c032-m04.zip
+          16354332646 c033-m01.zip
+          16354409219 c033-m02.zip
+          16419562533 c033-m03.zip
+          16419189337 c033-m04.zip
+          16449046587 c035-panel.zip
+          16462115499 c035-m02.zip
+          ARCHIVES
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C036/m02-b/artifact.csv)
+          [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > inputs/c036-m02-b.zip
+          test "$(stat -c%s inputs/c036-m02-b.zip)" = "$bytes"
+          echo "$digest  inputs/c036-m02-b.zip" | sha256sum -c -
+          (cd results/C036/m01 && sha256sum -c EVIDENCE.sha256)
+      - name: Restore rolling archive and record actual archive metadata
+        run: |
+          set -euo pipefail
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C037/m02/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > inputs/c037-m02.zip
+          test "$(stat -c%s inputs/c037-m02.zip)" = "$bytes"
+          echo "$digest  inputs/c037-m02.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import csv,json,subprocess,pathlib
+          names="""16316426979 input-16316426979.zip
+          16315967407 c028-b02.zip
+          16319999071 c028-b03a.zip
+          16322312765 c028-b03b.zip
+          16335948163 c030-m01.zip
+          16336699305 c030-m02.zip
+          16340387341 c030-m03.zip
+          16340039142 c030-m04.zip
+          16345755069 c031-m01.zip
+          16345780866 c031-m02.zip
+          16345363229 c031-m03.zip
+          16346852757 c031-m04.zip
+          16348559473 c032-m01.zip
+          16349443213 c032-m02.zip
+          16351475564 c032-m03.zip
+          16351653830 c032-m04.zip
+          16354332646 c033-m01.zip
+          16354409219 c033-m02.zip
+          16419562533 c033-m03.zip
+          16419189337 c033-m04.zip
+          16462115499 c035-m02.zip
+          16470598270 c036-m02-b.zip
+          16479910512 c037-m02.zip"""
+          import os,hashlib
+          with open('derived/archive-metadata.csv','w',newline='') as f:
+              w=csv.writer(f);w.writerow(['artifact','archive','zip_bytes','sha256','expires_at','expired'])
+              for line in names.splitlines():
+                  id,name=line.split()
+                  m=json.loads(subprocess.check_output(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{id}"]))
+                  raw=pathlib.Path('inputs',name).read_bytes();digest=hashlib.sha256(raw).hexdigest()
+                  assert m['id']==int(id) and not m['expired'] and m['size_in_bytes']==len(raw)
+                  if m.get('digest'):assert m['digest']=='sha256:'+digest
+                  w.writerow([id,name,len(raw),digest,m['expires_at'],m['expired']])
+          PY
+      - name: Verify immutable cumulative predictions and complexity metadata
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python scripts/c038-m00-inventory.py inputs derived) | tee derived/run.log
+          (cd derived && sha256sum *.csv run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c038-m00-evidence-inventory
+          path: derived/
+          retention-days: 90
+      - name: Persist verified full rankings
+        run: |
+          set -euo pipefail
+          cp derived/{family-inventory.csv,fit-schemas.csv,tracks.csv,archive-metadata.csv,EVIDENCE.sha256,run.log} results/C038/m00/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C038/m00
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist verified C038 evidence inventory"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
