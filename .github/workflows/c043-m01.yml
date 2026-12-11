@@ -31,11 +31,11 @@ jobs:
       - name: Rust regime weights
         run: |
           set -euo pipefail
-          nix develop --command bash -c 'ulimit -v 2097152; cargo run --locked --release --bin c043_stack -- dev/mature-errors.csv campaigns/042-inflation-stacking/pools.csv results/C043/m00/regime-keys.csv derived' | tee derived/selection.log
+          nix develop --command bash -c 'ulimit -v 2097152; cargo run --locked --release --bin c043_regime -- dev/mature-errors.csv campaigns/042-inflation-stacking/pools.csv results/C043/m00/regime-keys.csv derived' | tee derived/selection.log
       - name: Independent risk and shrinkage replay
         run: |
           set -euo pipefail
-          (ulimit -v 2097152; python3 scripts/c043-m01-audit.py dev/mature-errors.csv campaigns/042-inflation-stacking derived) | tee derived/audit.log
+          (ulimit -v 2097152; python3 scripts/c043-m01-audit.py dev/mature-errors.csv campaigns/042-inflation-stacking/pools.csv results/C043/m00/regime-keys.csv derived) | tee derived/audit.log
           cmp derived/selection.log derived/audit.log
           (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
       - uses: actions/upload-artifact@v4
