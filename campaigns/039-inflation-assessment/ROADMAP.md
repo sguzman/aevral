@@ -9,3 +9,7 @@ C038 closed at718ac823f991fd8c6cdde79ccf36939264455327. Exact 209 group executio
 - M04: separate read-only historical assessment join/scoring job; matched support, point MAE/RMSE/bias and baseline-relative performance, probability CRPS/Brier/coverage/width and quantile pinball; nominal and multiplicity-adjusted comparisons where support permits, report missing predictions and support. No assessment-driven promotion/refit. Independent score replay, durable report and artifact registry, stop at completion. 
 
 Resource limits one CPU worker2GiB/20min/job, no new public acquisitions, GPU, paid data or trading. Keep complete previous evidence and note artifact expiries. 
+
+## Terminal disposition — 2026-12-11
+
+CLOSED. M00–M04 passed. Independent assessment replay run48792667796 passed all605 point metric rows,40 probability metrics,400 calibration bins,40 quantile metrics,32341 paired loss rows,1665 intervals and30 critical values. See [final independently verified report](ASSESSMENT-results.md) and results/C039/m04-audit/artifact.csv. No further authorized work.
