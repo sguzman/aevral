@@ -1,0 +1,67 @@
+name: C039 M04 final retrospective scoring
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c039-m04-score.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore immutable forecast lock before accessing outcomes
+        run: |
+          set -euo pipefail
+          mkdir -p predictions targets derived results/C039/m04
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C039/m03/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > predictions.zip
+          test "$(stat -c%s predictions.zip)" = "$bytes"
+          echo "$digest  predictions.zip" | sha256sum -c -
+          unzip -q predictions.zip -d predictions
+          (cd predictions && sha256sum -c EVIDENCE.sha256)
+          cmp predictions/EVIDENCE.sha256 results/C039/m03/EVIDENCE.sha256
+          sha256sum -c predictions/source-identity.sha256
+          grep -F 'PASS 12162 209 328 2392 1196 555 32341' predictions/freeze.log
+          (cd results/C027/s04 && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C027/s01/reconciliation-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > targets.zip
+          test "$(stat -c%s targets.zip)" = "$bytes"
+          echo "$digest  targets.zip" | sha256sum -c -
+          unzip -q targets.zip candidate-targets.csv -d targets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install numerical dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Score frozen point, probability and quantile forecasts
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python scripts/c039-m04-score.py predictions targets/candidate-targets.csv derived) | tee derived/run.log
+          grep -E '^PASS 598 12162 [0-9]+ 2392 40 1196 40 1665 32341 no new fits$' derived/run.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c039-m04-retrospective-scores
+          path: derived/
+          retention-days: 90
+      - name: Persist final assessment metrics and fingerprints
+        run: |
+          set -euo pipefail
+          cp derived/{EVIDENCE.sha256,run.log,point-metrics.csv,probability-metrics.csv,quantile-metrics.csv,calibration-bins.csv,paired-intervals.csv,critical-values.csv} results/C039/m04/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C039/m04
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist final retrospective inflation assessment scores"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
