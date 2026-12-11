@@ -1,0 +1,13 @@
+PCPIX_SA_FIRST_VINTAGE_MOM 1 {'fold': 612, 'pooled': 204, 'family': 23, 'complexity': 105, 'ablations': 93, 'intervals': 1494, 'critical': 3}
+PCPIX_SA_FIRST_VINTAGE_MOM 3 {'fold': 1224, 'pooled': 408, 'family': 46, 'complexity': 210, 'ablations': 186, 'intervals': 2988, 'critical': 6}
+PCPIX_SA_FIRST_VINTAGE_MOM 6 {'fold': 1836, 'pooled': 612, 'family': 69, 'complexity': 315, 'ablations': 279, 'intervals': 4482, 'critical': 9}
+PCPIX_SA_FIRST_VINTAGE_MOM 12 {'fold': 2448, 'pooled': 816, 'family': 92, 'complexity': 420, 'ablations': 372, 'intervals': 5976, 'critical': 12}
+PCPIX_SA_FIRST_VINTAGE_MOM 24 {'fold': 3060, 'pooled': 1020, 'family': 115, 'complexity': 525, 'ablations': 465, 'intervals': 7470, 'critical': 15}
+PCPI_SA_FIRST_VINTAGE_MOM 1 {'fold': 3672, 'pooled': 1224, 'family': 138, 'complexity': 630, 'ablations': 558, 'intervals': 8964, 'critical': 18}
+PCPI_SA_FIRST_VINTAGE_MOM 3 {'fold': 4284, 'pooled': 1428, 'family': 161, 'complexity': 735, 'ablations': 651, 'intervals': 10458, 'critical': 21}
+PCPI_SA_FIRST_VINTAGE_MOM 6 {'fold': 4896, 'pooled': 1632, 'family': 184, 'complexity': 840, 'ablations': 744, 'intervals': 11952, 'critical': 24}
+PCPI_SA_FIRST_VINTAGE_MOM 12 {'fold': 5508, 'pooled': 1836, 'family': 207, 'complexity': 945, 'ablations': 837, 'intervals': 13446, 'critical': 27}
+PCPI_SA_FIRST_VINTAGE_MOM 24 {'fold': 6120, 'pooled': 2040, 'family': 230, 'complexity': 1050, 'ablations': 930, 'intervals': 14940, 'critical': 30}
+{'fold': 6120, 'pooled': 2040, 'family': 230, 'complexity': 1050, 'ablations': 930, 'intervals': 14940, 'critical': 30}
+{'actual_parity': 0.0, 'pooled': 2.220446049250313e-16, 'fold': 2.220446049250313e-16, 'robustness': 2.220446049250313e-16, 'ratios': 0.0, 'complexity': 0.0, 'ablation': 0.0, 'critical': 3.9968028886505635e-15, 'bootstrap': 2.220446049250313e-16, 'adjusted': 4.440892098500626e-16}
+PASS
