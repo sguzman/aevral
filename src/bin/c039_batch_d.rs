@@ -65,8 +65,8 @@ fn main(){
   let mut tr=train.iter().filter(|x|x.target==t&&x.h==h).collect::<Vec<_>>();let mut av=assess.iter().filter(|x|x.target==t&&x.h==h).collect::<Vec<_>>();tr.sort_by(|a,b|a.origin.cmp(&b.origin));av.sort_by(|a,b|a.origin.cmp(&b.origin));
   let(aug,tag)=recipe.split_once('_').unwrap();assert!(["cpi","factor"].contains(&aug));let augmented=aug=="factor";let(kind,seed)=tag.split_once("_h4_s").unwrap();let seed:u64=seed.parse().unwrap();assert!([42,137].contains(&seed));
   assert_eq!(tr.len(),match h{1=>251,3=>249,6=>246,12=>240,24=>228,_=>panic!()});assert_eq!(av.len(),match h{1=>68,3=>66,6=>63,12=>57,24=>45,_=>panic!()});
-  // Origin-time features are identical across forecast horizons; use h1 as a causal feature-only sequence backbone.
-  let mut base=BTreeMap::new();for row in train.iter().chain(assess.iter()).filter(|x|x.target==t&&x.h==1){assert!(base.insert(mi(&row.origin),row).is_none());}
+  // Origin-time features are identical across forecast horizons; use the union of origin-time features across horizons as a causal sequence backbone.
+  let mut base=BTreeMap::new();for row in train.iter().chain(assess.iter()).filter(|x|x.target==t){let key=mi(&row.origin);if let Some(old)=base.insert(key,row){let old:&Row=old;assert_eq!(row.x[0].is_some(),old.x[0].is_some());if let (Some(x),Some(y))=(row.x[0],old.x[0]){assert!((x-y).abs()<=1e-10);}}}
   for row in tr.iter().chain(av.iter()){let b=base[&mi(&row.origin)];assert_eq!(row.x[0].is_some(),b.x[0].is_some());if let (Some(x),Some(y))=(row.x[0],b.x[0]){assert!((x-y).abs()<=1e-10);}}
   let first=*base.keys().next().unwrap();let has_window=|r:&Row|{let end=mi(&r.origin);let start=first.max(end-11);(start..=end).all(|m|base.get(&m).is_some_and(|v|v.x[0].is_some()))};
   assert!(tr.iter().all(|r|has_window(r)));
