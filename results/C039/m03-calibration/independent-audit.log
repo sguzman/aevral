@@ -1,0 +1,3 @@
+{'support': 9552, 'preprocessing': 528, 'coefficients': 528, 'fits': 44, 'inner_predictions': 1016, 'residuals': 1016, 'distributions': 2392}
+{'mean': 0.0, 'scale': 0.0, 'ridge_coefficients': 6.071532165918825e-18, 'intercept': 1.6653345369377348e-16, 'KKT': 6.938893903907228e-17, 'historical_actual': 0.0, 'inner_forecast': 1.6653345369377348e-16, 'residuals': 0.0, 'parameters': 5.551115123125783e-17, 'point_parity': 0.0, 'probabilities': 1.1102230246251565e-16, 'intervals': 1.1102230246251565e-16}
+PASS
