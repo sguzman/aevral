@@ -1,0 +1,56 @@
+name: C040 M00 archive and membership gate
+on:
+  push:
+    branches: [main]
+    paths: ['campaigns/040-inflation-ensembles/membership.csv', 'scripts/c040-m00-audit.py', '.github/workflows/c040-m00.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore immutable prediction archive
+        run: |
+          set -euo pipefail
+          mkdir -p predictions derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C039/m03/artifact.csv)
+          test "$id" = 16521096163
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > predictions.zip
+          test "$(stat -c%s predictions.zip)" = "$bytes"
+          echo "$digest  predictions.zip" | sha256sum -c -
+          unzip -q predictions.zip -d predictions
+          (cd predictions && sha256sum -c EVIDENCE.sha256)
+          cmp predictions/EVIDENCE.sha256 results/C039/m03/EVIDENCE.sha256
+          sha256sum -c predictions/source-identity.sha256
+      - name: Audit exact support and rational weights
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python3 scripts/c040-m00-audit.py predictions derived) | tee derived/gate.log
+          grep -Fx 'PASS 12162 209 70 1076' derived/gate.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c040-m00-support-lock
+          path: derived/
+          retention-days: 90
+      - name: Persist support lock
+        run: |
+          set -euo pipefail
+          mkdir -p results/C040/m00
+          cp derived/* results/C040/m00/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C040/m00
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist C040 verified ensemble support lock"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1

@@ -1,3 +1,7 @@
+# C040 M00 — archive gate submitted
+
+70 groups, 1076 rational memberships locked, zero new scores/fits. Corrected generator parsing. Next inspect C040 M00 workflow; if passed register artifact and proceed Rust M01; if failed correct technical defect only. Development archive inventory pending. No human action.
+
 # INFLATION EXTENSION ACTIVE — C040–C045 registered (2026-12-11)
 
 User approved final equal-weight, diversity, constrained stacking, regime ensembles, causal wavelets and hybrids. C027–C039 closed evidence remains unchanged. See campaigns/INFLATION-EXTENSION.md. C040 M00 next: restore exact verified C039 M03 prediction-only artifact, C038/C039 roster and source hashes, check actual availability/expiry, development out-of-origin archive coverage, keys, family/seed identity and missing support; lock finite recipes/contrasts prior to scoring. No fits or new scores this registration. Historical assessment exposed, all extension findings exploratory; no independent validation claim. Rust-first CPU, no paid data/trading/new domain. Human action none. C041–C045 queued, stop at closure.
