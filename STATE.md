@@ -1,3 +1,7 @@
+# C040 M01 PASS; M02 scoring submitted
+
+M01 run48822678449 success, Rust checks48822678459 success, artifact16544341799, 3700 predictions independently replayed max error1.1102230246251565e-16. M02 frozen 1106 contrasts 56622 matched rows 3318 intervals, same C039 scoring harness and bootstrap, workflow submitted. Next verify actual CI and persist artifact; independent score replay then closure. No new fits; exploratory only. C041 development archive inventory pending. Human action none.
+
 # C040 M00 passed; M01 submitted
 
 M00 run48820488603 success, artifact16543900218 verified metadata and persisted gate PASS12162 209 70 1076. Zero duplicate sequences. Four configurations/task full support; three common support. M01 Rust prediction-only implementation and independent Python fsum replay submitted; expected 3700 predictions, zero fits, no outcomes. Next inspect M01 actual CI, correct technical issues only; register successful evidence, then freeze matched contrasts and implement separate scoring. Development archive inventory pending. Human action none.
