@@ -1,0 +1,11 @@
+target,horizon,family,recipe,n_train,n_eval,candidate,kept,status
+PCPI_SA_FIRST_VINTAGE_MOM,1,f03,bvar2_1,251,66,532,423,eligible
+PCPI_SA_FIRST_VINTAGE_MOM,12,f03,favar5_01,240,57,532,273,eligible
+PCPI_SA_FIRST_VINTAGE_MOM,24,f01,quarterly_pca3_ridge01,228,45,532,272,eligible
+PCPI_SA_FIRST_VINTAGE_MOM,3,f03,bvar2_1,249,64,532,423,eligible
+PCPI_SA_FIRST_VINTAGE_MOM,6,f02,quarterly_dfm3_q1,246,63,532,273,eligible
+PCPIX_SA_FIRST_VINTAGE_MOM,1,f02,quarterly_dfm3_q025,251,68,532,423,eligible
+PCPIX_SA_FIRST_VINTAGE_MOM,12,f03,favar5_01,240,57,532,273,eligible
+PCPIX_SA_FIRST_VINTAGE_MOM,24,f04,native_equal_ridge1,228,45,850,527,eligible
+PCPIX_SA_FIRST_VINTAGE_MOM,3,f02,quarterly_dfm3_q025,249,66,532,423,eligible
+PCPIX_SA_FIRST_VINTAGE_MOM,6,f02,quarterly_dfm3_q1,246,63,532,273,eligible

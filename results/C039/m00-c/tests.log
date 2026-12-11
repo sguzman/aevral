@@ -1,0 +1,42 @@
+
+running 37 tests
+test bvar::tests::horizon_mapping ... ok
+test bvar::tests::fit_regularized ... ok
+test bvar::tests::recursive_affine ... ok
+test bvar::tests::reject_explosion ... ok
+test classical::tests::constant_series ... ok
+test bvar::tests::skip_gap ... ok
+test classical::tests::missing_slots_no_backfill ... ok
+test classical::tests::calendar_alignment_and_drift ... ok
+test classical::tests::reject_invalid ... ok
+test dynamic_factor::pca::tests::degenerate_rank ... ok
+test dynamic_factor::pca::tests::frozen_projection ... ok
+test dynamic_factor::pca::tests::known_spectrum ... ok
+test dynamic_factor::pca::tests::noncentered ... ok
+test dynamic_factor::pca::tests::rotated_covariance ... ok
+test dynamic_factor::tests::missing_prediction_only ... ok
+test dynamic_factor::tests::reject_nonfinite ... ok
+test dynamic_factor::tests::prefix_invariance ... ok
+test dynamic_factor::tests::scalar_posterior ... ok
+test forest::tests::constant_leaf ... ok
+test forest::tests::reject_invalid ... ok
+test forest::tests::splitmix_fixture ... ok
+test native_lags::tests::complete_native_groups ... ok
+test native_lags::tests::frozen_weighted_projection ... ok
+test native_lags::tests::reject_bad_weights ... ok
+test native_lags::tests::reject_constant ... ok
+test pca::tests::degenerate_rank ... ok
+test pca::tests::frozen_projection ... ok
+test pca::tests::known_spectrum ... ok
+test pca::tests::noncentered ... ok
+test pca::tests::rotated_covariance ... ok
+test regularized::tests::dual_analytic ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test forest::tests::extra_no_bootstrap ... ok
+test forest::tests::deterministic_draws ... ok
+test dynamic_factor::tests::estimated_parameters ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
