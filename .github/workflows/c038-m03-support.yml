@@ -1,0 +1,63 @@
+name: C038 M03 outcome-free final assessment support
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c038-m03-support.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install audit dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Restore frozen feature evidence
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C038/m03-support
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "inputs/$name.zip"
+            test "$(stat -c%s inputs/$name.zip)" = "$bytes"
+            echo "$digest  inputs/$name.zip" | sha256sum -c -
+          done <<'REGISTRIES'
+          b00 results/C028/b01/artifact.csv
+          panel results/C035/m01-b/artifact.csv
+          REGISTRIES
+          (cd results/C036/m01 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C038/m03 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx PASS results/C038/m03/independent-audit.log
+      - name: Audit frozen assessment support
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python scripts/c038-m03-assessment-support.py inputs derived) | tee derived/run.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c038-m03-assessment-support
+          path: derived/
+          retention-days: 90
+      - name: Persist outcome-free feasibility evidence
+        run: |
+          set -euo pipefail
+          cp derived/* results/C038/m03-support/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C038/m03-support
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist outcome-free C039 candidate support"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
