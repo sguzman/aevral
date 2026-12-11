@@ -67,7 +67,7 @@ fn main(){
   let target=if t=="PCPI_SA_FIRST_VINTAGE_MOM"{0}else{1};
   // VAR has no missing-state imputation in the locked recipe. Keep the exact supported subset.
   let mut joint=BTreeMap::<String,[Option<f64>;2]>::new();
-  for r in train.iter().chain(assess.iter()).filter(|r|r.h==1){let j=if r.target=="PCPI_SA_FIRST_VINTAGE_MOM"{0}else{1};joint.entry(r.origin.clone()).or_insert([None,None])[j]=r.x[0];}
+  for r in train.iter().chain(assess.iter()).filter(|r|r.h==h){let j=if r.target=="PCPI_SA_FIRST_VINTAGE_MOM"{0}else{1};joint.entry(r.origin.clone()).or_insert([None,None])[j]=r.x[0];}
   if f=="f03"{assert!(tr.iter().all(|r|joint[&r.origin].iter().all(Option::is_some)));av.retain(|r|joint[&r.origin].iter().all(Option::is_some));}
   for (role,v) in [("train",&tr),("eval",&av)]{for x in v{writeln!(support,"{t},{h},{f},{recipe},{role},{},{}",x.origin,x.available).unwrap();}}
   let y=tr.iter().map(|x|x.y.unwrap()).collect::<Vec<_>>();let nt=tr.len();assert!(nt>=24);
