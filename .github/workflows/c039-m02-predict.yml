@@ -1,0 +1,78 @@
+name: C039 M02 frozen calibration and distributions
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c039-m02-predict.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  calibration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified input and prediction archives
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C039/m02
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
+            test "$(stat -c%s "$name.zip")" = "$bytes"
+            echo "$digest  $name.zip" | sha256sum -c -
+            if [[ "$name" == b00 ]]; then
+              unzip -q "$name.zip" 'b00/*' -d inputs
+              (cd inputs/b00 && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+            else
+              mkdir -p "inputs/$name"
+              unzip -q "$name.zip" -d "inputs/$name"
+              (cd "inputs/$name" && sha256sum -c EVIDENCE.sha256)
+              cmp "inputs/$name/EVIDENCE.sha256" "$(dirname "$registry")/EVIDENCE.sha256"
+            fi
+          done <<'REGISTRIES'
+          b00 results/C028/b01/artifact.csv
+          stage results/C039/m00/artifact.csv
+          batch results/C039/m01-a/artifact.csv
+          gate results/C039/m02-support/artifact.csv
+          REGISTRIES
+          cmp inputs/gate/grid.csv results/C039/m02-support/grid.csv
+          cmp inputs/gate/calibration-keys.csv results/C039/m02-support/calibration-keys.csv
+          grep -Fx 'PASS grid_groups=44 calibration_keys=508 outer_groups=10 ridge_attempts=0 point_predictions=0; no assessment outcome read' inputs/gate/gate.log
+      - name: Fit the 44 locked calibration groups
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin c039_calibration | tee derived/tests.log
+          cargo build --locked --release --bin c039_calibration
+          (ulimit -v 2097152; timeout 600s target/release/c039_calibration inputs/b00/preassessment.csv inputs/gate/grid.csv derived) | tee derived/run.log
+          cmp inputs/gate/gate/preprocessing.csv derived/preprocessing.csv
+          cmp inputs/gate/gate/support.csv derived/support.csv
+          grep -Fx 'PASS grid_groups=44 calibration_keys=508 outer_groups=10 ridge_attempts=44 point_predictions=1016; no assessment outcome read' derived/run.log
+      - name: Produce frozen assessment distributions only
+        run: |
+          set -euo pipefail
+          python3 scripts/c039-m02-predict.py derived inputs/stage inputs/batch derived | tee derived/probability.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c039-m02-prediction-only-distributions
+          path: derived/
+          retention-days: 90
+      - name: Persist calibration evidence
+        run: |
+          set -euo pipefail
+          cp derived/{EVIDENCE.sha256,tests.log,run.log,probability.log,fits.csv,distribution-parameters.csv} results/C039/m02/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C039/m02
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist final causal calibration and prediction-only distribution fingerprints"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
