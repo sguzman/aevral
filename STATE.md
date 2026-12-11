@@ -1,3 +1,7 @@
+# C041 M03 primary score PASS; independent replay submitted
+
+Run48854384735 successful, artifact16560320939, 956 metrics,2733 intervals,44236 matched losses. Diversity wins 4/10 complete and 3/10 common ranks among349 groups; primary adjusted20 favorable,98 unfavorable,793 remaining; vs C040 4 favorable,81 unfavorable of490. No prospective superiority. Independent replay adapted C040, next inspect CI and close C041 then C042. Human action none.
+
 # C041 M02 PASS; M03 scoring submitted
 
 M02 run48838031503 and Rust checks48838031582 successful; artifact16552325505, 3526 predictions, max arithmetic discrepancy1.11e-16. M03 locked 911 contrasts, 44236 matched rows, 2733 intervals, 349 groups. Next inspect score workflow, independent replay and closure; no new fits, assessment exploratory. Human action none.
