@@ -1,3 +1,7 @@
+# C042 M03 primary score PASS; independent replay submitted
+
+Run48868537848 and Rust checks48868537921 passed. Artifact16567160631; 1336 metrics,2418 intervals,40527 matched losses. All806 primary comparisons98 favorable,26 unfavorable,682 remaining; 603 negative deltas. Direct matching equal pools20: five negative negligible deltas, zero adjusted favorable, five adjusted unfavorable,15 remaining. No learned stack rank1 in either common or complete; single-family control ties original Kalman at headline1, not new stack. Independent replay submitted; next verify and close C042 then C043. Exploratory only. Human action none.
+
 # C042 M02 PASS; M03 scoring submitted
 
 M02 run48864857457, Rust checks48864857555 passed. Artifact16564532769; 7709 predictions independently verified max error1.11e-16. M03 frozen 806 contrasts, 40527 matched rows, 2418 intervals, 483 groups. Next inspect primary scoring and independent replay. No new fits; exploratory assessment only. Human action none.
