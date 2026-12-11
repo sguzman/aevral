@@ -1,0 +1,11 @@
+target,horizon,family,recipe,cutoff,n_train,n_features,solver,status,intercept,normal_residual,error
+PCPI_SA_FIRST_VINTAGE_MOM,1,f03,bvar2_1,2021-01-01,251,423,factor,passed,,,
+PCPI_SA_FIRST_VINTAGE_MOM,12,f03,favar5_01,2021-01-01,240,273,factor,passed,,,
+PCPI_SA_FIRST_VINTAGE_MOM,24,f01,quarterly_pca3_ridge01,2021-01-01,228,272,factor,passed,,,
+PCPI_SA_FIRST_VINTAGE_MOM,3,f03,bvar2_1,2021-01-01,249,423,factor,passed,,,
+PCPI_SA_FIRST_VINTAGE_MOM,6,f02,quarterly_dfm3_q1,2021-01-01,246,273,factor,passed,,,
+PCPIX_SA_FIRST_VINTAGE_MOM,1,f02,quarterly_dfm3_q025,2021-01-01,251,423,factor,passed,,,
+PCPIX_SA_FIRST_VINTAGE_MOM,12,f03,favar5_01,2021-01-01,240,273,factor,passed,,,
+PCPIX_SA_FIRST_VINTAGE_MOM,24,f04,native_equal_ridge1,2021-01-01,228,527,factor,passed,,,
+PCPIX_SA_FIRST_VINTAGE_MOM,3,f02,quarterly_dfm3_q025,2021-01-01,249,423,factor,passed,,,
+PCPIX_SA_FIRST_VINTAGE_MOM,6,f02,quarterly_dfm3_q1,2021-01-01,246,273,factor,passed,,,
