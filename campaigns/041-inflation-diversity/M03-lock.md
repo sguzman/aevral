@@ -1,0 +1,3 @@
+# C041 M03 scoring lock
+
+M02 passed independently: 3526 predictions, max numerical error1.1102230246251565e-16. Freeze 911 comparisons, 44236 matched keys, 2733 intervals. Each diversity ensemble compared to own constituents, three fixed references and all seven C040 ensembles for same task, deduplicated. Exact intersected keys frozen from support only. Rank 349 groups on common and complete support separately, natural support descriptive only. C039 bootstrap protocol unchanged. Historical exposed assessment, exploratory only; development-only membership, no prospective superiority claims. Independent replay required before closure.

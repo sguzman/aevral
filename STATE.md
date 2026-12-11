@@ -1,3 +1,7 @@
+# C041 M02 PASS; M03 scoring submitted
+
+M02 run48838031503 and Rust checks48838031582 successful; artifact16552325505, 3526 predictions, max arithmetic discrepancy1.11e-16. M03 locked 911 contrasts, 44236 matched rows, 2733 intervals, 349 groups. Next inspect score workflow, independent replay and closure; no new fits, assessment exploratory. Human action none.
+
 # C041 M01 PASS; M02 submitted
 
 M01 run48836872182 and Rust checks48836871989 passed. Artifact16549844613, 2100 pairs,70 ensembles,240 memberships independently verified. M02 locked 3526 prediction keys, 31/70 full-support ensembles, from committed missing-key registry only. Rust prediction and independent replay submitted. Next inspect CI, then lock M03 contrasts with C040 and C039 controls. No assessment outcomes joined. Human action none.
