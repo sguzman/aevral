@@ -1,0 +1,78 @@
+name: C039 M03 final prediction freeze
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c039-m03-freeze.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all independent audit archives and restore prediction inputs
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C039/m03
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
+            test "$(stat -c%s "$name.zip")" = "$bytes"
+            echo "$digest  $name.zip" | sha256sum -c -
+            if [[ "$name" == b00 ]]; then
+              unzip -q "$name.zip" 'b00/*' -d inputs
+              (cd inputs/b00 && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+            else
+              mkdir -p "inputs/$name"
+              unzip -q "$name.zip" -d "inputs/$name"
+              (cd "inputs/$name" && sha256sum -c EVIDENCE.sha256)
+              cmp "inputs/$name/EVIDENCE.sha256" "$(dirname "$registry")/EVIDENCE.sha256"
+            fi
+          done <<'REGISTRIES'
+          b00 results/C028/b01/artifact.csv
+          stage results/C039/m00/artifact.csv
+          a results/C039/m01-a/artifact.csv
+          b results/C039/m01-b/artifact.csv
+          c results/C039/m01-c/artifact.csv
+          d results/C039/m01-d/artifact.csv
+          cal results/C039/m02/artifact.csv
+          audit-a results/C039/m03-a/artifact.csv
+          audit-b results/C039/m03-b/artifact.csv
+          audit-c results/C039/m03-c/artifact.csv
+          audit-d results/C039/m03-d/artifact.csv
+          audit-cal results/C039/m03-calibration/artifact.csv
+          REGISTRIES
+          for name in a b c d cal; do grep -Fx PASS "inputs/audit-$name/independent-audit.log"; done
+          grep -F '3397 unique expected prediction keys' results/C028/b05-predict/independent-replay.md
+          echo '7c1613ac2ea2eea014e5f566c7066d8247eb9e51ac7b8d446e59d8d4f149c85a  inputs/stage/reused-predictions.csv' | sha256sum -c -
+      - name: Freeze exact prediction and contrast support
+        run: |
+          set -euo pipefail
+          python3 scripts/c039-m03-freeze.py inputs derived | tee derived/freeze.log
+          sha256sum campaigns/039-inflation-assessment/M03-M04-scoring-lock.md campaigns/038-inflation-tournament/C039-execution-roster.csv campaigns/038-inflation-tournament/M01-contrasts.csv scripts/c039-m03-freeze.py > derived/source-identity.sha256
+          (cd derived && sha256sum *.csv *.log source-identity.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c039-m03-frozen-predictions-and-contrasts
+          path: derived/
+          retention-days: 90
+      - name: Persist prediction lock
+        run: |
+          set -euo pipefail
+          cp derived/{EVIDENCE.sha256,freeze.log,source-identity.sha256,support.csv,unavailable.csv,common-keys.csv,assessment-keys.csv,contrasts.csv} results/C039/m03/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C039/m03
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist exact verified final prediction and prescore contrast lock"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
