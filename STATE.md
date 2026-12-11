@@ -1,3 +1,7 @@
+# C041 M00 PASS; M01 selection lock
+
+M00 run48829965266 success, artifact16545858280, all209 identities eligible; 838/840 strictly mature keys. M01 seven recipes/task locked in campaigns/041-inflation-diversity/M01-lock.md. Next implement Rust selector and independent replay. No selection executed yet, no assessment joins, no new fits. Human action none.
+
 # C041 M00 submitted
 
 C038 artifact16480777153 metadata verified; 840 development keys, 838 strictly mature before cutoff, two same-day exclusions. Exact identity eligibility and original label join gate submitted. Next verify CI and freeze bounded selection rules. No assessment joins or new fits. Human action none.
