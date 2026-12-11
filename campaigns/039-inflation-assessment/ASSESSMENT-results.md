@@ -1,6 +1,6 @@
-# C039 final assessment — scoring results (independent score replay pending)
+# C039 final assessment — independently verified results
 
-2026-12-11 UTC. Primary scoring run [48782095284](https://github.com/sguzman/aevral/actions/runs/48782095284) passed; score artifact16522699558, SHA256 b9c4eed3387401534ac04e5159c43d2c0c7022d5fd428a5d51ff509facf2d1be. Independent replay run48792667796 queued. Do not treat this report as campaign closure until that replay passes.
+2026-12-11 UTC. Primary scoring run [48782095284](https://github.com/sguzman/aevral/actions/runs/48782095284) passed; score artifact16522699558, SHA256 b9c4eed3387401534ac04e5159c43d2c0c7022d5fd428a5d51ff509facf2d1be. Independent replay [48792667796](https://github.com/sguzman/aevral/actions/runs/48792667796) passed; artifact16527746723 SHA256 5eb83036572e207d2ae201128818fce37012b38e53bc2db0b4e583af5fa3f2e4, expiry 2027-03-11T13:30:22Z. All605 point metrics,40 probability metrics,400 calibration bins,40 quantile metrics,32341 paired losses,1665 intervals and30 critical values independently verified. Max MAE error1.11e-16, adjusted interval error1.55e-15; actuals, point forecasts, quantiles and counts exact. No additional fitting.
 
 ## Point forecasts
 
