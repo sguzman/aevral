@@ -1,0 +1,14 @@
+{
+  "cohort_keys": 3118,
+  "preassessment_keys": 2428,
+  "development_keys": 840,
+  "recipe_task_keys": 1960,
+  "distinct_recipes": 196,
+  "slice_support_rows": 140,
+  "training_support_rows": 120,
+  "inner_calibration_groups": 150,
+  "calibration_key_rows": 1524,
+  "fits": 0,
+  "actual_values_parsed": false,
+  "scores_parsed": false
+}
