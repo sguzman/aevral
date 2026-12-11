@@ -1,3 +1,7 @@
+# C040 M02 score PASS; independent replay submitted
+
+Score run48823696055 passed, artifact16544332515, 785 metrics, 3318 intervals, 56622 paired rows. Ensembles win 5/10 complete and 5/10 common tasks descriptively. Primary simultaneous 143 favorable,14 unfavorable,949 overlap; all resolved. Independent replay adapted C039 direct-index bootstrap, verifies actuals, all metrics, exact keys, losses and uncertainty. Next inspect actual independent replay; correct technical issues only, then close C040 with report and proceed C041 archive inventory. No new fits; exploratory. Human action none.
+
 # C040 M01 PASS; M02 scoring submitted
 
 M01 run48822678449 success, Rust checks48822678459 success, artifact16544341799, 3700 predictions independently replayed max error1.1102230246251565e-16. M02 frozen 1106 contrasts 56622 matched rows 3318 intervals, same C039 scoring harness and bootstrap, workflow submitted. Next verify actual CI and persist artifact; independent score replay then closure. No new fits; exploratory only. C041 development archive inventory pending. Human action none.
