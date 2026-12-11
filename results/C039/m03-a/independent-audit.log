@@ -1,0 +1,4 @@
+{'support': 21894, 'preprocessing': 38742, 'eligibility': 78, 'ridge': 27, 'coefficients': 5486, 'predictions': 4650, 'intercept': 4, 'draws': 1504, 'sample_indices': 342848, 'nodes': 18246, 'candidates': 157553, 'forest': 47}
+{'mean': 6.938893903907228e-18, 'scale': 6.938893903907228e-18, 'ridge_coefficients': 3.2959746043559335e-17, 'ridge_intercept': 1.3877787807814457e-16, 'ridge_KKT': 6.448884876874218e-17, 'ridge_prediction': 3.1086244689504383e-15, 'intercept': 1.3877787807814457e-16, 'intercept_prediction': 1.3877787807814457e-16, 'node_mean': 2.7755575615628914e-16, 'node_sse': 3.552713678800501e-14, 'gain': 5.861977570020827e-14, 'optimality': 8.659739592076221e-15, 'forest_prediction': 0.0}
+numerical near ties 16
+PASS
