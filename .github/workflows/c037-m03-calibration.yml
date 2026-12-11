@@ -1,0 +1,96 @@
+name: C037 M03 causal calibration and predictive distributions
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c037-m03-calibration.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  calibration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore immutable preassessment and expanding controls
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C037/m03 gate
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
+            test "$(stat -c%s "$name.zip")" = "$bytes"
+            echo "$digest  $name.zip" | sha256sum -c -
+            if [[ "$name" == b00 ]]; then
+              unzip -q "$name.zip" 'b00/*' -d inputs
+              (cd inputs/b00 && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+            else
+              mkdir -p inputs/prior
+              unzip -q "$name.zip" -d inputs/prior
+              (cd inputs/prior && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/prior/EVIDENCE.sha256 results/C035/m02/EVIDENCE.sha256
+            fi
+          done <<'REGISTRIES'
+          b00 results/C028/b01/artifact.csv
+          prior results/C035/m02/artifact.csv
+          REGISTRIES
+          (cd results/C037/m00 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C037/m02-audit && sha256sum -c EVIDENCE.sha256)
+          grep -Fx PASS results/C037/m02-audit/independent-audit.log
+      - name: Verify causal support before any fit
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin c037_calibration | tee results/C037/m03/tests.log
+          cargo build --locked --release --bin c037_calibration
+          grid=campaigns/037-inflation-regimes/M03-calibration-grid.csv
+          (ulimit -v 2097152; timeout 90s target/release/c037_calibration inputs/b00/preassessment.csv "$grid" gate --audit-only) | tee results/C037/m03/gate.log
+          python3 - <<'PY'
+          import csv
+          def read(p):
+              with open(p,newline="") as f:return list(csv.DictReader(f))
+          grid=read("campaigns/037-inflation-regimes/M03-calibration-grid.csv")
+          support=read("gate/support.csv")
+          key=lambda r:(r["target"],r["horizon"],r["fold"],r["stage"],r["cutoff"])
+          from collections import Counter
+          counts=Counter((key(r),r["role"]) for r in support)
+          assert len(grid)==162 and len({key(r) for r in grid})==162
+          assert len({tuple(r.values()) for r in support})==len(support)
+          for r in grid:
+              assert counts[key(r),"train"]==int(r["n_train"]) and counts[key(r),"eval"]==int(r["n_eval"])
+          a={(r["target"],r["horizon"],r["fold"],r["cutoff"],r["origin"],r["available"]) for r in support if r["stage"]=="inner" and r["role"]=="eval"}
+          b={(r["target"],r["horizon"],r["fold"],r["inner_cutoff"],r["origin"],r["available"]) for r in read("results/C037/m00/calibration-keys.csv")}
+          assert a==b and len(a)==1524
+          assert len(read("gate/preprocessing.csv"))==1944
+          assert not read("gate/fits.csv") and not read("gate/point-predictions.csv")
+          PY
+          (ulimit -v 2097152; timeout 600s target/release/c037_calibration inputs/b00/preassessment.csv "$grid" derived) | tee results/C037/m03/run.log
+          cmp gate/preprocessing.csv derived/preprocessing.csv
+          cmp gate/support.csv derived/support.csv
+      - name: Score frozen residual distributions
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python3 scripts/c037-m03-probability.py derived inputs/prior/development-predictions.csv derived) | tee results/C037/m03/probability.log
+          (cd derived && sha256sum *.csv > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          cp derived/{fits.csv,distribution-parameters.csv,probabilistic-metrics.csv,calibration-bins.csv,EVIDENCE.sha256} results/C037/m03/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c037-m03-calibration
+          path: derived/
+          retention-days: 90
+      - name: Persist verified primary-run evidence
+        run: |
+          set -euo pipefail
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C037/m03
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist causal calibration and probabilistic development evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
