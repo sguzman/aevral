@@ -1,3 +1,7 @@
+# C041 CLOSED; C042 M00 active
+
+Independent replay48854923057 SUCCESS, artifact16560465344. All956 metrics,44236 losses,2733 intervals,30 critical values verified; exact loss parity. C041 final report persisted. C042 next freeze bounded simplex regularized stacking pool and penalty ladder, chronological inner validation with labels mature before validation origin; use C041 M00 mature development archive, no assessment-driven selection. Final fixed cutoff2021-01-01. Human action none.
+
 # C041 M03 primary score PASS; independent replay submitted
 
 Run48854384735 successful, artifact16560320939, 956 metrics,2733 intervals,44236 matched losses. Diversity wins 4/10 complete and 3/10 common ranks among349 groups; primary adjusted20 favorable,98 unfavorable,793 remaining; vs C040 4 favorable,81 unfavorable of490. No prospective superiority. Independent replay adapted C040, next inspect CI and close C041 then C042. Human action none.
