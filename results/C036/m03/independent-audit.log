@@ -1,0 +1,14 @@
+PCPIX_SA_FIRST_VINTAGE_MOM 1 {'preprocessing': 13116, 'eligibility': 27, 'ridge_fits': 24, 'coefficients': 6504, 'predictions': 1008, 'draws': 384, 'sample_indices': 67200, 'nodes': 4628, 'candidates': 27222, 'fits': 12}
+PCPIX_SA_FIRST_VINTAGE_MOM 3 {'preprocessing': 26232, 'eligibility': 54, 'ridge_fits': 48, 'coefficients': 13008, 'predictions': 2016, 'draws': 768, 'sample_indices': 133632, 'nodes': 9184, 'candidates': 54523, 'fits': 24}
+PCPIX_SA_FIRST_VINTAGE_MOM 6 {'preprocessing': 39348, 'eligibility': 81, 'ridge_fits': 72, 'coefficients': 19512, 'predictions': 3024, 'draws': 1152, 'sample_indices': 198912, 'nodes': 13674, 'candidates': 81073, 'fits': 36}
+PCPIX_SA_FIRST_VINTAGE_MOM 12 {'preprocessing': 52464, 'eligibility': 108, 'ridge_fits': 96, 'coefficients': 26016, 'predictions': 4032, 'draws': 1536, 'sample_indices': 261888, 'nodes': 18120, 'candidates': 107796, 'fits': 48}
+PCPIX_SA_FIRST_VINTAGE_MOM 24 {'preprocessing': 65580, 'eligibility': 135, 'ridge_fits': 120, 'coefficients': 32508, 'predictions': 5040, 'draws': 1920, 'sample_indices': 320256, 'nodes': 22524, 'candidates': 134211, 'fits': 60}
+PCPI_SA_FIRST_VINTAGE_MOM 1 {'preprocessing': 78696, 'eligibility': 162, 'ridge_fits': 144, 'coefficients': 39012, 'predictions': 6048, 'draws': 2304, 'sample_indices': 387456, 'nodes': 27032, 'candidates': 160668, 'fits': 72}
+PCPI_SA_FIRST_VINTAGE_MOM 3 {'preprocessing': 91812, 'eligibility': 189, 'ridge_fits': 168, 'coefficients': 45516, 'predictions': 7056, 'draws': 2688, 'sample_indices': 453888, 'nodes': 31440, 'candidates': 186968, 'fits': 84}
+PCPI_SA_FIRST_VINTAGE_MOM 6 {'preprocessing': 104928, 'eligibility': 216, 'ridge_fits': 192, 'coefficients': 52020, 'predictions': 8064, 'draws': 3072, 'sample_indices': 519168, 'nodes': 35844, 'candidates': 213191, 'fits': 96}
+PCPI_SA_FIRST_VINTAGE_MOM 12 {'preprocessing': 118044, 'eligibility': 243, 'ridge_fits': 216, 'coefficients': 58524, 'predictions': 9072, 'draws': 3456, 'sample_indices': 582144, 'nodes': 40168, 'candidates': 238747, 'fits': 108}
+PCPI_SA_FIRST_VINTAGE_MOM 24 {'preprocessing': 131160, 'eligibility': 270, 'ridge_fits': 240, 'coefficients': 65016, 'predictions': 10080, 'draws': 3840, 'sample_indices': 640512, 'nodes': 44590, 'candidates': 264042, 'fits': 120}
+{'preprocessing': 131160, 'eligibility': 270, 'ridge_fits': 240, 'coefficients': 65016, 'predictions': 10080, 'draws': 3840, 'sample_indices': 640512, 'nodes': 44590, 'candidates': 264042, 'fits': 120, 'metrics': 480}
+{'mean': 6.938893903907228e-18, 'scale': 6.938893903907228e-18, 'ridge_coefficients': 1.942890293094024e-15, 'ridge_intercept': 1.6653345369377348e-16, 'ridge_KKT': 1.8773429034307783e-15, 'actual': 0.0, 'ridge_prediction': 2.528532938583794e-14, 'node_mean': 2.7755575615628914e-16, 'node_sse': 2.1316282072803006e-14, 'gain': 3.730349362740526e-14, 'optimality': 8.271161533457416e-15, 'prediction': 0.0, 'metrics': 1.6653345369377348e-16}
+near_ties 74
+PASS
