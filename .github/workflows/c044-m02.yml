@@ -1,0 +1,57 @@
+name: C044 M02 independent wavelet replay
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c044-m02.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5
+      - name: Independently reconstruct all fits and predictions
+        run: |
+          set -euo pipefail
+          (cd results/C044/m00 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C044/m01 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 640 12474 468 13860 7392' results/C044/m01/fit.log
+          mkdir -p vintage derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C027/s01/reconciliation-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > vintage.zip
+          test "$(stat -c%s vintage.zip)" = "$bytes"
+          echo "$digest  vintage.zip" | sha256sum -c -
+          unzip -q vintage.zip candidate-targets.csv -d vintage
+          (ulimit -v 2097152; python scripts/c044-m02-audit.py results/C044/m00/history.csv vintage/candidate-targets.csv results/C044/m01) | tee derived/audit.log
+          grep -Fx PASS derived/audit.log
+          (cd derived && sha256sum *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c044-m02-independent-wavelet-replay
+          path: derived/
+          retention-days: 90
+      - name: Persist independent verification
+        run: |
+          set -euo pipefail
+          mkdir -p results/C044/m02
+          cp derived/* results/C044/m02/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C044/m02
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist independent C044 wavelet replay"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
