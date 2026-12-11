@@ -104,3 +104,5 @@ jobs:
             sleep 2
           done
           exit 1
+
+# Retry independent replay with explicit original joint-state ordering.
