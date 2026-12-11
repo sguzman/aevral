@@ -105,3 +105,5 @@ jobs:
           exit 1
 
 # Retry after correcting the native-lag API alias; no recipe changes.
+
+# Exact task-horizon joint-state roster; no fitting or imputation.
