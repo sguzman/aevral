@@ -1,3 +1,7 @@
+# C041 M00 submitted
+
+C038 artifact16480777153 metadata verified; 840 development keys, 838 strictly mature before cutoff, two same-day exclusions. Exact identity eligibility and original label join gate submitted. Next verify CI and freeze bounded selection rules. No assessment joins or new fits. Human action none.
+
 # C040 CLOSED; C041 M00 active
 
 C040 independent score replay48824251860 SUCCESS, artifact16543643807, 785 metrics,56622 paired losses,3318 intervals,30 critical values verified. Exact paired loss parity, max MAE discrepancy1.11e-16, max interval endpoint discrepancy4.44e-16. Final report campaigns/040-inflation-ensembles/FINAL.md. C041 next inventory genuine out-of-origin development prediction artifacts, mature outcome joins and exact C039 recipe identities; no assessment-driven membership selection. No new fits or scores this closure. Human action none.

@@ -1,0 +1,52 @@
+name: C041 M00 development eligibility
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/c041-m00.py', '.github/workflows/c041-m00.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and audit development evidence
+        run: |
+          set -euo pipefail
+          mkdir -p dev targets derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C038/m00/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > dev.zip
+          test "$(stat -c%s dev.zip)" = "$bytes"
+          echo "$digest  dev.zip" | sha256sum -c -
+          unzip -q dev.zip -d dev
+          (cd dev && sha256sum -c EVIDENCE.sha256)
+          cmp dev/EVIDENCE.sha256 results/C038/m00/EVIDENCE.sha256
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C027/s01/reconciliation-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > targets.zip
+          test "$(stat -c%s targets.zip)" = "$bytes"
+          echo "$digest  targets.zip" | sha256sum -c -
+          unzip -q targets.zip candidate-targets.csv -d targets
+          (ulimit -v 2097152; python3 scripts/c041-m00.py dev targets/candidate-targets.csv derived) | tee derived/gate.log
+          grep -F 'PASS 840 838 2040 ' derived/gate.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c041-m00-mature-development-errors
+          path: derived/
+          retention-days: 90
+      - name: Persist eligibility
+        run: |
+          set -euo pipefail
+          mkdir -p results/C041/m00
+          cp derived/eligibility.csv derived/gate.log derived/EVIDENCE.sha256 results/C041/m00/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C041/m00
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist C041 development eligibility audit"
+          git pull --rebase origin main
+          git push origin HEAD:main
