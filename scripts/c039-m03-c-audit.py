@@ -25,8 +25,8 @@ for fit in F.itertuples(index=False):
  tr=lab[(lab.target==t)&(lab.horizon==h)].sort_values('origin_et_month')
  dev=ev[(ev.target==t)&(ev.horizon==h)].sort_values('origin_et_month')
  block='macro' if f=='f04' else 'quarterly';names=blocks[block]
- joint_train=lab[lab.horizon==h].pivot(index='origin_et_month',columns='target',values='lag2').sort_index(axis=1)
- joint_eval=ev[ev.horizon==h].pivot(index='origin_et_month',columns='target',values='lag2').sort_index(axis=1)
+ joint_train=lab[lab.horizon==h].pivot(index='origin_et_month',columns='target',values='lag2').reindex(columns=['PCPI_SA_FIRST_VINTAGE_MOM','PCPIX_SA_FIRST_VINTAGE_MOM'])
+ joint_eval=ev[ev.horizon==h].pivot(index='origin_et_month',columns='target',values='lag2').reindex(columns=['PCPI_SA_FIRST_VINTAGE_MOM','PCPIX_SA_FIRST_VINTAGE_MOM'])
  if f=='f03':
   assert joint_train.loc[tr.origin_et_month].notna().all().all()
   dev=dev[joint_eval.loc[dev.origin_et_month].notna().all(axis=1).to_numpy()]
