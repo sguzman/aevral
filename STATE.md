@@ -1,3 +1,7 @@
+# C042 M00 methodology locked
+
+Two fixed family-average pools/task, 114 distinct family components, 16 eligible task/fold pairs, 180 maximum stacking fits. D2 h12/h24 excluded for <24 mature training labels. Strict cutoff chronology, simplex regularized MSE objective, five lambdas, pooled validation MAE, independent KKT checks. Exact pool and fit keys committed. Next implement Rust solver and independent verification using C041 mature-error archive only; no assessment outcomes. Human action none.
+
 # C041 CLOSED; C042 M00 active
 
 Independent replay48854923057 SUCCESS, artifact16560465344. All956 metrics,44236 losses,2733 intervals,30 critical values verified; exact loss parity. C041 final report persisted. C042 next freeze bounded simplex regularized stacking pool and penalty ladder, chronological inner validation with labels mature before validation origin; use C041 M00 mature development archive, no assessment-driven selection. Final fixed cutoff2021-01-01. Human action none.
