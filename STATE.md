@@ -1,3 +1,7 @@
+# C040 M00 passed; M01 submitted
+
+M00 run48820488603 success, artifact16543900218 verified metadata and persisted gate PASS12162 209 70 1076. Zero duplicate sequences. Four configurations/task full support; three common support. M01 Rust prediction-only implementation and independent Python fsum replay submitted; expected 3716 predictions, zero fits, no outcomes. Next inspect M01 actual CI, correct technical issues only; register successful evidence, then freeze matched contrasts and implement separate scoring. Development archive inventory pending. Human action none.
+
 # C040 M00 — archive gate submitted
 
 70 groups, 1076 rational memberships locked, zero new scores/fits. Corrected generator parsing. Next inspect C040 M00 workflow; if passed register artifact and proceed Rust M01; if failed correct technical defect only. Development archive inventory pending. No human action.
