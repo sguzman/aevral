@@ -1,3 +1,6 @@
+# C043 CLOSED; C044 M00 active
+Independent replay48884050051 and Rust checks48884050018 SUCCESS; 30199 forecasts,1486 metrics,91786 paired losses,5502 intervals,30 critical values verified, exact paired losses. Final report c014a4c0f6d5f820c9c92df37230137ee385dae0; extension queue advanced 3850dda3650a3e1879333ca1818443519daa5686. Direct adaptation40:18 lower,12 higher,10 equal; one adjusted favorable R0452 core PCE h24, delta-.000226pp, sensitivity not robust at6/12 blocks. Equal pool60:0 adjusted favorable,4 unfavorable. Next C044 M00 audit origin-specific vintage history availability and exact mature label/support keys; freeze causal Haar scales2/4/8/16, prefix invariance/reconstruction, raw-lag and parameter-matched controls, component alignment and finite fit caps before any fit. C045 queued; historical assessment exploratory. Human action none.
+
 # C043 M02 PASS; M03 scoring submitted
 
 M02 run48873280014 and Rust checks48873279997 passed. Artifact16569400995;3102 predictions independently verified max error1.11e-16. M03 frozen 1834 contrasts,91786 matched rows,5502 intervals,543 groups. Categories {"vs_fixed_reference":180,"vs_individual":1074,"vs_diversity":420,"vs_equal_pool":60,"vs_learned_stack":60,"conditional_vs_global":40}. Next inspect primary scoring then independent replay. No new fits; exploratory assessment only. Human action none.
