@@ -1,3 +1,7 @@
+# C042 M02 PASS; M03 scoring submitted
+
+M02 run48864857457, Rust checks48864857555 passed. Artifact16564532769; 7709 predictions independently verified max error1.11e-16. M03 frozen 806 contrasts, 40527 matched rows, 2418 intervals, 483 groups. Next inspect primary scoring and independent replay. No new fits; exploratory assessment only. Human action none.
+
 # C042 M01 PASS; M02 submitted
 
 M01 run48859833723 and Rust checks48859833642 passed. All180 fits,20 final stacks independently certified. Artifact16562469410. Selected lambda counts .01:9,.1:3,1:0,10:1,100:7. M02 locked 134 groups,493 constituent assignments,7709 prediction keys,112 complete groups (10 stacks). Zero-weight members retained for strict support. Rust predictor and independent membership/arithmetic audit submitted. Next verify CI and freeze M03 scoring contrasts. Human action none.
