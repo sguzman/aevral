@@ -1,0 +1,58 @@
+name: C044 M01 frozen wavelet ridge fits
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c044-m01.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify inputs and stage mature labels
+        run: |
+          set -euo pipefail
+          (cd results/C044/m00 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 3118 37416 3066 zero fitted models; no assessment target magnitudes used' results/C044/m00/gate.log
+          mkdir -p vintage derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C027/s01/reconciliation-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > vintage.zip
+          test "$(stat -c%s vintage.zip)" = "$bytes"
+          echo "$digest  vintage.zip" | sha256sum -c -
+          unzip -q vintage.zip candidate-targets.csv -d vintage
+          python3 scripts/c044-m01-stage.py results/C044/m00/history.csv vintage/candidate-targets.csv mature.csv
+          rm -rf vintage vintage.zip
+      - name: Build and execute locked Rust fits
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin c044_wavelet -j 1
+          cargo build --locked --release --bin c044_wavelet -j 1
+          (ulimit -v 2097152; target/release/c044_wavelet results/C044/m00/history.csv mature.csv results/C044/m00/fit-support.csv derived) | tee derived/fit.log
+          grep -Fx 'PASS 640 12474 468 13860 7392' derived/fit.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c044-m01-frozen-wavelet-fits
+          path: derived/
+          retention-days: 90
+      - name: Persist frozen fits and forecasts
+        run: |
+          set -euo pipefail
+          mkdir -p results/C044/m01
+          cp derived/* results/C044/m01/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C044/m01
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist C044 frozen wavelet fits"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
