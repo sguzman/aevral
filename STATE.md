@@ -1,3 +1,7 @@
+# C042 M01 submitted
+
+Rust projected-simplex gradient solver and independent Python convex KKT/chronology replay committed. Continue iterations until both locked residual and KKT thresholds satisfied, cap100000. Explicit failed inner/final fit rows; no assessment access. 160 inner fits and <=20 final fits. Next inspect CI, failures, weights and selection evidence. Human action none.
+
 # C042 M00 methodology locked
 
 Two fixed family-average pools/task, 114 distinct family components, 16 eligible task/fold pairs, 180 maximum stacking fits. D2 h12/h24 excluded for <24 mature training labels. Strict cutoff chronology, simplex regularized MSE objective, five lambdas, pooled validation MAE, independent KKT checks. Exact pool and fit keys committed. Next implement Rust solver and independent verification using C041 mature-error archive only; no assessment outcomes. Human action none.
