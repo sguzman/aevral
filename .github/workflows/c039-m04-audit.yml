@@ -1,0 +1,77 @@
+name: C039 M04 independent score replay
+on:
+  push:
+    branches: [main]
+    paths: ['results/C039/m04/artifact.csv']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore immutable forecast lock before accessing outcomes
+        run: |
+          set -euo pipefail
+          mkdir -p predictions targets derived scores results/C039/m04-audit
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C039/m03/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > predictions.zip
+          test "$(stat -c%s predictions.zip)" = "$bytes"
+          echo "$digest  predictions.zip" | sha256sum -c -
+          unzip -q predictions.zip -d predictions
+          (cd predictions && sha256sum -c EVIDENCE.sha256)
+          cmp predictions/EVIDENCE.sha256 results/C039/m03/EVIDENCE.sha256
+          sha256sum -c predictions/source-identity.sha256
+          grep -F 'PASS 12162 209 328 2392 1196 555 32341' predictions/freeze.log
+          (cd results/C027/s04 && sha256sum -c EVIDENCE.sha256)
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C027/s01/reconciliation-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > targets.zip
+          test "$(stat -c%s targets.zip)" = "$bytes"
+          echo "$digest  targets.zip" | sha256sum -c -
+          unzip -q targets.zip candidate-targets.csv -d targets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install numerical dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Restore immutable scoring outputs
+        run: |
+          set -euo pipefail
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C039/m04/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > scores.zip
+          test "$(stat -c%s scores.zip)" = "$bytes"
+          echo "$digest  scores.zip" | sha256sum -c -
+          unzip -q scores.zip -d scores
+          (cd scores && sha256sum -c EVIDENCE.sha256)
+          cmp scores/EVIDENCE.sha256 results/C039/m04/EVIDENCE.sha256
+      - name: Independently replay actuals, losses, ranks and direct-index bootstrap
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python scripts/c039-m04-independent-audit.py predictions targets/candidate-targets.csv scores) | tee derived/independent-audit.log
+          grep -Fx PASS derived/independent-audit.log
+          (cd derived && sha256sum *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c039-m04-independent-score-replay
+          path: derived/
+          retention-days: 90
+      - name: Persist independent score verification
+        run: |
+          set -euo pipefail
+          cp derived/* results/C039/m04-audit/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C039/m04-audit
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist independently reconstructed final assessment scores"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
