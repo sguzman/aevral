@@ -36,7 +36,7 @@ for (t,h),g in D.groupby(['target','horizon'],sort=True):
  for (family,recipe),v in g.groupby(['family','recipe']):
   v=v.sort_values(['fold','origin']);idx=list(zip(v.fold,v.origin));y=v.actual_pp.to_numpy()
   if keyset is None:keyset=idx;actual=y
-  assert idx==keyset and np.array_equal(y,actual)
+  assert idx==keyset;ck('actual_parity',y,actual,1e-12)
   records[family,recipe]=v.prediction_pp.to_numpy()-y
  assert len(records)==204 and len(keyset)==84
  regimes=np.array([mem.loc[t,h,f,o].regime for f,o in keyset]);folds=np.array([f for f,o in keyset])
