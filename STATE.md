@@ -1,3 +1,7 @@
+# C043 M00 causal feature audit submitted
+
+Locked separate level and volatility classifiers: C037 lag2 negative/low/high at0,.2pp; sample SD of contiguous12 same-vintage growths threshold .2pp, explicit missing. Gate independently reconstructs17232 lag slots on838 mature dev +598 assessment keys from original vintage levels and verifies archives, masks and C037 membership. No assessment outcomes or fits. Direct artifact metadata endpoint unavailable; workflow restores actual bytes with hash checks. Next verify CI and freeze shrinkage/min-support/fallback rules. Human action none.
+
 # C042 CLOSED; C043 M00 active
 
 Independent replay48870415798 SUCCESS, artifact16568040491; all1336 metrics,40527 paired losses,2418 intervals,30 critical values verified. Exact loss parity. C042 final report persisted. Latest Rust checks48870415796 still in progress when inspected; prior primary regression passed. C043 next audit actual causal as-of regime features and support in C037/C027 archives, freeze thresholds, shrinkage and fallback before fitting; use C041 mature errors, no retrospective crisis labels or assessment-driven tuning. Human action none.

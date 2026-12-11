@@ -1,0 +1,53 @@
+name: C043 M00 causal regime feature audit
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/c043-m00.py', '.github/workflows/c043-m00.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore audited feature and vintage archives
+        run: |
+          set -euo pipefail
+          mkdir -p baseline vintage derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C028/b01/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > baseline.zip
+          test "$(stat -c%s baseline.zip)" = "$bytes"
+          echo "$digest  baseline.zip" | sha256sum -c -
+          unzip -q baseline.zip -d baseline
+          (cd baseline/b00 && sha256sum -c EVIDENCE.sha256)
+          cmp baseline/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C027/s01/reconciliation-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > vintage.zip
+          test "$(stat -c%s vintage.zip)" = "$bytes"
+          echo "$digest  vintage.zip" | sha256sum -c -
+          unzip -q vintage.zip vintage-panel.csv -d vintage
+          (cd results/C037/m00 && sha256sum -c EVIDENCE.sha256)
+          (ulimit -v 2097152; python3 scripts/c043-m00.py baseline/b00 vintage/vintage-panel.csv derived) | tee derived/gate.log
+          grep -Fx 'PASS 838 598 17232 zero assessment outcomes zero fits' derived/gate.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c043-m00-causal-regime-keys
+          path: derived/
+          retention-days: 90
+      - name: Persist regime feature evidence
+        run: |
+          set -euo pipefail
+          mkdir -p results/C043/m00
+          cp derived/* results/C043/m00/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C043/m00
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist C043 causal regime feature audit"
+          git pull --rebase origin main
+          git push origin HEAD:main
