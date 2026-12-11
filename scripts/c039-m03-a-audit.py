@@ -38,8 +38,8 @@ for fit in F.itertuples(index=False):
  dev=ev[(ev.target==t)&(ev.horizon==h)].sort_values('origin_et_month')
  if r=='intercept':names=[]
  else:
-  block,tag=r.rsplit('_',1) if '_ridge' in r else r.rsplit('_',2)[::2]
-  if '_ridge' not in r:block,kind,seed=r.rsplit('_',2);seed=int(seed[1:])
+  if '_ridge' in r:block,tag=r.rsplit('_',1)
+  else:block,kind,seed=r.rsplit('_',2);seed=int(seed[1:])
   if '_w' in block:
    block,w=block.rsplit('_w',1);start=pd.Period('2021-01',freq='M')-int(w);tr=tr[tr.origin_et_month>=str(start)]
   names=blocks[block]
@@ -55,7 +55,7 @@ for fit in F.itertuples(index=False):
   a=xx[row.feature].to_numpy();v=a[np.isfinite(a)];k=len(v);assert k==row.finite
   if k<24 or 4*k<n:decision='coverage'
   else:
-   m=seq(v)/k;sd=math.sqrt(seq((float(q)-m)**2 for q in v)/n)
+   m=seq(v)/k;sd=math.sqrt(seq((float(q)-m)*(float(q)-m) for q in v)/n)
    if sd<=1e-12:decision='constant'
    else:
     key=tuple(None if np.isnan(q) else float(q) for q in a);decision='duplicate' if key in seen else 'kept';seen.add(key)
