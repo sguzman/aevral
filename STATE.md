@@ -1,3 +1,7 @@
+# C041 M01 selector submitted
+
+Rust all-pairs and greedy selector plus independent Python replay committed. Seven frozen recipes per task, 70 ensembles, 240 membership rows expected (4*2+3+5+8=24/task). Development-only mature-error archive restoration, no assessment joins. Next inspect CI; exact tie/rounding discrepancies require technical resolution without assessment access. Human action none.
+
 # C041 M00 PASS; M01 selection lock
 
 M00 run48829965266 success, artifact16545858280, all209 identities eligible; 838/840 strictly mature keys. M01 seven recipes/task locked in campaigns/041-inflation-diversity/M01-lock.md. Next implement Rust selector and independent replay. No selection executed yet, no assessment joins, no new fits. Human action none.
