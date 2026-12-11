@@ -1,0 +1,38 @@
+
+running 33 tests
+test boost::tests::invalid_rate ... ok
+test boost::tests::one_round_shrinkage ... ok
+test boost::tests::constant_target ... ok
+test cart::tests::constant_leaf ... ok
+test cart::tests::exact_split ... ok
+test cart::tests::minimum_leaf ... ok
+test cart::tests::lexical_tie ... ok
+test cart::tests::rejects_nonfinite ... ok
+test classical::tests::calendar_alignment_and_drift ... ok
+test classical::tests::constant_series ... ok
+test classical::tests::missing_slots_no_backfill ... ok
+test classical::tests::reject_invalid ... ok
+test boost::tests::monotone_and_fixed_rounds ... ok
+test forest::tests::reject_invalid ... ok
+test forest::tests::splitmix_fixture ... ok
+test qa::tests::additive_linear_fixture ... ok
+test qa::tests::constant_target ... ok
+test forest::tests::extra_no_bootstrap ... ok
+test qa::tests::no_crossing ... ok
+test qa::tests::order_statistics ... ok
+test qa::tests::quantile_separation ... ok
+test regularized::tests::fold_only_lexical_missing ... ok
+test regularized::tests::primal_analytic ... ok
+test regularized::tests::rejects_invalid_penalty ... ok
+test robust_pls::tests::huber_dual ... ok
+test forest::tests::constant_leaf ... ok
+test robust_pls::tests::huber_guards ... ok
+test robust_pls::tests::huber_location ... ok
+test robust_pls::tests::huber_outlier ... ok
+test robust_pls::tests::pls_degenerate ... ok
+test robust_pls::tests::pls_rank_two ... ok
+test regularized::tests::dual_analytic ... ok
+test forest::tests::deterministic_draws ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
