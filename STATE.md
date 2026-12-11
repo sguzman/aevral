@@ -1,3 +1,7 @@
+# C042 CLOSED; C043 M00 active
+
+Independent replay48870415798 SUCCESS, artifact16568040491; all1336 metrics,40527 paired losses,2418 intervals,30 critical values verified. Exact loss parity. C042 final report persisted. Latest Rust checks48870415796 still in progress when inspected; prior primary regression passed. C043 next audit actual causal as-of regime features and support in C037/C027 archives, freeze thresholds, shrinkage and fallback before fitting; use C041 mature errors, no retrospective crisis labels or assessment-driven tuning. Human action none.
+
 # C042 M03 primary score PASS; independent replay submitted
 
 Run48868537848 and Rust checks48868537921 passed. Artifact16567160631; 1336 metrics,2418 intervals,40527 matched losses. All806 primary comparisons98 favorable,26 unfavorable,682 remaining; 603 negative deltas. Direct matching equal pools20: five negative negligible deltas, zero adjusted favorable, five adjusted unfavorable,15 remaining. No learned stack rank1 in either common or complete; single-family control ties original Kalman at headline1, not new stack. Independent replay submitted; next verify and close C042 then C043. Exploratory only. Human action none.

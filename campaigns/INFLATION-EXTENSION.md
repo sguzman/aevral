@@ -7,8 +7,8 @@ Authorized in the 2026-12-11 continuation handoff after C039 closed. Six bounded
 |---|---|---|
 | C040 | Equal-weight heterogeneous ensembles | Closed: independently verified; see [C040 final report](040-inflation-ensembles/FINAL.md) |
 | C041 | Error-diversity ensembles | Closed: independently verified; see [C041 final report](041-inflation-diversity/FINAL.md) |
-| C042 | Constrained stacking | Active: M00 chronological fit/validation lock |
-| C043 | Regime-dependent ensembles | Queued |
+| C042 | Constrained stacking | Closed: independently verified; see [C042 final report](042-inflation-stacking/FINAL.md) |
+| C043 | Regime-dependent ensembles | Active: M00 as-of regime feature and support audit |
 | C044 | Causal wavelet decomposition and forecasting | Queued |
 | C045 | Wavelet–ensemble hybrids and final extension closure | Queued |
 
