@@ -1,0 +1,38 @@
+name: C037 M00 outcome-free regime support
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c037-m00-support.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore immutable archives and audit support only
+        run: |
+          set -euo pipefail
+          mkdir -p inputs results/C037/m00
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16316426979/zip" > inputs/b00.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16474855789/zip" > inputs/tournament.zip
+          (ulimit -v 2097152; python3 scripts/c037-m00-support.py inputs results/C037/m00) | tee results/C037/m00/run.log
+          (cd results/C037/m00 && sha256sum *.csv summary.json run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist verified support and slice keys
+        run: |
+          set -euo pipefail
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C037/m00
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist outcome-free C037 regime and calibration support"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
