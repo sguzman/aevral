@@ -1,0 +1,51 @@
+name: C044 M00 causal wavelet support audit
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/c044-m00.py', '.github/workflows/c044-m00.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore hash-pinned vintage and target registry
+        run: |
+          set -euo pipefail
+          mkdir -p vintage derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C027/s01/reconciliation-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > vintage.zip
+          test "$(stat -c%s vintage.zip)" = "$bytes"
+          echo "$digest  vintage.zip" | sha256sum -c -
+          unzip -q vintage.zip vintage-panel.csv candidate-targets.csv -d vintage
+          (cd results/C043/m03-audit && sha256sum -c EVIDENCE.sha256)
+          grep -Fx PASS results/C043/m03-audit/audit.log
+          (ulimit -v 2097152; python3 scripts/c044-m00.py vintage/vintage-panel.csv vintage/candidate-targets.csv derived) | tee derived/gate.log
+          grep -E '^PASS 3118 37416 [0-9]+ zero fitted models; no assessment target magnitudes used$' derived/gate.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c044-m00-causal-wavelet-support
+          path: derived/
+          retention-days: 90
+      - name: Persist source and support evidence
+        run: |
+          set -euo pipefail
+          mkdir -p results/C044/m00
+          cp derived/* results/C044/m00/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C044/m00
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist C044 causal wavelet history and support"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
