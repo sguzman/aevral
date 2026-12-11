@@ -1,0 +1,71 @@
+name: C039 M02 calibration zero-fit support
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c039-m02-support.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore immutable preassessment input
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C039/m02-support
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C028/b01/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > b00.zip
+          test "$(stat -c%s b00.zip)" = "$bytes"
+          echo "$digest  b00.zip" | sha256sum -c -
+          unzip -q b00.zip 'b00/*' -d inputs
+          (cd inputs/b00 && sha256sum -c EVIDENCE.sha256)
+          cmp inputs/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+      - name: Enumerate and independently gate inner calibration support
+        run: |
+          set -euo pipefail
+          python3 scripts/c039-m02-support.py inputs/b00/preassessment.csv derived | tee derived/support.log
+          cargo test --locked --bin c039_calibration | tee derived/tests.log
+          cargo build --locked --release --bin c039_calibration
+          mkdir -p derived/gate
+          (ulimit -v 2097152; timeout 120s target/release/c039_calibration inputs/b00/preassessment.csv derived/grid.csv derived/gate --audit-only) | tee derived/gate.log
+          python3 - <<'PY'
+          import csv,collections
+          def read(p):
+              with open(p,newline="") as f:return list(csv.DictReader(f))
+          g=read("derived/grid.csv");s=read("derived/gate/support.csv");k=read("derived/calibration-keys.csv")
+          key=lambda r:(r["target"],r["horizon"],r["cutoff"])
+          counts=collections.Counter((key(r),r["role"]) for r in s)
+          assert len(g)<=50 and len({key(r) for r in g})==len(g)
+          for r in g:
+              assert counts[key(r),"train"]==int(r["n_train"]) and counts[key(r),"eval"]==int(r["n_eval"])
+          assert {(r["target"],r["horizon"],r["cutoff"],r["origin"],r["available"]) for r in s if r["role"]=="eval"}=={(r["target"],r["horizon"],r["inner_cutoff"],r["origin"],r["available"]) for r in k}
+          assert len(read("derived/gate/preprocessing.csv"))==12*len(g)
+          assert not read("derived/gate/fits.csv") and not read("derived/gate/point-predictions.csv")
+          print("PASS",len(g),len(k),len(s),"zero fits")
+          PY
+          (cd derived && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c039-m02-calibration-support
+          path: derived/
+          retention-days: 90
+      - name: Persist immutable calibration grid and gate
+        run: |
+          set -euo pipefail
+          cp derived/{grid.csv,calibration-keys.csv,summary.csv,support.log,gate.log,tests.log,EVIDENCE.sha256} results/C039/m02-support/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C039/m02-support
+          git diff --cached --quiet && exit 0
+          git commit -m "Freeze final causal calibration support before fitting"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
