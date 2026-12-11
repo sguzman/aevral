@@ -1,3 +1,7 @@
+# C043 M02 PASS; M03 scoring submitted
+
+M02 run48873280014 and Rust checks48873279997 passed. Artifact16569400995;3102 predictions independently verified max error1.11e-16. M03 frozen 1834 contrasts,91786 matched rows,5502 intervals,543 groups. Categories {"vs_fixed_reference":180,"vs_individual":1074,"vs_diversity":420,"vs_equal_pool":60,"vs_learned_stack":60,"conditional_vs_global":40}. Next inspect primary scoring then independent replay. No new fits; exploratory assessment only. Human action none.
+
 # C043 M01 PASS; M02 submitted
 
 M01 run48872860111 success, artifact16569110679; all160 vectors independently verified. Latest Rust checks48872860162 in progress. M02 locked60 groups,2272 flattened weights,3102 forecast keys,30 complete groups, routing counts {"global":1034,"local":1511,"fallback":181,"global_equivalent":376}. No outcomes. Rust prediction and independent replay submitted; next inspect CI and lock M03 matched comparisons. Human action none.
