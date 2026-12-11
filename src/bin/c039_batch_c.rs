@@ -7,7 +7,7 @@
 use dynamic_factor::{Params,V,K};
 #[path="../inflation/bvar.rs"] mod bvar;
 #[path="../inflation/native_lags.rs"] mod native_lags;
-use native_lags::{lag_groups,LagDesign};
+use native_lags::{groups as lag_groups,LagDesign};
 use regularized::{prepare,transform,RidgeSystem};
 use std::{collections::{BTreeMap,BTreeSet},env,fs::{self,File},io::{BufRead,BufReader,BufWriter,Write},path::{Path,PathBuf}};
 const CUTOFF:&str="2021-01-01";
