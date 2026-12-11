@@ -1,0 +1,105 @@
+name: C039 M00-C factor prediction-only gate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c039-m00-c.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore hash-locked inputs only
+        run: |
+          set -euo pipefail
+          mkdir -p inputs derived results/C039/m00-c
+          while read -r name registry; do
+            IFS=, read -r id digest bytes expiry < <(tail -n1 "$registry")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
+            test "$(stat -c%s "$name.zip")" = "$bytes"
+            echo "$digest  $name.zip" | sha256sum -c -
+            if [[ "$name" == b00 ]]; then
+              unzip -q "$name.zip" 'b00/*' -d inputs
+              (cd inputs/b00 && sha256sum -c EVIDENCE.sha256)
+              cmp inputs/b00/EVIDENCE.sha256 results/C028/b00/derived.sha256
+            else
+              mkdir -p "inputs/$name"
+              unzip -q "$name.zip" -d "inputs/$name"
+              (cd "inputs/$name" && sha256sum -c EVIDENCE.sha256)
+            fi
+          done <<'REGISTRIES'
+          b00 results/C028/b01/artifact.csv
+          panel results/C035/m01-b/artifact.csv
+          prior results/C028/b05-predict/artifact.csv
+          REGISTRIES
+          cmp inputs/panel/EVIDENCE.sha256 results/C035/m01-b/panel.sha256
+          cmp inputs/prior/EVIDENCE.sha256 results/C028/b05-predict/EVIDENCE.sha256
+          (cd results/C038/m03-support && sha256sum -c EVIDENCE.sha256)
+          python3 - <<'PY'
+          import csv
+          def read(p):
+              with open(p,newline="") as f:return list(csv.DictReader(f))
+          d=read("inputs/panel/feature-dictionary.csv")
+          with open("inputs/feature-blocks.csv","w",newline="") as f:
+              w=csv.writer(f);w.writerow(["feature","observation_frequency"])
+              w.writerows((r["feature"],r["observation_frequency"]) for r in d if r["series"] not in {"PCPI","PCPIX"})
+          a=read("inputs/b00/assessment-features.csv")
+          assert len(a)==598 and all("actual_pp" not in r for r in a)
+          roster=read("campaigns/038-inflation-tournament/C039-execution-roster.csv")
+          k=lambda r:(r["target"],r["horizon"],r["family"],r["recipe"])
+          assert len(roster)==209 and len({k(r) for r in roster})==209
+          p=read("inputs/prior/assessment-predictions.csv")
+          assert len(p)==3397 and all("actual_pp" not in r for r in p)
+          expected={k(r) for r in roster if r["execution_route"]=="reuse_verified_C028"}
+          assert len(expected)==57 and {k(r) for r in p}==expected
+          keys={(r["target"],r["horizon"],r["origin_et_month"]) for r in a}
+          assert all((r["target"],r["horizon"],r["origin_et_month"]) in keys for r in p)
+          assert len({(*k(r),r["origin_et_month"]) for r in p})==3397
+          PY
+      - name: Compile and run factor batch C zero-fit gate
+        run: |
+          set -euo pipefail
+          cargo test --locked --bin c039_batch_c | tee derived/tests.log
+          cargo build --locked --release --bin c039_batch_c
+          roster=campaigns/038-inflation-tournament/C039-execution-roster.csv
+          mkdir -p derived/gate
+          (ulimit -v 2097152; timeout 120s target/release/c039_batch_c inputs/b00/preassessment.csv inputs/b00/assessment-features.csv inputs/panel/origin-features.csv inputs/feature-blocks.csv "$roster" derived/gate C --audit-only) | tee derived/gate.log
+          python3 - <<'PY'
+          import csv
+          def read(p):
+              with open(p,newline="") as f:return list(csv.DictReader(f))
+          roster=read("campaigns/038-inflation-tournament/C039-execution-roster.csv")
+          k=lambda r:(r["target"],r["horizon"],r["family"],r["recipe"])
+          a=read("derived/gate/eligibility.csv")
+          assert len(a)==10 and {k(r) for r in a}=={k(r) for r in roster if r["family"] in {"f01","f02","f03","f04"}}
+          assert all(int(r["n_eval"])=={1:68,3:66,6:63,12:57,24:45}[int(r["horizon"])]-(2 if r["family"]=="f03" and r["horizon"] in {"1","3","6"} else 0) for r in a) and all(r["status"]=="eligible" for r in a)
+          assert not read("derived/gate/fits.csv") and not read("derived/gate/assessment-predictions.csv")
+          print("PASS 10 zero-fit eligible batch C groups, no assessment outcomes")
+          PY
+          (cd derived && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c039-m00-c-eligibility
+          path: derived/
+          retention-days: 90
+      - name: Persist stage evidence
+        run: |
+          set -euo pipefail
+          cp derived/{EVIDENCE.sha256,tests.log,gate.log} results/C039/m00-c/
+          cp derived/gate/eligibility.csv results/C039/m00-c/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C039/m00-c
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist factor batch C eligibility"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
