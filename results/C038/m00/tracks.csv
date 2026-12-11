@@ -1,0 +1,5 @@
+track,campaign,predictions,units,status
+monthly,C028-C037,171360,monthly endpoint pp,matched
+quarterly,C036,1020,quarterly-average annualized pp,separate
+probabilistic,C037,3360,monthly endpoint distributions,separate
+components,C034,0,unavailable,acquisition timeout; no fits
