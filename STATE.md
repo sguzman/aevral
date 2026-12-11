@@ -1,3 +1,7 @@
+# C040 CLOSED; C041 M00 active
+
+C040 independent score replay48824251860 SUCCESS, artifact16543643807, 785 metrics,56622 paired losses,3318 intervals,30 critical values verified. Exact paired loss parity, max MAE discrepancy1.11e-16, max interval endpoint discrepancy4.44e-16. Final report campaigns/040-inflation-ensembles/FINAL.md. C041 next inventory genuine out-of-origin development prediction artifacts, mature outcome joins and exact C039 recipe identities; no assessment-driven membership selection. No new fits or scores this closure. Human action none.
+
 # C040 M02 score PASS; independent replay submitted
 
 Score run48823696055 passed, artifact16544332515, 785 metrics, 3318 intervals, 56622 paired rows. Ensembles win 5/10 complete and 5/10 common tasks descriptively. Primary simultaneous 143 favorable,14 unfavorable,949 overlap; all resolved. Independent replay adapted C039 direct-index bootstrap, verifies actuals, all metrics, exact keys, losses and uncertainty. Next inspect actual independent replay; correct technical issues only, then close C040 with report and proceed C041 archive inventory. No new fits; exploratory. Human action none.

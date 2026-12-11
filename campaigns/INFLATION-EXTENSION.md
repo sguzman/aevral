@@ -5,8 +5,8 @@ Authorized in the 2026-12-11 continuation handoff after C039 closed. Six bounded
 ## Queue
 | ID | Work | Status |
 |---|---|---|
-| C040 | Equal-weight heterogeneous ensembles | Active: M00 artifact/support audit, no new scores |
-| C041 | Error-diversity ensembles | Queued |
+| C040 | Equal-weight heterogeneous ensembles | Closed: independently verified; see [C040 final report](040-inflation-ensembles/FINAL.md) |
+| C041 | Error-diversity ensembles | Active: M00 development archive inventory |
 | C042 | Constrained stacking | Queued |
 | C043 | Regime-dependent ensembles | Queued |
 | C044 | Causal wavelet decomposition and forecasting | Queued |
