@@ -1,3 +1,7 @@
+# C042 M01 PASS; M02 submitted
+
+M01 run48859833723 and Rust checks48859833642 passed. All180 fits,20 final stacks independently certified. Artifact16562469410. Selected lambda counts .01:9,.1:3,1:0,10:1,100:7. M02 locked 134 groups,493 constituent assignments,7709 prediction keys,112 complete groups (10 stacks). Zero-weight members retained for strict support. Rust predictor and independent membership/arithmetic audit submitted. Next verify CI and freeze M03 scoring contrasts. Human action none.
+
 # C042 M01 submitted
 
 Rust projected-simplex gradient solver and independent Python convex KKT/chronology replay committed. Continue iterations until both locked residual and KKT thresholds satisfied, cap100000. Explicit failed inner/final fit rows; no assessment access. 160 inner fits and <=20 final fits. Next inspect CI, failures, weights and selection evidence. Human action none.

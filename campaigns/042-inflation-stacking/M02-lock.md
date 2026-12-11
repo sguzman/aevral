@@ -1,0 +1,3 @@
+# C042 M02 prediction-only lock
+
+M01 all180 fits passed independent KKT replay;20 selected final stacks. Freeze flattened weights from exact final family weights and within-family rational membership, including zero-weight constituents in strict support intersection. 134 groups (20 stacks +114 family controls), 493 constituent assignments, 7709 predictions, 112 full-support groups (10 stacks). Independent audit reconstructs membership and support, no outcomes. Next compare stacks to corresponding C040 pools, all single-family controls and C041 recipes/fixed references on frozen intersections. Historical exposed assessment only.
