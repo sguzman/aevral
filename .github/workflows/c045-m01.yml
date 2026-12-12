@@ -1,0 +1,52 @@
+name: C045 M01 constrained hybrid stacking
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c045-m01.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify frozen mature development inputs
+        run: |
+          set -euo pipefail
+          (cd results/C045/m00 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 838 3352 40 16 360 324 zero assessment joins zero fits' results/C045/m00/gate.log
+          mkdir -p derived
+      - uses: cachix/install-nix-action@v31
+      - name: Rust constrained hybrid optimization
+        run: |
+          set -euo pipefail
+          nix develop --command bash -c 'ulimit -v 2097152; cargo run --locked --release --bin c045_stack -j 1 -- results/C045/m00/mature-errors.csv results/C045/m00 derived' | tee derived/selection.log
+      - name: Independent optimality and chronology replay
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python3 scripts/c045-m01-audit.py results/C045/m00/mature-errors.csv results/C045/m00 derived) | tee derived/audit.log
+          cmp derived/selection.log derived/audit.log
+          (cd derived && sha256sum *.csv *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c045-m01-verified-hybrid-weights
+          path: derived/
+          retention-days: 90
+      - name: Persist selection evidence
+        run: |
+          set -euo pipefail
+          mkdir -p results/C045/m01
+          cp derived/* results/C045/m01/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C045/m01
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist independently verified C045 hybrid fits"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
