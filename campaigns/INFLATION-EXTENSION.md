@@ -10,7 +10,7 @@ Authorized in the 2026-12-11 continuation handoff after C039 closed. Six bounded
 | C042 | Constrained stacking | Closed: independently verified; see [C042 final report](042-inflation-stacking/FINAL.md) |
 | C043 | Regime-dependent ensembles | Closed: independently verified; see [C043 final report](043-inflation-regimes/FINAL.md) |
 | C044 | Causal wavelet decomposition and forecasting | Closed: independently verified; see [C044 final report](044-inflation-wavelets/FINAL.md) |
-| C045 | Wavelet–ensemble hybrids and final extension closure | Active: M00 development-only support and recipe lock |
+| C045 | Wavelet–ensemble hybrids and final extension closure | Closed: independently verified; see [C045 final report](045-inflation-hybrids/FINAL.md) |
 
 ## Shared contract
 Reuse C027 first-release headline/core CPI, ten existing horizon/target tasks, as-of timestamps and exact C039 keys; no new sources, paid data, trading, energy/weather expansion or GPU. Rust-first CPU; Python for independent audit/acquisition only. All C039 outcomes are exposed: every assessment comparison is exploratory; no new independent holdout is claimed. Keep full natural support and fixed matched support distinct; compare with latest, mean12, fixed .2, same-support constituent controls and existing classical baselines; report MAE primary, RMSE and bias, paired temporal uncertainty using C039 calendar-block protocol. Freeze finite recipe/contrast manifests, data fingerprints and support before scoring, retain all failures; no assessment-driven recipe changes. Historical development prediction availability is to be verified, not assumed. Any selection or learned weights must use genuine out-of-origin development forecasts and labels mature before fitting, never in-sample fitted values or C039 assessment outcomes. Fixed 2021-01-01 fit cutoff for direct comparability, with a distinct predeclared causal online sensitivity only if support permits (no future labels, no conflation with fixed-cutoff). Missing constituents require explicit support exclusion or separately locked deterministic fallback; no silent imputation. Professional forecasts not extrapolated beyond archive coverage. No reopening C034.
@@ -35,3 +35,7 @@ Freeze a small set of equal-weight/stacked combinations of C044 and earlier inde
 
 ## Resource and continuation
 One active campaign at a time, one CPU worker, 2 GiB/20 min per job inherited from C039; predeclare finite counts and hard caps before each campaign's execution. Initial ensemble work reuses archived predictions. No new score in this registration. Next C040 M00 verify actual archived data and schema, then lock exact candidate IDs/support and contrasts before execution. Human action none.
+
+## Final disposition — 2026-12-12
+
+**CLOSED.** All six campaigns completed their independent verification gates. See [final cumulative synthesis](INFLATION-EXTENSION-FINAL.md). C045 final statistical replay 48998051241 passed; no additional scope authorized. The ten assessed targets are headline/core PCE monthly changes, not CPI as stated in legacy shared-contract wording. No model promoted, no prospective claims. Stop.
