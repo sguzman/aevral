@@ -1,0 +1,87 @@
+name: C045 M03 independent score replay
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c045-m03-audit.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify frozen predictions before outcome restoration
+        run: |
+          set -euo pipefail
+          mkdir -p predictions targets derived
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C039/m03/artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > predictions.zip
+          test "$(stat -c%s predictions.zip)" = "$bytes"
+          echo "$digest  predictions.zip" | sha256sum -c -
+          unzip -q predictions.zip -d predictions
+          (cd predictions && sha256sum -c EVIDENCE.sha256)
+          cmp predictions/EVIDENCE.sha256 results/C039/m03/EVIDENCE.sha256
+          sha256sum -c predictions/source-identity.sha256
+          (cd results/C040/m00 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C040/m01 && sha256sum -c EVIDENCE.sha256)
+          grep -F 'PASS 70 1076 3700 max_error=' results/C040/m01/independent-audit.log
+          (cd results/C041/m02 && sha256sum -c EVIDENCE.sha256)
+          grep -F 'PASS 70 240 3526 max_error=' results/C041/m02/independent-audit.log
+          (cd results/C042/m02 && sha256sum -c EVIDENCE.sha256)
+          grep -F 'PASS 134 493 7709 max_error=' results/C042/m02/independent-audit.log
+          (cd results/C043/m02 && sha256sum -c EVIDENCE.sha256)
+          grep -F 'PASS 60 160 2272 3102 max_error=' results/C043/m02/independent-audit.log
+          (cd results/C044/m01 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C044/m02 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx PASS results/C044/m02/audit.log
+          (cd results/C044/m03-lock && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 613 3901 202258 436' results/C044/m03-lock/gate.log
+          (cd results/C045/m00 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C045/m01 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 360 360 40' results/C045/m01/audit.log
+          (cd results/C045/m02 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 80 3928' results/C045/m02/audit.log
+          (cd results/C045/m03-lock && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 713 5144 246416 436' results/C045/m03-lock/gate.log
+          IFS=, read -r id digest bytes expiry < <(tail -n1 results/C027/s01/reconciliation-artifact.csv)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > targets.zip
+          test "$(stat -c%s targets.zip)" = "$bytes"
+          echo "$digest  targets.zip" | sha256sum -c -
+          unzip -q targets.zip candidate-targets.csv -d targets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Independently replay all historical scores
+        run: |
+          set -euo pipefail
+          (cd results/C045/m03 && sha256sum -c EVIDENCE.sha256)
+          (ulimit -v 2097152; python scripts/c045-m03-audit.py predictions targets/candidate-targets.csv results/C045/m03) | tee derived/audit.log
+          grep -Fx PASS derived/audit.log
+          (cd derived && sha256sum *.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c045-m03-independent-score-replay
+          path: derived/
+          retention-days: 90
+      - name: Persist scores
+        run: |
+          set -euo pipefail
+          mkdir -p results/C045/m03-audit
+          cp derived/* results/C045/m03-audit/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C045/m03-audit
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist C045 independent score replay"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
