@@ -1,0 +1,47 @@
+name: C046 M01R gap-aware recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c046-m01r.yml']
+permissions:
+  contents: write
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify immutable source receipts
+        run: |
+          set -euo pipefail
+          for year in 2020 2021 2022 2023 2024 2025 2026; do
+            (cd "results/C046/m01/$year" && sha256sum -c EVIDENCE.sha256)
+          done
+      - name: Recover pinned incomplete archives and verify exact support
+        run: |
+          set -euo pipefail
+          mkdir -p derived
+          (ulimit -v 2097152; python3 scripts/c046-m01r.py derived)
+          (cd derived && sha256sum *.csv gate.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist noncommercial gap evidence only
+        run: |
+          set -euo pipefail
+          mkdir -p results/C046/m01r
+          cp derived/* results/C046/m01r/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C046/m01r
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist C046 gap-aware source receipts and forecast support"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
+      - name: Enforce recovery gate (not complete-panel gate)
+        run: grep -E '^PASS_GAP_AWARE 166 26 1454976 [0-9]+ [0-9]+ [0-9]+ 36 26 zero fits$' derived/gate.log
