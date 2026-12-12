@@ -1,0 +1,61 @@
+name: C046 M03 causal panel independent audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c046-m03.yml']
+permissions:
+  contents: write
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify frozen source evidence
+        run: |
+          set -euo pipefail
+          for y in 2020 2021 2022 2023 2024 2025 2026; do
+            (cd "results/C046/m01/$y" && sha256sum -c EVIDENCE.sha256)
+          done
+          for m in m00 m01r m02; do
+            (cd "results/C046/$m" && sha256sum -c EVIDENCE.sha256)
+          done
+          grep -Fx 'PASS_GAP_AWARE 166 26 1454976 1454036 924 16 36 26 zero fits' results/C046/m01r/gate.log
+          grep -Fx 'PASS 6 6 4464 12 zero fits' results/C046/m02/gate.log
+      - name: Compile and test panel engine
+        run: |
+          set -euo pipefail
+          cargo test --locked --release --bin c046_panel
+          cargo build --locked --release --bin c046_panel
+      - name: Restore ephemeral observations and independently audit panel
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          mkdir -p derived/restore derived/audit
+          (ulimit -v 2097152; python3 scripts/c046-m03-restore.py derived/restore "$scratch/raw")
+          grep -E '^PASS_RESTORE 166 1454036 166 [0-9]+ zero fits$' derived/restore/gate.log
+          (ulimit -v 2097152; target/release/c046_panel "$scratch/raw" "$scratch/panel.csv")
+          (ulimit -v 2097152; python3 scripts/c046-m03-audit.py "$scratch/raw" "$scratch/panel.csv" derived/audit)
+          grep -Fx 'PASS_PANEL 455392 24 18 4 9107840 zero fits' derived/audit/gate.log
+          (cd derived && sha256sum restore/*.csv restore/gate.log audit/*.csv audit/gate.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Commit only aggregate noncommercial audit evidence
+        run: |
+          set -euo pipefail
+          mkdir -p results/C046/m03
+          cp -r derived/restore derived/audit derived/EVIDENCE.sha256 results/C046/m03/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C046/m03
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist verified C046 causal panel aggregate evidence"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
