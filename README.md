@@ -28,6 +28,10 @@ C016–C018 complete. The locally trained P13 ensemble achieved **0.91825°C MAE
 
 C019 complete. Twelve airport stations screened, eight local MLPs and three P13 ensembles independently audited. **Honolulu P13: 0.668764°C pooled MAE** across 199,344 matched 2025 targets; Funchal MLP: 0.768806°C. Both retain the lowest MLP errors on synchronized origins. Historical station-series screening, not a worldwide minimum or prospective confirmation. [Final pilot report](campaigns/019-global-pilot/REPORT.md) · [Frozen cohort](campaigns/019-global-pilot/cohort-lock.csv) · [Verified numerical evidence](results/C019/assessment/).
 
+## Financial market dynamics research (active)
+
+[C046–C059 financial research program](campaigns/FINANCE-PROGRAM.md): public-data feasibility, volatility, activity, return distributions, dependence, tail risk, conditional futures research, bounded model comparisons and prospective evaluation. C046 active. No real trading, paid data or GPU authorized. [Completed inflation research synthesis](campaigns/INFLATION-EXTENSION-FINAL.md) remains closed.
+
 ## Research principles
 
 - Define the forecast origin, target, horizon and information available at issue time.
