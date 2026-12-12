@@ -1,4 +1,5 @@
 name: C051 M02 covariance scoring and independent statistical replay
+# Technical retry: draw-count variable shadowing fixed; scientific contract unchanged.
 on:
   push:
     branches: [main]
