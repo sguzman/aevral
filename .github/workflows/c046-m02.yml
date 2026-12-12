@@ -1,0 +1,44 @@
+name: C046 M02 official hourly cross-resolution check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c046-m02.yml']
+permissions:
+  contents: write
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Validate frozen evidence and compare official hourly archives
+        run: |
+          set -euo pipefail
+          (cd results/C046/m00 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C046/m01r && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS_GAP_AWARE 166 26 1454976 1454036 924 16 36 26 zero fits' results/C046/m01r/gate.log
+          mkdir -p derived
+          (ulimit -v 2097152; python3 scripts/c046-m02.py derived)
+          (cd derived && sha256sum comparison.csv gate.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Preserve comparison evidence even on mismatch
+        run: |
+          set -euo pipefail
+          mkdir -p results/C046/m02
+          cp derived/* results/C046/m02/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C046/m02
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist C046 official hourly fingerprint comparison"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
+      - name: Require exact cross-resolution match
+        run: grep -Fx 'PASS 6 6 4464 12 zero fits' derived/gate.log
