@@ -1,0 +1,7 @@
+quantity,comparisons,max_abs_discrepancy
+calibration,20,0.0
+fit_coefficient,80,4.8329396040713846e-15
+fit_intercept,80,8.659739592076221e-15
+fit_mean,80,2.220446049250313e-16
+fit_sd,80,5.551115123125783e-17
+matrix_entries,1048110,7.979727989493313e-17
