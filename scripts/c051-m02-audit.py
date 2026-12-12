@@ -2,7 +2,7 @@
 import collections,csv,hashlib,math,pathlib,sys
 import numpy as np
 targets,pred,scored,out=map(pathlib.Path,sys.argv[1:]);out.mkdir(parents=True,exist_ok=True)
-N=8784;B=10000;START=1704067200
+N=8784;DRAWS=10000;START=1704067200
 hs=(1,6,24,168)
 recipes=("static_cov","persistence_cov","multiscale_cov","static_corr_strong","persistence_corr_strong","multiscale_corr_strong","shrink_corr_strong","factor_multiscale","ridge_corr_strong","ridge_lag_corr_strong")
 assert np.__version__=="2.3.5"
@@ -101,11 +101,11 @@ D=np.array(deltas,dtype=np.float64).T.copy();base=np.array(means);const=np.array
 upper=collections.defaultdict(list)
 for L in (168,336,672):
  k=(N+L-1)//L
- starts=np.random.Generator(np.random.PCG64(20261212)).integers(0,N,size=(B,k),dtype=np.int64)
+ starts=np.random.Generator(np.random.PCG64(20261212)).integers(0,N,size=(DRAWS,k),dtype=np.int64)
  dig=hashlib.sha256(starts.astype('<i8').tobytes()).hexdigest()
  c=crit[L];assert c['starts_sha256']==dig
- boot=np.empty((B,36));offsets=np.arange(L,dtype=np.int64)
- for a in range(0,B,64):
+ boot=np.empty((DRAWS,36));offsets=np.arange(L,dtype=np.int64)
+ for a in range(0,DRAWS,64):
   z=starts[a:a+64];ix=((z[:,:,None]+offsets[None,None,:])%N).reshape(len(z),-1)[:,:N]
   weights=np.array([np.bincount(row,minlength=N) for row in ix],dtype=np.float64)
   assert np.all(weights.sum(axis=1)==N)
