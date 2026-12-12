@@ -1,0 +1,14 @@
+quantity,comparisons,max_abs_discrepancy
+classification_delta,160,1.1102230246251565e-16
+critical_value,3,2.531308496145357e-14
+interval_adjusted_hi,480,1.2878587085651816e-14
+interval_adjusted_lo,480,1.2656542480726785e-14
+interval_bootstrap_sd,480,1.3877787807814457e-15
+interval_delta,480,1.1102230246251565e-16
+interval_nominal_hi,480,4.6629367034256575e-15
+interval_nominal_lo,480,2.9559688030644793e-15
+metric_bias,192,9.5367431640625e-07
+metric_mae,192,9.5367431640625e-07
+metric_mean_loss,192,1.7763568394002505e-15
+metric_rmse,192,2.384185791015625e-07
+sign_accuracy,48,0.0
