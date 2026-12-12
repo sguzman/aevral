@@ -1,0 +1,41 @@
+name: C046 M00 financial archive feasibility
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c046-m00.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Bounded checksum and coverage audit
+        run: |
+          set -euo pipefail
+          mkdir -p derived
+          (ulimit -v 2097152; python3 scripts/c046-m00.py derived)
+          (cd derived && sha256sum receipts.csv gate.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Preserve receipts even if feasibility fails
+        run: |
+          set -euo pipefail
+          mkdir -p results/C046/m00
+          cp derived/* results/C046/m00/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C046/m00
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist bounded financial archive feasibility receipts"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
+      - name: Enforce frozen acceptance gate
+        run: grep -Fx 'PASS 12 12 zero fits' derived/gate.log
