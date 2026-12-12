@@ -1,0 +1,55 @@
+name: C046 M01 bounded historical archive acquisition
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c046-m01.yml']
+permissions:
+  contents: write
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        year: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    env:
+      YEAR: ${{ matrix.year }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify probe evidence and audit the fixed year
+        run: |
+          set -euo pipefail
+          (cd results/C046/m00 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS 12 12 zero fits' results/C046/m00/gate.log
+          mkdir -p derived
+          (ulimit -v 2097152; python3 scripts/c046-m01.py "$YEAR" derived)
+          (cd derived && sha256sum receipts.csv gate.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist receipts only, including failed source records
+        run: |
+          set -euo pipefail
+          dest="results/C046/m01/$YEAR"
+          mkdir -p "$dest"
+          cp derived/receipts.csv derived/gate.log derived/EVIDENCE.sha256 "$dest/"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$dest"
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist C046 noncommercial historical audit receipts for $YEAR"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
+      - name: Enforce complete-year gate
+        run: |
+          set -euo pipefail
+          expected=24
+          if [ "$YEAR" = 2026 ]; then expected=22; fi
+          grep -E "^PASS $YEAR $expected $expected [0-9]+ [0-9]+ [0-9]+ [0-9]+ zero fits$" derived/gate.log
