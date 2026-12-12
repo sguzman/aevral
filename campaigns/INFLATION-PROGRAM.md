@@ -46,3 +46,7 @@ At end of inflation research, close program when locked campaign acceptance gate
 ## Approved final extension — 2026-12-11
 
 The C027–C039 closure above remains historical and unchanged. The user subsequently authorized the six final ensemble/wavelet directions in the continuation handoff. See [C040–C045 extension roadmap](INFLATION-EXTENSION.md). C040 active at M00; C041–C045 queued. No new results yet; exposed C039 outcomes mean all new historical findings are exploratory. Stop after C045; prior scopes remain closed.
+
+## Final extension disposition — 2026-12-12
+
+**CLOSED (C027–C045).** The six approved extension campaigns have passed all experimental and independent verification gates. [Cumulative synthesis](INFLATION-EXTENSION-FINAL.md) and [terminal extension queue](INFLATION-EXTENSION.md). No additional scope authorized. Actual ten assessment tasks are headline/core first-vintage PCE monthly changes. Prior historical closure remains unchanged.
