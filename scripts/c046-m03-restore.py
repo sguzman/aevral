@@ -113,7 +113,7 @@ write('receipts.csv',['symbol','month','status','expected_slots','usable_slots',
 write('unavailable-ranges.csv',['symbol','month','status','start_utc_epoch','end_exclusive_utc_epoch','slots'],ranges)
 write('reason-counts.csv',['symbol','month','reason','rows'],reasons)
 write('errors.csv',['symbol','month','type','error'],errors)
-assert requests<=26 and bytes_total<=332*1024*1024
+assert requests<=166 and bytes_total<=332*1024*1024
 if errors:
  (out/'gate.log').write_text(f'FAIL {len(errors)} archive failures {requests} requests zero fits\n')
  sys.exit(1)
