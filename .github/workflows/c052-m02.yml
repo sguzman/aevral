@@ -1,4 +1,5 @@
 name: C052 M02 directional and relative return statistical tournament
+# Technical retry: separate source/derived support counts; enforce frozen scalar arithmetic.
 on:
   push:
     branches: [main]
