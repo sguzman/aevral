@@ -1,0 +1,48 @@
+name: C054 M00 derivatives archive feasibility
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c054-m00.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify prior evidence and synthetic validation
+        run: |
+          set -euo pipefail
+          (cd results/C053/m02 && sha256sum -c EVIDENCE.sha256)
+          python3 -m py_compile scripts/c054-m00.py
+          mkdir -p derived
+          python3 scripts/c054-m00.py --selftest | tee derived/selftest.log
+          grep -Fx PASS_C054_PROBE_SYNTHETIC derived/selftest.log
+      - name: Bounded public archive feasibility probe
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python3 scripts/c054-m00.py derived)
+          (cd derived && sha256sum receipts.csv requests.csv intersections.csv lanes.csv gate.log budget.json selftest.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist aggregate receipts even on negative feasibility
+        run: |
+          set -euo pipefail
+          mkdir -p results/C054/m00
+          cp derived/* results/C054/m00/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C054/m00
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist bounded derivatives archive feasibility receipts"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
+      - name: Enforce strict price completeness gate
+        run: grep -E '^PASS_PRICE 18 18 FUNDING_SEMANTIC_UNVERIFIED [0-6] 6 RECEIPTS 24 REQUESTS [0-9]+ zero fits$' derived/gate.log
