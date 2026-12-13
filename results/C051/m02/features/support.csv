@@ -1,0 +1,9 @@
+partition,horizon_hours,eligible_origins
+train,1,32289
+train,6,32214
+train,24,31944
+train,168,29880
+development,1,8783
+development,6,8778
+development,24,8760
+development,168,8616
