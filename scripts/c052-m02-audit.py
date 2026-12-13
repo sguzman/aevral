@@ -22,6 +22,9 @@ def exact(name,a,b):
     checks[name]+=1
 def sign(x):return 1 if x>0 else -1 if x<0 else 0
 def avg(v):return math.fsum(v)/len(v)
+def squared_residual(f,y):
+    e=f-y
+    return e*e
 def load_csv(name,key,n):
     with (scored/name).open(newline="") as f:rows=list(csv.DictReader(f))
     d={key(r):r for r in rows}
@@ -54,8 +57,9 @@ with panel.open(newline="") as f:
         assert actual[t,h][i] is None
         y=float(r["future_return"]);assert math.isfinite(y);actual[t,h][i]=y
 for key,values in actual.items():assert all(v is not None for v in values),key
-for h in HS:actual["spread",h]=[a-b for a,b in zip(actual["BTCUSDT",h],actual["ETHUSDT",h])]
 assert sum(map(len,actual.values()))==69874
+for h in HS:actual["spread",h]=[a-b for a,b in zip(actual["BTCUSDT",h],actual["ETHUSDT",h])]
+assert len(actual)==12 and sum(map(len,actual.values()))==104811
 
 predictions={};total=0
 with pred.open(newline="") as f:
@@ -78,8 +82,8 @@ delta=np.zeros((N,CNUM),dtype=np.float64);base=[];ns=[];signs=[];keys=[]
 for t in TASK:
     for h in HS:
         n=N-h;y=actual[t,h];event=[v>0 for v in y];a=predictions[t,h]
-        point_losses=[[ (float(a[i,j,0])-float(y[i]))**2 for i in range(n)] for j in range(6)]
-        prob_losses=[[ (float(a[i,j,1])-(1. if event[i] else 0.))**2 for i in range(n)] for j in range(6)]
+        point_losses=[[ squared_residual(float(a[i,j,0]),float(y[i])) for i in range(n)] for j in range(6)]
+        prob_losses=[[ squared_residual(float(a[i,j,1]),1. if event[i] else 0.) for i in range(n)] for j in range(6)]
         losses=(point_losses,prob_losses)
         for j,rname in enumerate(RS):
             pe=[float(a[i,j,0])-float(y[i]) for i in range(n)]
@@ -165,7 +169,7 @@ for L in (168,336,672):
         status="constant" if constant[i] else "resolved";assert r["status"]==status
         assert tuple(int(r[v]) for v in ("wins","ties","losses"))==signs[i]
         lo,hi=base[i]-critical_value*sd[i],base[i]+critical_value*sd[i]
-        nominal=np.quantile(boot[:,i],[.025,.975],method="linear")
+        nominal=np.nanquantile(boot[:,i],[.025,.975],method="linear")
         for field,value in (("delta",base[i]),("bootstrap_sd",sd[i]),("nominal_lo",nominal[0]),("nominal_hi",nominal[1]),("adjusted_lo",lo),("adjusted_hi",hi)):
             close("interval_"+field,value,r[field]);interval_checks+=1
         upper[key].append(hi)
