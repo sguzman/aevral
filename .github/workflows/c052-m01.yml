@@ -1,0 +1,75 @@
+name: C052 M01 directional and relative return numerical replay
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c052-m01.yml']
+permissions:
+  contents: write
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify frozen source and benchmark evidence
+        run: |
+          set -euo pipefail
+          for y in 2020 2021 2022 2023 2024 2025 2026; do
+            (cd "results/C046/m01/$y" && sha256sum -c EVIDENCE.sha256)
+          done
+          for m in m00 m01r m02 m03; do
+            (cd "results/C046/$m" && sha256sum -c EVIDENCE.sha256)
+          done
+          (cd results/C047/m01 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C051/m02 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS_PANEL 455392 24 18 4 9107840 zero fits' results/C046/m03/audit/gate.log
+          grep -Fx 'PASS_REPLAY 32 192 64 1676976 zero assessment' results/C047/m01/audit/gate.log
+          grep -Fx 'PASS_COV_SCORE_REPLAY 40 24 36 108 30000 zero assessment' results/C051/m02/audit/gate.log
+      - run: python -m pip install numpy==2.3.5
+      - name: Build and test Rust engines
+        run: |
+          set -euo pipefail
+          cargo test --locked --release --bin c046_panel --bin c047_baselines --bin c052_directional
+          cargo build --locked --release --bin c046_panel --bin c047_baselines --bin c052_directional
+      - name: Restore and independently replay direction and relative return predictions
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          mkdir -p derived/restore derived/audit
+          (ulimit -v 2097152; python3 scripts/c046-m03-restore.py derived/restore "$scratch/raw")
+          grep -E '^PASS_RESTORE 166 1454036 166 [0-9]+ zero fits$' derived/restore/gate.log
+          (ulimit -v 2097152; target/release/c046_panel "$scratch/raw" "$scratch/panel.csv")
+          echo '1faca02bee9ba8b1f9b005d6cca59ef77ecc0fdb90aedab2ec7eba46a737fc88  '"$scratch/panel.csv" | sha256sum -c -
+          (ulimit -v 2097152; target/release/c047_baselines "$scratch/panel.csv" "$scratch/prior.csv" "$scratch/prior-fit.csv")
+          echo 'e745cc22c8a59e8c97dd03ef7baebf59bb370d34be244c7504ba3a662ce69960  '"$scratch/prior.csv" | sha256sum -c -
+          (ulimit -v 2097152; target/release/c052_directional "$scratch/panel.csv" "$scratch/forecasts.csv" "$scratch/calibration.csv" "$scratch/fits.csv") | tee derived/predict.log
+          grep -Fx 'PASS_DIRECTION_PREDICT 12 72 72 628866 1257732 zero assessment' derived/predict.log
+          (ulimit -v 2097152; python3 scripts/c052-m01-audit.py "$scratch/panel.csv" "$scratch/prior.csv" "$scratch/forecasts.csv" "$scratch/calibration.csv" "$scratch/fits.csv" derived/audit)
+          grep -Fx 'PASS_DIRECTION_PREDICT_REPLAY 12 72 72 628866 1257732 279496 zero assessment' derived/audit/gate.log
+          { rustc --version; cargo --version; python3 --version; python3 -c 'import numpy; print(numpy.__version__)'; uname -sm; } > derived/runtime.txt
+          (cd derived && sha256sum restore/*.csv restore/gate.log audit/*.csv audit/gate.log predict.log runtime.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist aggregate noncommercial evidence only
+        run: |
+          set -euo pipefail
+          mkdir -p results/C052/m01
+          cp -r derived/* results/C052/m01/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C052/m01
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist independently replayed directional numerical evidence"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
