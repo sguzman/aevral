@@ -1,0 +1,138 @@
+name: C054 M02 pinned causal panel verification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c054-m02.yml']
+permissions:
+  contents: write
+concurrency:
+  group: c054-m02-pinned-panel
+  cancel-in-progress: false
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      PYTHONOPTIMIZE: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify frozen evidence and compile before archive access
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if git cat-file -e origin/main:results/C054/m02 2>/dev/null; then
+            echo 'Existing M02 evidence; automatic acquisition repeat prohibited'
+            exit 1
+          fi
+          test ! -e results/C054/m02
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          (cd results/C054/m00 && sha256sum -c EVIDENCE.sha256)
+          for y in 2020 2021 2022 2023 2024; do
+            (cd "results/C054/m01/$y" && sha256sum -c EVIDENCE.sha256)
+            (cd "results/C054/m01g/$y" && sha256sum -c EVIDENCE.sha256)
+            (cd "results/C046/m01/$y" && sha256sum -c EVIDENCE.sha256)
+            python3 scripts/c054-m01g.py "results/C054/m01/$y" "$y" "$RUNNER_TEMP/c054-preflight/$y"
+            cmp "$RUNNER_TEMP/c054-preflight/$y/gate.log" "results/C054/m01g/$y/gate.log"
+            cmp "$RUNNER_TEMP/c054-preflight/$y/source-manifest.sha256" "results/C054/m01g/$y/source-manifest.sha256"
+          done
+          for p in results/C046/m00 results/C046/m01r results/C046/m02 results/C046/m03 results/C053/m02; do
+            (cd "$p" && sha256sum -c EVIDENCE.sha256)
+          done
+          grep -Fx 'PASS_TAIL_PATHS 82144 322528 1314304 967584 zero assessment' results/C053/m02/paths.log
+          python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+          python3 -m py_compile scripts/c054-m01.py scripts/c054-m01g.py scripts/c054-m02-spot-restore.py scripts/c054-m02-futures-restore.py scripts/c054-m02-panel-replay.py
+          python3 scripts/c054-m01.py --selftest
+          cargo test --locked --release --bin c054_panel
+          cargo build --locked --release --bin c054_panel
+      - name: Restore each pinned archive once and compare numerical engines
+        run: |
+          set -euo pipefail
+          mkdir -p derived/c054m02/{spot,futures,audit}
+          printf 'run=%s attempt=%s source_commit=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > derived/c054m02/runtime.txt
+          python3 --version >> derived/c054m02/runtime.txt
+          python3 -c 'import numpy; print("numpy",numpy.__version__)' >> derived/c054m02/runtime.txt
+          rustc --version >> derived/c054m02/runtime.txt
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          export scratch
+          ulimit -v 2097152
+          timeout --signal=TERM --kill-after=10s 14m bash -euo pipefail <<'RUN'
+          e=derived/c054m02
+          echo SPOT_RESTORE > "$e/stage.txt"
+          python3 scripts/c054-m02-spot-restore.py "$e/spot" "$scratch/spot"
+          grep -E '^PASS_SPOT_RESTORE 120 1051412 120 [0-9]+ zero fits$' "$e/spot/gate.log"
+          sleep 1
+          echo FUTURES_RESTORE > "$e/stage.txt"
+          python3 scripts/c054-m02-futures-restore.py "$e/futures" "$scratch/futures"
+          grep -E '^PASS_FUTURES_RESTORE 360 262488 600 87216 360 [0-9]+ zero fits$' "$e/futures/gate.log"
+          echo PRIMARY_PANEL > "$e/stage.txt"
+          target/release/c054_panel "$scratch/spot" "$scratch/futures" "$scratch/natural.csv" "$scratch/matched.csv" "$scratch/coverage.csv" > "$e/primary.log"
+          grep -E '^PASS_C054_PANEL 322528 [0-9]+ 16 zero assessment$' "$e/primary.log"
+          echo INDEPENDENT_REPLAY > "$e/stage.txt"
+          python3 scripts/c054-m02-panel-replay.py "$scratch/spot" "$scratch/futures" "$scratch/natural.csv" "$scratch/matched.csv" "$scratch/coverage.csv" "$e/audit" > "$e/audit/gate.log"
+          grep -E '^PASS_C054_PANEL_REPLAY 322528 [0-9]+ 16 zero assessment$' "$e/audit/gate.log"
+          test "$(cut -d' ' -f2- "$e/primary.log")" = "$(cut -d' ' -f2- "$e/audit/gate.log")"
+          cp "$scratch/coverage.csv" "$e/audit/coverage.csv"
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("derived/c054m02")
+          a,b=[json.loads((p/s/"journal.json").read_text()) for s in ("spot","futures")]
+          for j,n in ((a,120),(b,360)):
+              q=j["requests"]
+              assert len(q)==n and len({x["url"] for x in q})==n
+              assert all(x["status"]=="ok" and 0<x["bytes"]<=2097152 for x in q)
+              assert j["received_bytes"]==sum(x["bytes"] for x in q)
+          assert not ({x["url"] for x in a["requests"]}&{x["url"] for x in b["requests"]})
+          total=a["received_bytes"]+b["received_bytes"]
+          assert total<=960*1024*1024
+          (p/"budget.json").write_text(json.dumps({"requests":480,"received_bytes":total,"assessment_requests":0,"funding_requests":0},sort_keys=True)+"\n")
+          PY
+          echo VERIFIED > "$e/stage.txt"
+          printf 'PASS_C054_M02 %s REQUESTS 480 zero fits\n' "$(cut -d' ' -f2-4 "$e/primary.log")" > "$e/gate.log"
+          RUN
+      - name: Preserve aggregate evidence even on interruption
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          e=derived/c054m02
+          test -d "$e" || exit 0
+          # No value rows, raw archive bytes, or exception details in persisted evidence.
+          if [[ ! -f "$e/gate.log" ]]; then
+            printf 'INTERRUPTED_OR_UNVERIFIED stage=%s; no automatic retry\n' "$(cat "$e/stage.txt" 2>/dev/null || echo PREPARATION)" > "$e/gate.log"
+          fi
+          for lane in spot futures; do
+            rm -f "$e/$lane/journal.tmp" "$e/$lane/errors.csv"
+          done
+          (cd "$e" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          dest=results/C054/m02
+          test ! -e "$dest"
+          mkdir -p "$dest"
+          cp -r "$e/." "$dest/"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$dest"
+          git commit -m "Persist C054 M02 causal panel aggregate verification evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Preserve fallback aggregate artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c054-m02-aggregate-evidence
+          path: derived/c054m02/
+          if-no-files-found: ignore
+      - name: Enforce final acceptance gate
+        run: grep -E '^PASS_C054_M02 322528 [0-9]+ 16 REQUESTS 480 zero fits$' results/C054/m02/gate.log
