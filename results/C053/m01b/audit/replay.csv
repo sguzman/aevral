@@ -1,0 +1,16 @@
+quantity,comparisons,max_abs_discrepancy
+calendar,5376,0.0
+empirical_count,838488,0.0
+fit_coefficient,384,8.526165884426007e-15
+fit_intercept,384,0.0
+fit_mean,384,0.0
+fit_sd,384,0.0
+location,32,0.0
+probability_calendar_rate,279496,0.0
+probability_empirical_multiscale,279496,0.0
+probability_empirical_persistence,279496,0.0
+probability_empirical_static,279496,0.0
+probability_ridge_event,279496,2.070565940925917e-14
+rate,32,0.0
+sorted_residual,2021232,0.0
+threshold,32,0.0
