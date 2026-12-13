@@ -1,0 +1,9 @@
+quantity,comparisons,max_abs_discrepancy
+c047_point_control,279496,7.580741590018647e-16
+calibration,4056,0.0
+fit_coefficient,1344,6.675215935558754e-15
+fit_intercept,1344,9.194034422677078e-17
+fit_mean,1344,0.0
+fit_sd,1344,0.0
+forecast_point,628866,1.1032841307212493e-15
+forecast_probability,628866,1.3433698597964394e-14
