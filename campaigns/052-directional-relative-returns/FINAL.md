@@ -1,0 +1,17 @@
+# C052 final — directional and relative returns
+
+Closed after successful independent replay, 2026-12-13 UTC. M01 run49053519620 verified all 72 fits and 1,257,732 scalar predictions, including 279,496 prior C047 point-control comparisons; evidence d7f32ffc89351a39b1bb8c306404d6d94b0df95a. Initial M02 run49055276776 reproduced all five frozen hashes and passed primary scoring but failed audit support-count assertion after spread construction; correction425ddb17feaf003f91736e18f3ea9a20ad224613 separated 69,874 original asset observations from 104,811 derived task observations, used explicit scalar residual multiplication and nanquantile as locked. No hypotheses, tolerances or input changes. Corrected run49055880800 passed primary and independent statistical replay: 72 metrics,720 reliability bins,168 descriptive attribution contrasts,120 primary contrasts,360 simultaneous intervals,30,000 jointly valid draws. Evidence d02a3cbe904adce0cc4447d4c1b1bf070667054f, ../../results/C052/m02/. Maximum replay MSE discrepancy1.734723475976807e-18, Brier5.551115123125783e-17, adjusted upper1.7572748811645056e-15, critical value4.3653969328261155e-13. Exact classifications, sign and bin counts passed.
+
+| Task / head | Robust | Suggestive | No observed improvement |
+|---|---:|---:|---:|
+| BTC point |0|15|5|
+| ETH point |0|11|9|
+| Spread point |0|0|20|
+| BTC direction |3|9|8|
+| ETH direction |3|8|9|
+| Spread direction |0|8|12|
+| Total |6|51|63|
+
+All robust contrasts are one-hour direction, three ridge recipes per asset. Best robust candidate ridge_scaled_joint for both BTC and ETH. BTC Brier .24989121915673423 -> .2478097477340765, delta -.002081471422657732 (~0.833% relative reduction); ETH .2499355435032185 -> .24711561780256494, delta -.002819925700653604 (~1.128%). Primary 336h simultaneous adjusted intervals BTC [-.0033089419037444032,-.0008540009415710602], ETH [-.004121371444988474,-.0015184799563187337]; both other block lengths also negative upper bounds. Descriptive binary accuracy BTC .5114425594899237 -> .5383126494364112 (2.687 percentage points); ETH .5084822953432768 -> .5416144825230559 (3.313 points). Accuracy not the inferential endpoint. Scaled joint versus unscaled joint directional Brier descriptive deltas -.0010940179180320886 and -.0014934612887858966 at1h; no separate inferential proof of incremental contribution. At the same horizon these scaled models worsen point MSE versus zero. All 60 point contrasts lack robustness; all20 spread point challengers worsen zero. Relative direction only suggestive (8/20), no robust 6h,24h or168h directional result. Seven-day remains exploratory. No magnitude or cross-sectional economic usefulness claim.
+
+M03 development-only reference selection: promote ridge_scaled_joint on BTC/ETH 1h direction (2/24 head-task-horizon groups); retain mean_rate for all other direction groups (10), zero_half for all point groups (12). Keep simple controls and negative results; deprioritize expensive point-return/spread search. Candidate architecture selection is based on repeatedly reused 2024 development, not independent confirmation. No assessment, prospective validation, tradable alpha, commercial/Kairon reuse, raw/row-level publication or trading. Linux runtime not locked-Nix parity. C052 closed; C053 tail risk active next under existing finance program, no additional acquisition or computation before its lock.
