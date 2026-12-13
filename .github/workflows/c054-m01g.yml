@@ -1,0 +1,34 @@
+name: C054 M01G gap-aware receipt verification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c054-m01g.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify immutable receipts without network acquisition
+        run: |
+          set -euo pipefail
+          (cd results/C054/m00 && sha256sum -c EVIDENCE.sha256)
+          for y in 2020 2021; do
+            test ! -e "results/C054/m01g/$y"
+            python3 scripts/c054-m01g.py "results/C054/m01/$y" "$y" "results/C054/m01g/$y"
+            (cd "results/C054/m01g/$y" && sha256sum gate.log source-manifest.sha256 > EVIDENCE.sha256)
+          done
+      - name: Persist separate acceptance receipts
+        run: |
+          set -euo pipefail
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C054/m01g
+          git commit -m "Persist independent gap-aware acceptance of 2020 and 2021"
+          git pull --rebase origin main
+          git push origin HEAD:main
