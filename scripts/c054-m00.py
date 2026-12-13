@@ -105,11 +105,12 @@ def main(out):
    with opener.open(req,timeout=15) as response:
     rec["http_status"]=response.status
     if response.status!=200:raise ProbeError("unexpected_http_status")
-    # Read up to cap; detect oversize from length or one extra byte.
+    # Hard transfer cap: an unframed body exactly at the cap is rejected.
     size=response.headers.get("Content-Length")
-    if size is not None and int(size)>cap:raise ProbeError("response_cap")
-    b=response.read(cap+1);rec["bytes"]=len(b);downloaded+=len(b)
-    if len(b)>cap:raise ProbeError("response_cap")
+    if size is not None and not 0<=int(size)<=cap:raise ProbeError("response_cap")
+    b=response.read(cap);rec["bytes"]=len(b);downloaded+=len(b)
+    if size is not None and len(b)!=int(size):raise ProbeError("response_length")
+    if size is None and len(b)==cap:raise ProbeError("response_cap_unconfirmed")
     rec["status"]="ok";return b
   except urllib.error.HTTPError as e:
    rec["http_status"]=e.code;rec["error"]="http_"+str(e.code)
@@ -149,7 +150,7 @@ def main(out):
    r.update(info);matches[key]=valid
   except (ProbeError,UnicodeError,zipfile.BadZipFile,RuntimeError,OSError,ValueError) as e:
    r["status"]="schema";r["error"]=str(e) if isinstance(e,ProbeError) else type(e).__name__
- assert len(receipts)==24 and len(requests)==48
+ assert len(receipts)==24 and len(requests)==48 and downloaded<=24*(CAP_ZIP+CAP_CHECK)
  intersections=[]
  for s,m in itertools.product(SYMS,MONTHS):
   keys=[(s,m,f) for f in FAMS[:3]]
