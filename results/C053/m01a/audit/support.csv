@@ -1,0 +1,17 @@
+symbol,partition,horizon_hours,eligible_origins
+BTCUSDT,train,1,32289
+BTCUSDT,train,6,32214
+BTCUSDT,train,24,31944
+BTCUSDT,train,168,29880
+BTCUSDT,development,1,8783
+BTCUSDT,development,6,8778
+BTCUSDT,development,24,8760
+BTCUSDT,development,168,8616
+ETHUSDT,train,1,32289
+ETHUSDT,train,6,32214
+ETHUSDT,train,24,31944
+ETHUSDT,train,168,29880
+ETHUSDT,development,1,8783
+ETHUSDT,development,6,8778
+ETHUSDT,development,24,8760
+ETHUSDT,development,168,8616

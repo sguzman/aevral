@@ -1,0 +1,17 @@
+symbol,month,reason,rows
+BTCUSDT,2020-02,close_timestamp,1
+BTCUSDT,2020-03,close_timestamp,1
+BTCUSDT,2020-12,close_timestamp,1
+ETHUSDT,2020-02,close_timestamp,1
+ETHUSDT,2020-03,close_timestamp,1
+ETHUSDT,2020-12,close_timestamp,1
+BTCUSDT,2021-02,close_timestamp,1
+BTCUSDT,2021-04,close_timestamp,1
+BTCUSDT,2021-08,close_timestamp,1
+BTCUSDT,2021-12,close_timestamp,1
+ETHUSDT,2021-02,close_timestamp,1
+ETHUSDT,2021-04,close_timestamp,1
+ETHUSDT,2021-08,close_timestamp,1
+ETHUSDT,2021-12,close_timestamp,1
+BTCUSDT,2023-03,close_timestamp,1
+ETHUSDT,2023-03,close_timestamp,1

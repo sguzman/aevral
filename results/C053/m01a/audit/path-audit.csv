@@ -1,0 +1,11 @@
+quantity,comparisons,max_abs_discrepancy
+feature_drawdown,328576,5.551115123125783e-17
+feature_large_move,328576,6.938893903907228e-18
+feature_return,328576,5.551115123125783e-17
+feature_rv,328576,2.0736884431826752e-14
+panel_future_return,322528,0.0
+panel_past_return,1290112,0.0
+panel_past_rv,1290112,0.0
+target_drawdown,322528,5.551115123125783e-17
+target_large_move,322528,6.938893903907228e-18
+target_return,322528,5.551115123125783e-17
