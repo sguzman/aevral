@@ -158,7 +158,9 @@ def main():
                     ii=(origins-START)//300
                     aa=ii-168*12-1
                     zz=ii+h*12
-                    assert np.all(aa>=0) and np.all(zz<=len(c))
+                    # The first training origin lacks the preceding 5m close.
+                    in_grid=(aa>=0)&(zz<=len(c))
+                    origins=origins[in_grid];ii=ii[in_grid];aa=aa[in_grid];zz=zz[in_grid]
                     eligible=(gaps[zz]-gaps[aa])==0
                     origins=origins[eligible];ii=ii[eligible]
                     equal("natural_group_count",len(ii),expected_count)
