@@ -1,0 +1,87 @@
+name: C053 M02 tail risk statistical tournament
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c053-m02.yml']
+permissions:
+  contents: write
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify frozen source and campaign evidence
+        run: |
+          set -euo pipefail
+          for y in 2020 2021 2022 2023 2024 2025 2026; do
+            (cd "results/C046/m01/$y" && sha256sum -c EVIDENCE.sha256)
+          done
+          for m in m00 m01r m02 m03; do
+            (cd "results/C046/$m" && sha256sum -c EVIDENCE.sha256)
+          done
+          (cd results/C052/m02 && sha256sum -c EVIDENCE.sha256)
+          (cd results/C053/m01a && sha256sum -c EVIDENCE.sha256)
+          (cd results/C053/m01b && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS_TAIL_PREDICT_REPLAY 32 160 32 1397480 2021232 838488 zero assessment' results/C053/m01b/audit/gate.log
+          grep -Fx 'PASS_TAIL_PATH_REPLAY 82144 322528 1314304 967584 zero assessment' results/C053/m01a/audit/gate.log
+          grep -Fx 'PASS_PANEL 455392 24 18 4 9107840 zero fits' results/C046/m03/audit/gate.log
+          grep -Fx 'PASS_DIRECTION_SCORE_REPLAY 72 720 168 120 360 30000 zero assessment' results/C052/m02/audit/gate.log
+      - run: python -m pip install numpy==2.3.5
+      - name: Build and test Rust engines
+        run: |
+          set -euo pipefail
+          cargo test --locked --release --bin c046_panel --bin c053_paths --bin c053_tail
+          cargo build --locked --release --bin c046_panel --bin c053_paths --bin c053_tail
+          python3 -m py_compile scripts/c053-m02-score.py scripts/c053-m02-audit.py
+      - name: Restore once, reproduce frozen forecasts, score and independently audit
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          mkdir -p derived/restore derived/score derived/audit
+          (ulimit -v 2097152; python3 scripts/c046-m03-restore.py derived/restore "$scratch/raw")
+          grep -E '^PASS_RESTORE 166 1454036 166 [0-9]+ zero fits$' derived/restore/gate.log
+          (ulimit -v 2097152; target/release/c046_panel "$scratch/raw" "$scratch/panel.csv")
+          echo '1faca02bee9ba8b1f9b005d6cca59ef77ecc0fdb90aedab2ec7eba46a737fc88  '"$scratch/panel.csv" | sha256sum -c -
+          (ulimit -v 2097152; target/release/c053_paths "$scratch/raw" "$scratch/panel.csv" "$scratch/features.csv" "$scratch/targets.csv") | tee derived/paths.log
+          grep -Fx 'PASS_TAIL_PATHS 82144 322528 1314304 967584 zero assessment' derived/paths.log
+          echo 'c7b5f84777e4ce4d183b2c7db15a157c5b25c4eaa543952fd779dc3e1841ac42  '"$scratch/features.csv" | sha256sum -c -
+          echo '174d1898673716d6c0b2987662d1a21e295e394443319d5cdafdf90ad7409c18  '"$scratch/targets.csv" | sha256sum -c -
+          (ulimit -v 2097152; target/release/c053_tail "$scratch/features.csv" "$scratch/targets.csv" "$scratch/forecasts.csv" "$scratch/thresholds.csv" "$scratch/calendar.csv" "$scratch/fits.csv" "$scratch/residuals.csv") | tee derived/predict.log
+          grep -Fx 'PASS_TAIL_PREDICT 32 160 32 1397480 2021232 zero assessment' derived/predict.log
+          echo '8510973cdae34f950f0c02ec4a3d6a1f09cf1598be716d67f1721484ebdd57c4  '"$scratch/forecasts.csv" | sha256sum -c -
+          echo '1946dce09e50e133d729ab25f5bc30e4115f17c57bec26f212e5c44de33c8f8f  '"$scratch/thresholds.csv" | sha256sum -c -
+          echo '6ac7c73741e2dc318bb14e593b1df794d870fa4a866fedb178fc16f089bdb8f4  '"$scratch/calendar.csv" | sha256sum -c -
+          echo '76c88f173d0b633289363350f0adb05daa7a0f22af52720115b3728a499ed262  '"$scratch/fits.csv" | sha256sum -c -
+          echo 'fc9de2f37691cbfc2870df61428a35167d8174f2f547094941c4f221d196ec98  '"$scratch/residuals.csv" | sha256sum -c -
+          (ulimit -v 2097152; python3 scripts/c053-m02-score.py "$scratch/targets.csv" "$scratch/thresholds.csv" "$scratch/forecasts.csv" derived/score) | tee derived/score-run.log
+          grep -Fx 'PASS_TAIL_SCORE 160 1600 32 384 32 128 384 30000 zero assessment' derived/score-run.log
+          (ulimit -v 2097152; python3 scripts/c053-m02-audit.py "$scratch/targets.csv" "$scratch/thresholds.csv" "$scratch/forecasts.csv" derived/score derived/audit) | tee derived/audit-run.log
+          grep -Fx 'PASS_TAIL_SCORE_REPLAY 160 1600 32 384 32 128 384 30000 zero assessment' derived/audit-run.log
+          { rustc --version; cargo --version; python3 --version; python3 -c 'import numpy; print(numpy.__version__)'; uname -sm; } > derived/runtime.txt
+          (cd derived && sha256sum restore/*.csv restore/gate.log score/*.csv score/gate.log audit/*.csv audit/gate.log paths.log predict.log score-run.log audit-run.log runtime.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist aggregate noncommercial evidence only
+        run: |
+          set -euo pipefail
+          mkdir -p results/C053/m02
+          cp -r derived/* results/C053/m02/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C053/m02
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist independently replayed tail statistical evidence"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
