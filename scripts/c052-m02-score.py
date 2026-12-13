@@ -72,7 +72,7 @@ rows=[];critical=[];uppers={}
 for L in (168,336,672):
  k=math.ceil(N/L);lengths=[L]*(k-1)+[N-(k-1)*L]
  starts=np.random.Generator(np.random.PCG64(20261212)).integers(0,N,size=(DRAWS,k),dtype=np.int64)
- digest=hashlib.sha256(starts.astype('<i8').tobytes(order='CNUM')).hexdigest()
+ digest=hashlib.sha256(starts.astype('<i8').tobytes(order='C')).hexdigest()
  boot=np.empty((DRAWS,CNUM))
  for a in range(0,DRAWS,128):
   z=starts[a:a+128];num=np.zeros((len(z),CNUM));den=np.zeros_like(num)
