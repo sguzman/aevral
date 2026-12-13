@@ -1,0 +1,17 @@
+symbol,partition,horizon_hours,natural_n,matched_n,excluded_n,missing_trade_n,missing_mark_n,missing_index_n
+BTCUSDT,train,1,32289,31881,408,0,192,288
+BTCUSDT,train,6,32214,31806,408,0,192,288
+BTCUSDT,train,24,31944,31536,408,0,192,288
+BTCUSDT,train,168,29880,29472,408,0,192,288
+BTCUSDT,development,1,8783,8783,0,0,0,0
+BTCUSDT,development,6,8778,8778,0,0,0,0
+BTCUSDT,development,24,8760,8760,0,0,0,0
+BTCUSDT,development,168,8616,8616,0,0,0,0
+ETHUSDT,train,1,32289,32217,72,0,48,72
+ETHUSDT,train,6,32214,32142,72,0,48,72
+ETHUSDT,train,24,31944,31872,72,0,48,72
+ETHUSDT,train,168,29880,29808,72,0,48,72
+ETHUSDT,development,1,8783,8783,0,0,0,0
+ETHUSDT,development,6,8778,8778,0,0,0,0
+ETHUSDT,development,24,8760,8760,0,0,0,0
+ETHUSDT,development,168,8616,8616,0,0,0,0
