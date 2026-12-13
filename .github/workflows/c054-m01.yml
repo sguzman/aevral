@@ -1,0 +1,71 @@
+name: C054 M01 annual derivatives inventory
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c054-m01.yml']
+permissions:
+  contents: write
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      YEAR: '2020'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify prior evidence and synthetic validation
+        run: |
+          set -euo pipefail
+          (cd results/C054/m00 && sha256sum -c EVIDENCE.sha256)
+          test ! -e "results/C054/m01/$YEAR"
+          for ((y=2020;y<YEAR;y++)); do
+            (cd "results/C054/m01/$y" && sha256sum -c EVIDENCE.sha256)
+            grep -E "^PASS_PRICE_YEAR_REPLAY $y 72 72 " "results/C054/m01/$y/audit.log"
+          done
+          python3 -m py_compile scripts/c054-m01.py scripts/c054-m01-audit.py
+          mkdir -p derived
+          python3 scripts/c054-m01.py --selftest | tee derived/selftest.log
+          grep -Fx PASS_C054_ANNUAL_SYNTHETIC derived/selftest.log
+      - name: Acquire one fixed annual price inventory
+        run: |
+          set -euo pipefail
+          python3 --version > derived/runtime.txt
+          (ulimit -v 2097152; timeout --signal=TERM 15m python3 scripts/c054-m01.py "$YEAR" derived)
+      - name: Independently audit aggregate receipts
+        run: |
+          set -euo pipefail
+          python3 scripts/c054-m01-audit.py "$YEAR" derived
+      - name: Preserve complete or interrupted receipts before acceptance
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ ! -f derived/journal.json ]]; then
+            echo "No acquisition journal: no archive execution established."
+            exit 0
+          fi
+          if [[ ! -f derived/audit.log ]]; then
+            echo 'INTERRUPTED_OR_UNVERIFIED: do not retry automatically' > derived/audit.log
+          fi
+          rm -f derived/journal.tmp
+          (cd derived && find . -maxdepth 1 -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          dest="results/C054/m01/$YEAR"
+          test ! -e "$dest"
+          mkdir -p "$dest"
+          cp derived/* "$dest/"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$dest"
+          git commit -m "Persist C054 annual derivatives inventory receipts $YEAR"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Enforce strict independently audited annual gate
+        run: |
+          grep -E "^PASS_PRICE_YEAR $YEAR 72 72 " derived/gate.log
+          grep -E "^PASS_PRICE_YEAR_REPLAY $YEAR 72 72 " derived/audit.log
