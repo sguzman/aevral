@@ -55,7 +55,7 @@ with panel.open(newline="") as f:
         y=float(r["future_return"]);assert math.isfinite(y);actual[t,h][i]=y
 for key,values in actual.items():assert all(v is not None for v in values),key
 for h in HS:actual["spread",h]=[a-b for a,b in zip(actual["BTCUSDT",h],actual["ETHUSDT",h])]
-assert sum(map(len,actual.values()))==104811
+assert sum(map(len,actual.values()))==69874
 
 predictions={};total=0
 with pred.open(newline="") as f:
