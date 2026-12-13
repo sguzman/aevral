@@ -1,0 +1,5 @@
+family,status,count
+klines,complete,6
+markPriceKlines,complete,6
+indexPriceKlines,complete,6
+fundingRate,semantic_unverified,6
