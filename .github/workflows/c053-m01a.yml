@@ -1,0 +1,72 @@
+name: C053 M01A tail path numerical replay
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c053-m01a.yml']
+permissions:
+  contents: write
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify frozen source and campaign evidence
+        run: |
+          set -euo pipefail
+          for y in 2020 2021 2022 2023 2024 2025 2026; do
+            (cd "results/C046/m01/$y" && sha256sum -c EVIDENCE.sha256)
+          done
+          for m in m00 m01r m02 m03; do
+            (cd "results/C046/$m" && sha256sum -c EVIDENCE.sha256)
+          done
+          (cd results/C052/m02 && sha256sum -c EVIDENCE.sha256)
+          grep -Fx 'PASS_PANEL 455392 24 18 4 9107840 zero fits' results/C046/m03/audit/gate.log
+          grep -Fx 'PASS_DIRECTION_SCORE_REPLAY 72 720 168 120 360 30000 zero assessment' results/C052/m02/audit/gate.log
+      - run: python -m pip install numpy==2.3.5
+      - name: Build and test Rust engines
+        run: |
+          set -euo pipefail
+          cargo test --locked --release --bin c046_panel --bin c053_paths
+          cargo build --locked --release --bin c046_panel --bin c053_paths
+          python3 -m py_compile scripts/c053-m01a-audit.py
+      - name: Restore once and independently replay tail path features and targets
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          mkdir -p derived/restore derived/audit
+          (ulimit -v 2097152; python3 scripts/c046-m03-restore.py derived/restore "$scratch/raw")
+          grep -E '^PASS_RESTORE 166 1454036 166 [0-9]+ zero fits$' derived/restore/gate.log
+          (ulimit -v 2097152; target/release/c046_panel "$scratch/raw" "$scratch/panel.csv")
+          echo '1faca02bee9ba8b1f9b005d6cca59ef77ecc0fdb90aedab2ec7eba46a737fc88  '"$scratch/panel.csv" | sha256sum -c -
+          (ulimit -v 2097152; target/release/c053_paths "$scratch/raw" "$scratch/panel.csv" "$scratch/features.csv" "$scratch/targets.csv") | tee derived/paths.log
+          grep -Fx 'PASS_TAIL_PATHS 82144 322528 1314304 967584 zero assessment' derived/paths.log
+          (ulimit -v 2097152; python3 scripts/c053-m01a-audit.py "$scratch/raw" "$scratch/panel.csv" "$scratch/features.csv" "$scratch/targets.csv" derived/audit)
+          grep -Fx 'PASS_TAIL_PATH_REPLAY 82144 322528 1314304 967584 zero assessment' derived/audit/gate.log
+          { rustc --version; cargo --version; python3 --version; python3 -c 'import numpy; print(numpy.__version__)'; uname -sm; } > derived/runtime.txt
+          (cd derived && sha256sum restore/*.csv restore/gate.log audit/*.csv audit/gate.log paths.log runtime.txt > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+      - name: Persist aggregate noncommercial evidence only
+        run: |
+          set -euo pipefail
+          mkdir -p results/C053/m01a
+          cp -r derived/* results/C053/m01a/
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C053/m01a
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist independently replayed tail path numerical evidence"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
