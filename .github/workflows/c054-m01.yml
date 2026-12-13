@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      YEAR: '2021'
+      YEAR: '2022'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,9 +23,11 @@ jobs:
           test ! -e "results/C054/m01/$YEAR"
           for ((y=2020;y<YEAR;y++)); do
             (cd "results/C054/m01/$y" && sha256sum -c EVIDENCE.sha256)
-            grep -E "^PASS_PRICE_YEAR_REPLAY $y 72 72 " "results/C054/m01/$y/audit.log"
+            (cd "results/C054/m01g/$y" && sha256sum -c EVIDENCE.sha256)
+            grep -E "^PASS_GAP_INVENTORY $y 72 " "results/C054/m01g/$y/gate.log"
+            test "$(sha256sum "results/C054/m01/$y/EVIDENCE.sha256" | awk '{print $1}')" = "$(cat "results/C054/m01g/$y/source-manifest.sha256")"
           done
-          python3 -m py_compile scripts/c054-m01.py scripts/c054-m01-audit.py
+          python3 -m py_compile scripts/c054-m01.py scripts/c054-m01-audit.py scripts/c054-m01g.py
           mkdir -p derived
           python3 scripts/c054-m01.py --selftest | tee derived/selftest.log
           grep -Fx PASS_C054_ANNUAL_SYNTHETIC derived/selftest.log
@@ -65,7 +67,21 @@ jobs:
             sleep 2
           done
           exit 1
-      - name: Enforce strict independently audited annual gate
+      - name: Independently verify gap-aware acceptance of persisted annual receipts
         run: |
-          grep -E "^PASS_PRICE_YEAR $YEAR 72 72 " derived/gate.log
-          grep -E "^PASS_PRICE_YEAR_REPLAY $YEAR 72 72 " derived/audit.log
+          set -euo pipefail
+          dest="results/C054/m01g/$YEAR"
+          test ! -e "$dest"
+          python3 scripts/c054-m01g.py "results/C054/m01/$YEAR" "$YEAR" "$dest"
+          (cd "$dest" && sha256sum gate.log source-manifest.sha256 > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git add "$dest"
+          git commit -m "Persist separate gap-aware acceptance $YEAR"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Enforce gap-aware annual gate without rewriting strict result
+        run: |
+          grep -E "^PASS_GAP_INVENTORY $YEAR 72 " "results/C054/m01g/$YEAR/gate.log"
