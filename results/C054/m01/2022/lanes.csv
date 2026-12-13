@@ -1,0 +1,6 @@
+family,status,count
+klines,complete,24
+markPriceKlines,complete,21
+markPriceKlines,gap,3
+indexPriceKlines,complete,19
+indexPriceKlines,gap,5
