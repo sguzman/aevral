@@ -1,0 +1,7 @@
+horizon_hours,model,fits,max_normal_residual
+1,joint_ridge,6,5.55111512312578270e-16
+1,random_feature_ridge,6,6.66133814775093924e-16
+6,joint_ridge,6,6.66133814775093924e-16
+6,random_feature_ridge,6,6.66133814775093924e-16
+24,joint_ridge,6,5.55111512312578270e-16
+24,random_feature_ridge,6,7.77156117237609578e-16
