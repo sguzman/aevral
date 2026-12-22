@@ -1,0 +1,33 @@
+name: C055 synthetic preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c055-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      PYTHONOPTIMIZE: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Synthetic tests only
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+          python3 -m py_compile scripts/c055-{blind-panel,panel-replay,predict-replay,score,score-replay}.py
+          for f in blind-panel predict-replay score score-replay; do
+            python3 "scripts/c055-$f.py" --selftest
+          done
+          cargo test --locked --release --bin c055_spot_panel --bin c055_predict
+          cargo build --locked --release --bin c055_spot_panel --bin c055_predict
+          echo PASS_C055_SYNTHETIC_PREFLIGHT
