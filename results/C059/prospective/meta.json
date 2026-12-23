@@ -1,0 +1,9 @@
+{
+  "initialized_at": 1797992337,
+  "model_sha256": "c2b10a58085264655a48cb6b3595209a5eb253b0f0f26f4158864efabc2bd471",
+  "slots": 112,
+  "start": 1798048800,
+  "step": 21600,
+  "training_rows": 32199,
+  "training_sha256": "bfb9f515935404f6ce4e3431b5a6d03cd1311f63d587d01dbc8e16dd344e2b7e"
+}
