@@ -1,0 +1,31 @@
+name: C056 synthetic preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c056-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      PYTHONOPTIMIZE: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run synthetic checks
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+          python3 -m py_compile scripts/c056-{replay,score,score-replay}.py
+          for f in replay score score-replay; do python3 "scripts/c056-$f.py" --selftest; done
+          cargo test --locked --release --bin c056_multiscale
+          cargo build --locked --release --bin c056_multiscale
+          echo PASS_C056_SYNTHETIC_PREFLIGHT
