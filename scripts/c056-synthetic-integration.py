@@ -50,7 +50,7 @@ def main():
         score=module("score","c056-score.py");audit=module("audit","c056-score-replay.py")
         natural=root/"synthetic-natural.csv"
         with blind.open(newline="") as src,natural.open("w",newline="") as dst:
-            r=csv.reader(src);w=csv.writer(dst,lineterminator="\\n");w.writerow(next(r))
+            r=csv.reader(src);w=csv.writer(dst,lineterminator="\n");w.writerow(next(r))
             for row in r:
                 if row[1]=="development":
                     row[22:]=["0.01",str(rng.uniform(1e-6,1e-3)),str(rng.uniform(100,10000)),str(rng.randrange(20,2000))]
