@@ -5,7 +5,7 @@ spec=importlib.util.spec_from_file_location("refs",pathlib.Path(__file__).with_n
 refsmod=importlib.util.module_from_spec(spec);spec.loader.exec_module(refsmod)
 FIELDS=["symbol","strategy","bps","n","gross","net","turnover","mean_weight","net_sd","drawdown","delta_full","delta_trailing"]
 def metrics(o,r,v,k,bps):
- w=np.array([0.,1.,*[min(1.,.01/math.sqrt(max(a,1e-12))) for a in v]])[:,k]
+ w=np.column_stack((np.zeros(len(o)),np.ones(len(o)),np.minimum(1.,.01/np.sqrt(np.maximum(v,1e-12)))))[:,k]
  starts=np.r_[True,np.diff(o)!=21600];ends=np.r_[np.diff(o)!=21600,True]
  prev=np.r_[0.,w[:-1]];prev[starts]=0.
  turn=np.abs(w-prev)+np.where(ends,w,0.)
