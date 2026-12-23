@@ -28,5 +28,6 @@ jobs:
           for f in replay score score-replay; do python3 "scripts/c056-$f.py" --selftest; done
           cargo test --locked --release --bin c056_multiscale
           cargo build --locked --release --bin c056_multiscale
+          python3 scripts/c056-synthetic-integration.py target/release/c056_multiscale
           echo PASS_C056_SYNTHETIC_PREFLIGHT
           # Recheck seasonal and future-isolation tests.
