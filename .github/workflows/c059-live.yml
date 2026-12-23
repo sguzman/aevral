@@ -28,7 +28,7 @@ jobs:
           git pull --ff-only origin main
           test "$(git hash-object 'scripts/c059-live.py')" = '02eee6c328526db912555f86f3b263bad86a762b'
           test "$(git hash-object 'scripts/c059-init.py')" = '9923276ec1b98649353316c30c217868568477b7'
-          test "$(git hash-object 'scripts/c059-close.py')" = '45f6b02aa4f17c092af8dd087ad79d1477a30643'
+          test "$(git hash-object 'scripts/c059-close.py')" = 'cf5e1d4fa17e2465eb9009e8dffcb090b64e884f'
           test "$(git hash-object 'campaigns/059-prospective-validation/M00-lock.md')" = '055a0c137066da6dafac9044386027e05a313b9c'
           python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
           python3 scripts/c059-live.py
