@@ -75,6 +75,12 @@ def features(x,o,kind):
     else:v=np.column_stack((raw,ha))
     return np.column_stack((v,clock(o)))
 def buckets(o):return (o//3600%24)+24*((o//86400+3)%7)
+def seasonal(y,b):
+    offsets=np.zeros((168,3))
+    for t in (1,2):
+        g=y[:,t].mean()
+        offsets[:,t]=(np.bincount(b,weights=y[:,t],minlength=168)+24*g)/(np.bincount(b,minlength=168)+24)
+    return offsets
 def prior_refs(a,b):
     out={}
     for path,activity,pin in ((a,False,"e745cc22c8a59e8c97dd03ef7baebf59bb370d34be244c7504ba3a662ce69960"),(b,True,"c6896313046679e290dcee63c9042407d1650882aa8c2f8449652220a9174791")):
@@ -110,6 +116,12 @@ def selftest():
     try:windows("BTCUSDT","train",1,hour,rows)
     except AssertionError:pass
     else:raise AssertionError("gap accepted")
+    hour["ETHUSDT","train",3600]=np.zeros(4)
+    before=windows("BTCUSDT","train",1,hour,rows)[1]
+    hour["BTCUSDT","train",24*3600]=np.ones(4)*999
+    assert np.array_equal(before,windows("BTCUSDT","train",1,hour,rows)[1])
+    off=seasonal(np.array([[1.,2.,4.],[3.,4.,8.]]),np.array([0,1]))
+    assert off[0,0]==0 and abs(off[0,1]-(2+24*3)/25)<1e-12 and off[2,1]==3
     a=features(x,o,4);x2=x.copy();x2[0,0,-1]+=1
     assert not np.array_equal(a,features(x2,o,4))
     print("PASS_C056_REPLAY_SYNTHETIC")
@@ -128,10 +140,7 @@ def main():
                     total=len(rows[s,p,h]);support.append([s,h,p,total,len(o),total-len(o)])
                 flat=xt.transpose(0,2,1).reshape(-1,4);cm,cs=scale_fit(flat)
                 xt=scale(xt,cm[:,None],cs[:,None]);xd=scale(xd,cm[:,None],cs[:,None])
-                offsets=np.zeros((168,3));bt=buckets(ot);bd=buckets(od)
-                for t in (1,2):
-                    g=y[:,t].mean()
-                    offsets[:,t]=(np.bincount(bt,weights=y[:,t],minlength=168)+24*g)/(np.bincount(bt,minlength=168)+24)
+                bt=buckets(ot);bd=buckets(od);offsets=seasonal(y,bt)
                 yy=y-offsets[bt]
                 coefs=[];preds=[]
                 for k in range(1,6):
