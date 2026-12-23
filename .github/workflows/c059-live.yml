@@ -1,0 +1,44 @@
+name: C059 prospective validation
+on:
+  schedule:
+    - cron: '7 5,11,17,23 * * *'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: c059-prospective
+  cancel-in-progress: false
+jobs:
+  prospective:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Process current issuance and matured outcome
+        run: |
+          set -euo pipefail
+          git pull --ff-only origin main
+          python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+          python3 scripts/c059-live.py
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C059/prospective
+          if ! git diff --cached --quiet; then
+            git commit -m "Record C059 prospective issuance and maturity"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Disable schedule after final report
+        run: |
+          set -euo pipefail
+          if test -f results/C059/prospective/final.json; then
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/c059-live.yml/disable"
+          fi
