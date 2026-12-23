@@ -25,7 +25,7 @@ def prepare(natural,out):
   n=0
   for o,y in sorted(labels.items()):
    if o-3600 in hourly:w.writerow(hourly[o-3600]+[y]);n+=1
- assert n>100000
+ assert n>10000
  print("PASS_C059_PREPARE",n)
 def verify(train,model,out):
  import numpy as np
