@@ -26,3 +26,4 @@ jobs:
           cargo build --locked --release --bin c058_paper
           target/release/c058_paper --selftest
           python3 scripts/c058-replay.py --selftest
+          # Recheck accounting after type annotation.
