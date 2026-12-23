@@ -59,7 +59,7 @@ def collect(natural,forecasts):
             z=np.array(losses);means=[avg(z[:,j]) for j in range(6)]
             tasks.append(((s,h,t),means))
             for j,recipe in enumerate(R):metrics.append((s,h,t,recipe,len(z),means[j]))
-            for j,k in [(j,0) for j in range(1,6)]+[(j,1) for j in range(5,6)]:
+            for j,k in [(j,0) for j in range(1,6)]+[(5,4)]:
                 v=z[:,j]-z[:,k];constant=bool(np.all(v==v[0]))
                 d=float(v[0]) if constant else avg(v)
                 signs=tuple(sum(1 for x in v if fn(x)) for fn in (lambda x:x<0,lambda x:x==0,lambda x:x>0))
