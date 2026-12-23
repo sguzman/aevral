@@ -1,0 +1,9 @@
+# C056 M02 interruption and recovery
+
+The single authorized [historical run](https://github.com/sguzman/aevral/actions/runs/51209853279) stopped at FORECAST_REPLAY. [Sanitized evidence](https://github.com/sguzman/aevral/commit/0f5c75124211041b0446f4c4f30b8bb68eafada4) contains the interruption receipt and budget. All 19 manifest entries were checked after persistence.
+
+The source and manifest checks, 120 pinned spot GETs (54,093,951 bytes), exact natural panel and independent panel replay, blinded panel, and C047/C049 reference fingerprints passed. The primary engine completed 90 fits and wrote 945,072 ephemeral forecasts. Independent historical forecast replay did not pass. Scoring did not run. No scientific selection or C056 closure is established. No assessment or funding requests occurred.
+
+The independent reader expected coefficients in target-then-recipe order while the Rust writer emitted recipe-then-target order. This mismatch is deterministic and was corrected in [the reader fix](https://github.com/sguzman/aevral/commit/4c23f4ebbd5ebfbd8d66590819e26ae7adfc6dda). Historical exception details were intentionally ephemeral, so the precise first failure is unconfirmed. The corrected Rust-to-Python synthetic integration, including paired scoring checks, [passed](https://github.com/sguzman/aevral/actions/runs/51211803781). Historical numerical parity remains unverified.
+
+The locked budget allows one historical run. Raw archives, parameters and forecasts were not retained. A replacement run would require authorization for another maximum 120 pinned spot GETs, 240 MiB, 2 GiB/20-minute CPU job and 14-minute execution limit. Preserve the original failed evidence and use a separate result directory if authorized. No automatic retry or scientific tuning. C057 remains queued until C056 is resolved.
