@@ -32,3 +32,4 @@ jobs:
           echo PASS_C056_SYNTHETIC_PREFLIGHT
           # Recheck seasonal and future-isolation tests.
           # Includes synthetic loss and forecast stream parity.
+          # Verify corrected synthetic fixture.
