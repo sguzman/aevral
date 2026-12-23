@@ -1,5 +1,6 @@
 """Synthetic integration test for the Rust forecast stream and Python replay."""
-import csv, importlib.util, math, pathlib, random, subprocess, sys, tempfile
+import csv, hashlib, importlib.util, math, pathlib, random, subprocess, sys, tempfile
+import numpy as np
 from contextlib import redirect_stdout
 from io import StringIO
 DEV=1704067200
@@ -43,5 +44,25 @@ def main():
             with redirect_stdout(StringIO()) as buf:replay.main()
             assert "PASS_C056_REPLAY 90 " in buf.getvalue() and " 7506 zero assessment" in buf.getvalue()
         finally:sys.argv=old
+        def module(name,path):
+            spec=importlib.util.spec_from_file_location(name,pathlib.Path(__file__).with_name(path))
+            m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+        score=module("score","c056-score.py");audit=module("audit","c056-score-replay.py")
+        natural=root/"synthetic-natural.csv"
+        with blind.open(newline="") as src,natural.open("w",newline="") as dst:
+            r=csv.reader(src);w=csv.writer(dst,lineterminator="\\n");w.writerow(next(r))
+            for row in r:
+                if row[1]=="development":
+                    row[22:]=["0.01",str(rng.uniform(1e-6,1e-3)),str(rng.uniform(100,10000)),str(rng.randrange(20,2000))]
+                w.writerow(row)
+        pin=hashlib.sha256(natural.read_bytes()).hexdigest();score.PIN=pin;audit.PIN=pin
+        metrics,tasks,keys,delta,signs,center=score.collect(natural,model/"forecasts.csv")
+        m2,t2,c2,v2=audit.collect(natural,model/"forecasts.csv")
+        assert len(metrics)==len(m2)==108 and len(keys)==len(c2)==162
+        for a,b in zip(metrics,m2):
+            assert a[:5]==b[:5] and abs(a[5]-b[5])<=1e-10+1e-8*abs(b[5])
+        for j,(key,n,d,constant,sign) in enumerate(c2):
+            assert key==keys[j] and sign==signs[j] and abs(d-center[j])<=1e-10+1e-8*abs(d)
+            np.testing.assert_allclose(delta[:,j],v2[j],rtol=1e-8,atol=1e-10,equal_nan=True)
     print("PASS_C056_SYNTHETIC_INTEGRATION")
 if __name__=="__main__":main()
