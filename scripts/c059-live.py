@@ -49,6 +49,7 @@ def model(x):
   sd=float(v["sd"]);z+=float(v["coefficient"])*((a-float(v["mean"]))/sd if sd else 0.)
  pred=max(math.exp(z),1e-12);assert math.isfinite(pred);return pred
 def run():
+ if (ROOT/"final.json").exists():return
  meta=readjson(ROOT/"meta.json",None);assert meta and m.sha(ROOT/"model.csv")==meta["model_sha256"]
  ledger=readjson(ROOT/"ledger.json",{"forecasts":{},"outcomes":{},"failures":{}})
  start=meta["start"];end=start+112*21600;now=int(time.time())
@@ -66,7 +67,7 @@ def run():
  # successfully before target start using GitHub's run completion timestamp.
  for key,f in sorted(ledger["forecasts"].items()):
   t=int(key)
-  if t+21600>now or key in ledger["outcomes"]:continue
+  if t != (now//21600)*21600-21600 or key in ledger["outcomes"]:continue
   try:
    req=urllib.request.Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+str(f["run_id"]),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"Aevral-C059"})
    with opener.open(req,timeout=15) as response:run=json.load(response)
@@ -77,7 +78,7 @@ def run():
    ledger["outcomes"][key]=dict(variance=y,source_sha256=digest(a),observed_at=int(time.time()),issue_run_completed_at=int(done))
   except Exception as e:ledger["outcomes"][key]=dict(unavailable=type(e).__name__)
  save(ROOT/"ledger.json",ledger)
- if now>=end:
+ if now>=end and not (ROOT/"final.json").exists():
   finalize(meta,ledger)
 def finalize(meta,ledger):
  import numpy as np
