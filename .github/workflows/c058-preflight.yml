@@ -27,3 +27,4 @@ jobs:
           target/release/c058_paper --selftest
           python3 scripts/c058-replay.py --selftest
           # Recheck accounting after type annotation.
+          # Recheck vectorized accounting.
