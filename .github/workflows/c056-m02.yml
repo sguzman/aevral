@@ -1,0 +1,188 @@
+name: C056 M02 bounded spectral tournament
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c056-m02.yml']
+permissions:
+  contents: write
+concurrency:
+  group: c056-m02-once
+  cancel-in-progress: false
+jobs:
+  tournament:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      VECLIB_MAXIMUM_THREADS: '1'
+      PYTHONOPTIMIZE: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify frozen sources and manifests
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          git fetch origin main
+          if git cat-file -e origin/main:results/C056/m02 2>/dev/null; then
+            echo 'Existing evidence; historical acquisition repeat prohibited'
+            exit 1
+          fi
+          test ! -e results/C056/m02
+          test "$(git hash-object 'src/bin/c056_multiscale.rs')" = '20354087eba6670eee6801d77a45e6d178d51854'
+          test "$(git hash-object 'scripts/c056-replay.py')" = 'fd83d754b82697e45174e6978b1a1fcfc0ed3b9d'
+          test "$(git hash-object 'scripts/c056-score.py')" = 'bfdba610f48fb84eb8b594faa731e7b827b9144a'
+          test "$(git hash-object 'scripts/c056-score-replay.py')" = '6a23e0e0592f7f78903d9f280a76ccd25fcdfca5'
+          test "$(git hash-object 'scripts/c055-blind-panel.py')" = '3b8156ef7ff7f208256da2cd3811591b36c1ea44'
+          test "$(git hash-object 'scripts/c055-panel-replay.py')" = 'f3fa1ff27fba86702a2b8b287a300a81fb9227cb'
+          test "$(git hash-object 'src/bin/c055_spot_panel.rs')" = '4ed9c03228580e2a8a6e910e56a0c26441a58bda'
+          test "$(git hash-object 'scripts/c054-m02-spot-restore.py')" = '6d3a26c40c1692cf56be906c86847a1490ce5a67'
+          test "$(git hash-object 'src/bin/c047_baselines.rs')" = '7b25886cb213c94c28dae74c584f764d1f164507'
+          test "$(git hash-object 'src/bin/c049_activity.rs')" = '4f126acbf8a447189fe8adc6bd17ba211c159fc2'
+          test "$(git hash-object 'Cargo.lock')" = 'bd973d4c3748cb5ed2484f6cd8d54604731e57e5'
+          test "$(git hash-object 'Cargo.toml')" = '300ba9bca2643406faf77bdec6161e7492eb9071'
+          test "$(git hash-object 'campaigns/056-spectral-multiscale/M00-lock.md')" = '6e96e291de1f1dbe89c117e9e9bfc63cebdce714'
+          for y in 2020 2021 2022 2023 2024; do
+            for p in "results/C046/m01/$y" "results/C054/m01/$y" "results/C054/m01g/$y"; do
+              (cd "$p" && sha256sum --quiet -c EVIDENCE.sha256)
+            done
+          done
+          for p in results/C046/m00 results/C046/m01r results/C046/m02 results/C046/m03 results/C053/m02 results/C054/m00 results/C054/m02 results/C047/m02 results/C049/m02 results/C055/m02; do
+            (cd "$p" && sha256sum --quiet -c EVIDENCE.sha256)
+          done
+          python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+          python3 -m py_compile scripts/c056-{replay,score,score-replay}.py
+          for f in replay score score-replay; do python3 "scripts/c056-$f.py" --selftest; done
+          cargo test --locked --release --bin c056_multiscale
+          cargo build --locked --release --bin c056_multiscale --bin c055_spot_panel --bin c047_baselines --bin c049_activity
+      - name: Execute the single historical tournament
+        run: |
+          set -euo pipefail
+          e=derived/c056m02
+          mkdir -p "$e"/{spot,panel-replay,blind,forecast-replay,score,score-replay}
+          printf 'run=%s attempt=%s source_commit=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > "$e/runtime.txt"
+          python3 --version >> "$e/runtime.txt"
+          python3 -c 'import numpy; print("numpy",numpy.__version__)' >> "$e/runtime.txt"
+          rustc --version >> "$e/runtime.txt"
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          export scratch
+          ulimit -v 2097152
+          timeout --signal=TERM --kill-after=10s 14m bash -euo pipefail <<'RUN'
+          e=derived/c056m02
+          exec 2>"$scratch/historical.stderr"
+          echo SPOT_RESTORE > "$e/stage.txt"
+          python3 scripts/c054-m02-spot-restore.py "$e/spot" "$scratch/spot" > "$scratch/spot.log"
+          grep -E '^PASS_SPOT_RESTORE 120 1051412 120 [0-9]+ zero fits$' "$e/spot/gate.log"
+          python3 - "$e/spot/journal.json" "$e/budget.json" <<'PY'
+          import json,pathlib,sys
+          j=json.loads(pathlib.Path(sys.argv[1]).read_text());q=j["requests"]
+          assert len(q)==len({x["url"] for x in q})==120
+          assert all(x["status"]=="ok" and 0<x["bytes"]<=2097152 for x in q)
+          assert j["received_bytes"]==sum(x["bytes"] for x in q)<=240*1024*1024
+          pathlib.Path(sys.argv[2]).write_text(json.dumps(dict(requests=120,received_bytes=j["received_bytes"],assessment_requests=0,funding_requests=0),sort_keys=True)+"\n")
+          PY
+          echo PRIMARY_PANEL > "$e/stage.txt"
+          target/release/c055_spot_panel "$scratch/spot" "$scratch/natural.csv" > "$e/primary.log"
+          grep -Fx 'PASS_C055_PANEL 322528 16 1051412 zero assessment' "$e/primary.log"
+          echo PANEL_REPLAY > "$e/stage.txt"
+          python3 scripts/c055-panel-replay.py "$scratch/spot" "$scratch/natural.csv" "$e/panel-replay" > "$e/panel-replay/gate.log"
+          grep -Fx 'PASS_C055_PANEL_REPLAY 322528 16 6450560 1051412 zero assessment' "$e/panel-replay/gate.log"
+          echo BLIND_PANEL > "$e/stage.txt"
+          python3 scripts/c055-blind-panel.py "$scratch/natural.csv" "$scratch/blind.csv" "$e/blind" > "$e/blind/gate.log"
+          grep -Fx 'PASS_C055_BLIND 252654 69874 zero assessment' "$e/blind/gate.log"
+          echo PRIOR_REFERENCES > "$e/stage.txt"
+          target/release/c047_baselines "$scratch/blind.csv" "$scratch/c047.csv" "$scratch/c047-diagnostics.csv" > "$e/c047.log"
+          grep -Fx 'PASS_PREDICT 32 192 64 1676976 zero assessment' "$e/c047.log"
+          target/release/c049_activity "$scratch/blind.csv" "$scratch/c047.csv" "$scratch/c049.csv" "$scratch/c049-diagnostics.csv" > "$e/c049.log"
+          grep -Fx 'PASS_ACTIVITY_PREDICT 16 128 96 1117984 zero assessment' "$e/c049.log"
+          python3 - "$scratch" <<'PY'
+          import hashlib,pathlib,sys
+          p=pathlib.Path(sys.argv[1])
+          for n,h in {"c047.csv":"e745cc22c8a59e8c97dd03ef7baebf59bb370d34be244c7504ba3a662ce69960","c049.csv":"c6896313046679e290dcee63c9042407d1650882aa8c2f8449652220a9174791"}.items():
+              with (p/n).open("rb") as f:assert hashlib.file_digest(f,"sha256").hexdigest()==h
+          PY
+          echo FORECAST > "$e/stage.txt"
+          target/release/c056_multiscale "$scratch/blind.csv" "$scratch/c047.csv" "$scratch/c049.csv" "$scratch/model" > "$e/forecast.log"
+          grep -E '^PASS_C056_FORECAST 90 [0-9]+ zero assessment$' "$e/forecast.log"
+          echo FORECAST_REPLAY > "$e/stage.txt"
+          python3 scripts/c056-replay.py "$scratch/blind.csv" "$scratch/c047.csv" "$scratch/c049.csv" "$scratch/model" "$e/forecast-replay" > "$e/forecast-replay/gate.log"
+          grep -E '^PASS_C056_REPLAY 90 [0-9]+ 7506 zero assessment$' "$e/forecast-replay/gate.log"
+          test "$(awk '{print $3}' "$e/forecast.log")" = "$(awk '{print $3}' "$e/forecast-replay/gate.log")"
+          python3 - "$scratch" "$e/forecast-replay/fingerprints.csv" <<'PY'
+          import csv,hashlib,pathlib,sys
+          p=pathlib.Path(sys.argv[1])
+          with open(sys.argv[2],newline="") as f:
+              r=csv.reader(f);assert next(r)==["artifact","sha256"];rows=list(r)
+          assert [n for n,h in rows]==["blind.csv","c047.csv","c049.csv","forecasts.csv","coefficients.csv","support.csv"]
+          for n,h in rows:
+              f=p/n if n in ("blind.csv","c047.csv","c049.csv") else p/"model"/n
+              with f.open("rb") as g:assert hashlib.file_digest(g,"sha256").hexdigest()==h
+          PY
+          echo SCORE > "$e/stage.txt"
+          python3 scripts/c056-score.py "$scratch/natural.csv" "$scratch/model/forecasts.csv" "$e/score" > "$e/score/gate.log"
+          grep -Fx 'PASS_C056_SCORE 108 162 486 18 30000 zero assessment' "$e/score/gate.log"
+          echo SCORE_REPLAY > "$e/stage.txt"
+          python3 scripts/c056-score-replay.py "$scratch/natural.csv" "$scratch/model/forecasts.csv" "$e/score" "$e/score-replay" > "$e/score-replay/gate.log"
+          grep -Fx 'PASS_C056_SCORE_REPLAY 108 162 486 18 30000 zero assessment' "$e/score-replay/gate.log"
+          cmp "$e/score/fingerprints.csv" "$e/score-replay/fingerprints.csv"
+          echo VERIFIED > "$e/stage.txt"
+          echo 'PASS_C056_M02 90 162 486 18 30000 REQUESTS 120 zero assessment' > "$e/gate.log"
+          RUN
+      - name: Persist sanitized aggregate evidence
+        id: persist
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          e=derived/c056m02
+          test -d "$e" || exit 0
+          if [[ ! -f "$e/gate.log" ]]; then
+            printf 'INTERRUPTED_OR_UNVERIFIED stage=%s; no automatic retry\n' "$(cat "$e/stage.txt" 2>/dev/null || echo PREPARATION)" > "$e/gate.log"
+          fi
+          python3 - "$e" <<'PY'
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1])
+          allowed=set("runtime.txt stage.txt primary.log budget.json gate.log forecast.log c047.log c049.log".split())
+          for lane,names in {
+              "spot":"gate.log journal.json receipts.csv reason-counts.csv unavailable-ranges.csv",
+              "panel-replay":"gate.log fingerprints.csv replay.csv",
+              "blind":"gate.log fingerprints.csv",
+              "forecast-replay":"gate.log fingerprints.csv replay.csv support.csv",
+              "score":"gate.log fingerprints.csv metrics.csv contrasts.csv intervals.csv critical.csv selection.csv",
+              "score-replay":"gate.log fingerprints.csv replay.csv",
+          }.items():allowed.update(lane+"/"+name for name in names.split())
+          for f in p.rglob("*"):
+              if f.is_file() and f.relative_to(p).as_posix() not in allowed:f.unlink()
+          PY
+          (cd "$e" && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum --quiet -c EVIDENCE.sha256)
+          echo "sanitized=true" >> "$GITHUB_OUTPUT"
+          dest=results/C056/m02
+          test ! -e "$dest"
+          mkdir -p "$dest"
+          cp -r "$e/." "$dest/"
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$dest"
+          git commit -m "Persist C056 M02 aggregate evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Preserve fallback aggregate artifact
+        if: always() && steps.persist.outputs.sanitized == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: c056-m02-aggregate-evidence
+          path: derived/c056m02/
+          if-no-files-found: ignore
+      - name: Enforce acceptance gate
+        run: grep -Fx 'PASS_C056_M02 90 162 486 18 30000 REQUESTS 120 zero assessment' results/C056/m02/gate.log
