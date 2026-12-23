@@ -63,7 +63,7 @@ def collect(panel,forecast):
             z=losses(t,y,np.array(p));means=z.mean(axis=0)
             tasks.append(((s,h,t),means))
             for j,recipe in enumerate(REC):metrics.append((s,h,t,recipe,len(y),means[j]))
-            for j,k in [(j,0) for j in range(1,6)]+[(j,1) for j in range(5,6)]:
+            for j,k in [(j,0) for j in range(1,6)]+[(5,4)]:
                 v=z[:,j]-z[:,k];keys.append((s,h,t,REC[j],REC[k]))
                 arr=np.full(N,np.nan);idx=(np.array(origins)-DEV)//3600;arr[idx]=v;vecs.append(arr)
                 signs.append((int((v<0).sum()),int((v==0).sum()),int((v>0).sum())))
