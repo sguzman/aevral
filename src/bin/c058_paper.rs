@@ -3,7 +3,7 @@ use std::{env,fs::File,io::{BufRead,BufReader,BufWriter,Write}};
 fn size(v:f64)->f64{assert!(v.is_finite()&&v>=0.);(0.01/v.max(1e-12).sqrt()).min(1.)}
 fn weights(r:Row)->[f64;5]{[0.,1.,size(r.v[0]),size(r.v[1]),size(r.v[2])]}
 fn eval(rows:&[Row],k:usize,bps:f64)->[f64;7]{
- let mut gross=0.;let mut turn=0.;let mut exposure=0.;let mut prev=0.;let mut pnl=0.;let mut peak=0.;let mut dd=0.;let mut sum=0.;let mut sq=0.;
+ let mut gross=0.;let mut turn=0.;let mut exposure=0.;let mut prev=0.;let mut pnl=0.;let mut peak=0_f64;let mut dd=0_f64;let mut sum=0.;let mut sq=0.;
  for (i,&r) in rows.iter().enumerate(){
  let w=weights(r)[k];let entry=(w-prev).abs();let exit=if i+1==rows.len()||rows[i+1].o!=r.o+21600{w}else{0.};
  let g=w*r.r.exp_m1();let tr=entry+exit;let net=g-bps*0.0001*tr;
