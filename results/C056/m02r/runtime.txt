@@ -1,0 +1,4 @@
+run=51214651572 attempt=1 source_commit=6f6f1eb6b8884a7971a4c692e5ad55881deb8519
+Python 3.13.18
+numpy 2.3.5
+rustc 1.100.1 (20ddd0171 2026-11-25)

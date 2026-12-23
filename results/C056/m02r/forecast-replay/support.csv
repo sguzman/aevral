@@ -1,0 +1,13 @@
+symbol,horizon_hours,partition,natural,retained,dropped
+BTCUSDT,1,train,32289,31944,345
+BTCUSDT,1,development,8783,8760,23
+BTCUSDT,6,train,32214,31869,345
+BTCUSDT,6,development,8778,8755,23
+BTCUSDT,24,train,31944,31599,345
+BTCUSDT,24,development,8760,8737,23
+ETHUSDT,1,train,32289,31944,345
+ETHUSDT,1,development,8783,8760,23
+ETHUSDT,6,train,32214,31869,345
+ETHUSDT,6,development,8778,8755,23
+ETHUSDT,24,train,31944,31599,345
+ETHUSDT,24,development,8760,8737,23

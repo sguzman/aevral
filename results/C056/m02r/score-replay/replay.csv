@@ -1,0 +1,6 @@
+artifact,rows,max_abs_discrepancy
+metrics.csv,108,3.99680288865056355e-15
+contrasts.csv,162,5.55111512312578270e-17
+intervals.csv,486,1.28785870856518159e-14
+critical.csv,3,3.64153152077051345e-14
+selection.csv,18,1.05471187339389871e-15
