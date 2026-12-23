@@ -1,0 +1,28 @@
+name: C058 synthetic preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c058-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run synthetic accounting checks
+        run: |
+          set -euo pipefail
+          python3 -m pip install 'numpy==2.3.5'
+          python3 -m py_compile scripts/c058-*.py
+          cargo build --locked --release --bin c058_paper
+          target/release/c058_paper --selftest
+          python3 scripts/c058-replay.py --selftest
