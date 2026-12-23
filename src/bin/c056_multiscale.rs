@@ -9,7 +9,7 @@ const EPS:f64=1e-12;
 #[derive(Clone)] struct Row {o:i64,y:[f64;3]}
 type Key=(usize,usize,i64);
 type RefKey=(usize,i64,usize,i64);
-fn channel(a:[f64;4])->[f64;4] {[a[0],a[1].max(EPS).ln(),a[2].ln_1p(),a[3].ln_1p()]}
+fn channel(a:[f64;4])->[f64;4] {assert!(a.iter().all(|v|v.is_finite()) && a[1..].iter().all(|v|*v>=0.));[a[0],a[1].max(EPS).ln(),a[2].ln_1p(),a[3].ln_1p()]}
 fn read_panel(p:&str)->(BTreeMap<Key,[f64;4]>,BTreeMap<(usize,usize,i64),Vec<Row>>) {
  let mut hourly=BTreeMap::new();let mut rows:BTreeMap<_,Vec<Row>>=BTreeMap::new();
  for (i,l) in BufReader::new(File::open(p).unwrap()).lines().enumerate(){
@@ -86,7 +86,7 @@ fn fit(mut a:Vec<Vec<f64>>,mut b:Vec<[f64;3]>)->Vec<[f64;3]>{
 }
 fn bucket(o:i64)->usize {((o/3600%24)+24*((o/86400+3)%7)) as usize}
 fn transformed(y:f64,t:usize)->f64 {if t==0 {y.max(EPS).ln()}else{y.ln_1p()}}
-fn inverse(z:f64,t:usize)->f64 {let y=if t==0 {z.exp().max(EPS)} else {z.exp_m1().max(0.)};assert!(y.is_finite());y}
+fn inverse(z:f64,t:usize)->f64 {assert!(z.is_finite());let y=if t==0 {z.exp().max(EPS)} else {z.exp_m1().max(0.)};assert!(y.is_finite());y}
 fn selected(s:usize,h:i64,t:usize,r:&str)->bool {
  if t==0 {r==if h==1 {"multiscale"}else{"ridge_l10"}}
  else {r==if h==24 && (s==0||t==1) {"seasonal_combined"}else{"seasonal_own"}}
@@ -158,7 +158,7 @@ fn selftest(){
  let g=vec![vec![2.,0.],vec![0.,4.]];assert_eq!(fit(g,vec![[2.;3],[4.;3]]),vec![[1.;3],[1.;3]]);
  let mut hour=BTreeMap::new();for s in 0..2 {for i in 0..24 {hour.insert((s,0,i*3600),[0.;4]);}}
  let mut rows=BTreeMap::new();rows.insert((0,0,1),vec![Row{o:23*3600,y:[0.;3]}]);
- assert_eq!(windows(0,0,1,&hour,&rows).len(),1);hour.remove(&(1,0,3600));assert!(windows(0,0,1,&hour,&rows).is_empty());
+ let before=windows(0,0,1,&hour,&rows);assert_eq!(before.len(),1);hour.insert((0,0,24*3600),[99.;4]);assert_eq!(before[0].1,windows(0,0,1,&hour,&rows)[0].1);hour.remove(&(1,0,3600));assert!(windows(0,0,1,&hour,&rows).is_empty());
  println!("PASS_C056_RUST_SYNTHETIC");
 }
 fn main(){let a:Vec<_>=env::args().collect();if a.get(1).map(String::as_str)==Some("--selftest"){selftest()}else{assert_eq!(a.len(),5);run(&a)}}
