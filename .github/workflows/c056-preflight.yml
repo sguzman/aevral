@@ -31,3 +31,4 @@ jobs:
           python3 scripts/c056-synthetic-integration.py target/release/c056_multiscale
           echo PASS_C056_SYNTHETIC_PREFLIGHT
           # Recheck seasonal and future-isolation tests.
+          # Includes synthetic loss and forecast stream parity.
