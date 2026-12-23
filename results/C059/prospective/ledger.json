@@ -1,5 +1,7 @@
 {
-  "failures": {},
+  "failures": {
+    "1798048800": "missed_no_scheduled_run_observed"
+  },
   "forecasts": {},
   "outcomes": {}
 }
