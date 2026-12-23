@@ -153,11 +153,12 @@ def main():
                     residual=np.max(np.abs(gram@beta-rhs))
                     assert residual<=1e-8*(1+np.max(np.abs(rhs)))
                     coefs.append(beta);preds.append(beta[0]+z@beta[1:]+offsets[bd])
-                for t,target in enumerate(TS):
-                    for k,beta in enumerate(coefs,1):
+                for k,beta in enumerate(coefs,1):
+                    for t,target in enumerate(TS):
                         for j,v in enumerate(beta[:,t]):
                             r=next(coef);assert r[:5]==[s,str(h),target,REC[k],str(j)]
                             errors["coefficient"]=max(errors["coefficient"],near(float(r[5]),v));ncoef+=1
+                for t,target in enumerate(TS):
                     for i,o in enumerate(od):
                         key=[s,str(h),target,str(o)]
                         r=next(pred);assert r[:5]==key+[REC[0]] and r[5]==""
