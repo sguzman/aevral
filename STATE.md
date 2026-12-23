@@ -1,3 +1,7 @@
+# C058 closed — hypothetical cost-sensitive evaluation
+
+[Final report](campaigns/058-economic-usefulness/FINAL.md), [successful run](https://github.com/sguzman/aevral/actions/runs/51222708748), [evidence commit](https://github.com/sguzman/aevral/commit/ffa551941022733e78cc8466a0e31136020e8eba). All 26 manifest entries verified. 40 scenarios over 1463 matched six-hour intervals per asset independently replayed. Full long had highest fixed-notional net sum at all four assumed costs. Selected ETH sizing reduced period volatility at 10bp but had lower net sum; no profitability claim. 120 pinned requests, zero assessment/funding. Locked-Nix parity unverified. C059 prospective validation and closure next after frozen issue-time and maturity rules. No human action required.
+
 # C057 closed — chronological ensembles
 
 [Final report](campaigns/057-ensembles/FINAL.md), [successful run](https://github.com/sguzman/aevral/actions/runs/51218731030), [evidence commit](https://github.com/sguzman/aevral/commit/550ab5f6ce6bbfe52bb4918270b13cc81f1cb7a6). All 32 manifest entries verified. Independent replay checked 311742 OOF rows, 157926 development forecasts, 18 stacks and 108 contrasts/324 intervals. One robust prior-reference improvement: single ridge ETH 6h RV. Neither ensemble qualified. Stack beat equal in three contrasts. 120 pinned spot requests, 54093951 bytes, zero assessment/funding. Locked-Nix parity unverified. C058 hypothetical cost-sensitive evaluation next after scope lock. No human action required.
