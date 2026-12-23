@@ -1,0 +1,31 @@
+name: C057 synthetic preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c057-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Synthetic integration
+        run: |
+          set -euo pipefail
+          python3 -m pip install 'numpy==2.3.5'
+          python3 -m py_compile scripts/c057-*.py
+          cargo test --locked --release --bin c057_ensemble
+          cargo build --locked --release --bin c057_ensemble
+          target/release/c057_ensemble --selftest
+          python3 scripts/c057-synthetic.py target/release/c057_ensemble
+          python3 scripts/c057-score.py --selftest
+          python3 scripts/c057-score-replay.py --selftest
