@@ -15,7 +15,7 @@ These results cover ETH six-hour realized variance with the frozen lead-time-ali
 The financial research program C046–C059 is closed. No further acquisition or testing is scheduled.
 """)
  q=pathlib.Path("campaigns/FINANCE-PROGRAM.md");s=q.read_text()
- old="C059 prospective validation and closure is next after freezing issue-time forecasts, duration and maturity rules."
+ old="C059 prospective validation is active: [frozen contract](059-prospective-validation/M00-lock.md), [initialization evidence](../results/C059/init/), 112 six-hour slots from 2026-12-23 18:00 UTC to 2027-01-20 18:00 UTC. Scheduled issue-time forecasts and maturity checks precede automatic closure."
  assert old in s
  q.write_text(s.replace(old,"C059 closed: [prospective final report](059-prospective-validation/FINAL.md). The financial research program is closed."))
  q=pathlib.Path("STATE.md");s=q.read_text()
