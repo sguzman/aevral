@@ -1,0 +1,111 @@
+name: C059 initialization
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c059-init.yml']
+permissions:
+  contents: write
+concurrency:
+  group: c059-init-once
+  cancel-in-progress: false
+jobs:
+  tournament:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      VECLIB_MAXIMUM_THREADS: '1'
+      PYTHONOPTIMIZE: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify frozen sources and manifests
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          git fetch origin main
+          if git cat-file -e origin/main:results/C059/init 2>/dev/null; then
+            echo 'Existing evidence; historical acquisition repeat prohibited'
+            exit 1
+          fi
+          test ! -e results/C059/init
+          test "$(git hash-object 'src/bin/c059_train.rs')" = '9378c9a6a84799f1e90c179046ab2b29f3896f98'
+          test "$(git hash-object 'scripts/c059-init.py')" = '9923276ec1b98649353316c30c217868568477b7'
+          test "$(git hash-object 'scripts/c059-live.py')" = '02eee6c328526db912555f86f3b263bad86a762b'
+          test "$(git hash-object 'scripts/c059-synthetic.py')" = 'a29e3a9ec875c4b78c048cefc829b49ad48998ab'
+          test "$(git hash-object 'src/bin/c055_spot_panel.rs')" = '4ed9c03228580e2a8a6e910e56a0c26441a58bda'
+          test "$(git hash-object 'scripts/c055-panel-replay.py')" = 'f3fa1ff27fba86702a2b8b287a300a81fb9227cb'
+          test "$(git hash-object 'scripts/c054-m02-spot-restore.py')" = '6d3a26c40c1692cf56be906c86847a1490ce5a67'
+          test "$(git hash-object 'Cargo.toml')" = '300ba9bca2643406faf77bdec6161e7492eb9071'
+          test "$(git hash-object 'Cargo.lock')" = 'bd973d4c3748cb5ed2484f6cd8d54604731e57e5'
+          test "$(git hash-object 'campaigns/059-prospective-validation/M00-lock.md')" = '055a0c137066da6dafac9044386027e05a313b9c'
+          test ! -e results/C059/prospective/model.csv
+          (cd results/C058/m02 && sha256sum --quiet -c EVIDENCE.sha256)
+          for y in 2020 2021 2022 2023 2024; do
+            for p in "results/C046/m01/$y" "results/C054/m01/$y" "results/C054/m01g/$y"; do
+              (cd "$p" && sha256sum --quiet -c EVIDENCE.sha256)
+            done
+          done
+          for p in results/C046/m00 results/C046/m01r results/C046/m02 results/C046/m03 results/C053/m02 results/C054/m00 results/C054/m02 results/C047/m02 results/C049/m02 results/C055/m02; do
+            (cd "$p" && sha256sum --quiet -c EVIDENCE.sha256)
+          done
+          python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+          python3 -m py_compile scripts/c059-*.py
+          cargo build --locked --release --bin c059_train --bin c055_spot_panel
+          python3 scripts/c059-synthetic.py target/release/c059_train
+      - name: Initialize frozen model once
+        run: |
+          set -euo pipefail
+          e=derived/c059init
+          mkdir -p "$e"/{spot,panel-replay,model}
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          export scratch e
+          ulimit -v 2097152
+          timeout --signal=TERM --kill-after=10s 14m bash -euo pipefail <<'RUN'
+          exec 2>"$scratch/private.stderr"
+          echo SPOT_RESTORE > "$e/stage.txt"
+          python3 scripts/c054-m02-spot-restore.py "$e/spot" "$scratch/spot" > "$scratch/spot.log"
+          grep -E '^PASS_SPOT_RESTORE 120 1051412 120 [0-9]+ zero fits$' "$e/spot/gate.log"
+          python3 - "$e/spot/journal.json" "$e/budget.json" <<'PY'
+          import json,pathlib,sys
+          j=json.loads(pathlib.Path(sys.argv[1]).read_text());q=j["requests"]
+          assert len(q)==len({x["url"] for x in q})==120
+          assert all(x["status"]=="ok" and 0<x["bytes"]<=2097152 for x in q)
+          assert j["received_bytes"]==sum(x["bytes"] for x in q)<=240*1024*1024
+          pathlib.Path(sys.argv[2]).write_text(json.dumps(dict(requests=120,received_bytes=j["received_bytes"],assessment_requests=0,funding_requests=0),sort_keys=True)+"\n")
+          PY
+          echo PRIMARY_PANEL > "$e/stage.txt"
+          target/release/c055_spot_panel "$scratch/spot" "$scratch/natural.csv" > "$e/primary.log"
+          grep -Fx 'PASS_C055_PANEL 322528 16 1051412 zero assessment' "$e/primary.log"
+          echo PANEL_REPLAY > "$e/stage.txt"
+          python3 scripts/c055-panel-replay.py "$scratch/spot" "$scratch/natural.csv" "$e/panel-replay" > "$e/panel-replay/gate.log"
+          grep -Fx 'PASS_C055_PANEL_REPLAY 322528 16 6450560 1051412 zero assessment' "$e/panel-replay/gate.log"
+          echo TRAIN > "$e/stage.txt"
+          python3 scripts/c059-init.py prepare "$scratch/natural.csv" "$scratch/train.csv" > "$e/prepare.log"
+          target/release/c059_train "$scratch/train.csv" "$e/model/model.csv" > "$e/train.log"
+          python3 scripts/c059-init.py verify "$scratch/train.csv" "$e/model/model.csv" "$e/model/meta.json" > "$e/replay.log"
+          echo VERIFIED > "$e/stage.txt"
+          RUN
+      - name: Persist verified model and receipts
+        run: |
+          set -euo pipefail
+          e=derived/c059init
+          grep -Fx VERIFIED "$e/stage.txt"
+          test ! -e results/C059/prospective
+          mkdir -p results/C059/prospective results/C059/init
+          cp "$e/model/"{model.csv,meta.json} results/C059/prospective/
+          for f in runtime.txt stage.txt budget.json primary.log prepare.log train.log replay.log; do test ! -f "$e/$f" || cp "$e/$f" results/C059/init/; done
+          printf 'run=%s source=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > results/C059/init/runtime.txt
+          (cd results/C059/init && find . -type f ! -name EVIDENCE.sha256 -print0 | sort -z | xargs -0 sha256sum > EVIDENCE.sha256 && sha256sum --quiet -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C059/init results/C059/prospective
+          git commit -m "Persist C059 frozen model and initialization receipts"
+          git push origin HEAD:main
