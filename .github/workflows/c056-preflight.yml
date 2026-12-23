@@ -29,3 +29,4 @@ jobs:
           cargo test --locked --release --bin c056_multiscale
           cargo build --locked --release --bin c056_multiscale
           echo PASS_C056_SYNTHETIC_PREFLIGHT
+          # Recheck seasonal and future-isolation tests.
