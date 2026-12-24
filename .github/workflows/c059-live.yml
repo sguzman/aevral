@@ -31,7 +31,9 @@ jobs:
           test "$(git hash-object 'scripts/c059-close.py')" = 'cf5e1d4fa17e2465eb9009e8dffcb090b64e884f'
           test "$(git hash-object 'campaigns/059-prospective-validation/M00-lock.md')" = '055a0c137066da6dafac9044386027e05a313b9c'
           python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+          test "$(git hash-object 'scripts/c059-account.py')" = '7864a906e6c24cab7f9ac12ee100babefd8fd4e6'
           python3 scripts/c059-live.py
+          python3 scripts/c059-account.py
           git config user.name aevral-ci
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if test -f results/C059/prospective/final.json; then python3 scripts/c059-close.py; fi
