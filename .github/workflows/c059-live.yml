@@ -1,5 +1,8 @@
 name: C059 prospective validation
 on:
+  push:
+    branches: [main]
+    paths: ['results/C059/trigger.json']
   schedule:
     - cron: '7,10,13,16,19 5,11,17,23 * * *'
 permissions:
