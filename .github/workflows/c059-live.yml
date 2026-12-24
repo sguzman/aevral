@@ -1,7 +1,7 @@
 name: C059 prospective validation
 on:
   schedule:
-    - cron: '7 5,11,17,23 * * *'
+    - cron: '7,10,13,16,19 5,11,17,23 * * *'
 permissions:
   contents: write
   actions: write
