@@ -7,6 +7,18 @@
     "1798135200": "missed_no_scheduled_run_observed",
     "1798156800": "missed_deadline_no_forecast_recorded"
   },
-  "forecasts": {},
+  "forecasts": {
+    "1798178400": {
+      "feature_cutoff": 1798174800,
+      "issued_at": 1798175581,
+      "model_sha256": "c2b10a58085264655a48cb6b3595209a5eb253b0f0f26f4158864efabc2bd471",
+      "ridge": 0.00015555203974738035,
+      "run_id": "51729801215",
+      "source_sha256": "6b767b65a35327b2a36c13e09e80509151c6ec81f4423546d13595f329c6e044",
+      "target_end": 1798200000,
+      "target_start": 1798178400,
+      "trailing": 8.646036261855432e-05
+    }
+  },
   "outcomes": {}
 }
