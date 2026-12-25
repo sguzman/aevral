@@ -21,5 +21,12 @@
       "trailing": 8.646036261855432e-05
     }
   },
-  "outcomes": {}
+  "outcomes": {
+    "1798178400": {
+      "issue_run_completed_at": 1798175586,
+      "observed_at": 1798202321,
+      "source_sha256": "23e1c85b7bba08313ebe34b39e0d0367a69f60d7952264220514986581fc53b3",
+      "variance": 0.00026393829429879765
+    }
+  }
 }
