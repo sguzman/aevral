@@ -6,7 +6,8 @@
     "1798113600": "missed_no_scheduled_run_observed",
     "1798135200": "missed_no_scheduled_run_observed",
     "1798156800": "missed_deadline_no_forecast_recorded",
-    "1798200000": "missed_deadline_no_forecast_recorded"
+    "1798200000": "missed_deadline_no_forecast_recorded",
+    "1798243200": "missed_deadline_no_forecast_recorded"
   },
   "forecasts": {
     "1798178400": {
