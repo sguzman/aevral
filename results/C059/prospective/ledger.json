@@ -7,7 +7,8 @@
     "1798135200": "missed_no_scheduled_run_observed",
     "1798156800": "missed_deadline_no_forecast_recorded",
     "1798200000": "missed_deadline_no_forecast_recorded",
-    "1798243200": "missed_deadline_no_forecast_recorded"
+    "1798243200": "missed_deadline_no_forecast_recorded",
+    "1798308000": "missed_deadline_no_forecast_recorded"
   },
   "forecasts": {
     "1798178400": {
@@ -67,6 +68,12 @@
       "observed_at": 1798255419,
       "source_sha256": "c32906091d6214a66188cbff6338d856e3b629d873ed4e8147b5865fb5bfc308",
       "variance": 0.00019612460468467494
+    },
+    "1798264800": {
+      "issue_run_completed_at": 1798262223,
+      "observed_at": 1798307218,
+      "source_sha256": "cbfe09b6e05b8d87da37a9ddd12f697ca1eb654077464e4cc0f90fb2ab2aba05",
+      "variance": 8.756810762063498e-05
     }
   }
 }
