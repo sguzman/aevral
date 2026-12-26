@@ -54,6 +54,17 @@
       "target_end": 1798308000,
       "target_start": 1798286400,
       "trailing": 9.503105290762333e-05
+    },
+    "1798329600": {
+      "feature_cutoff": 1798326000,
+      "issued_at": 1798326785,
+      "model_sha256": "c2b10a58085264655a48cb6b3595209a5eb253b0f0f26f4158864efabc2bd471",
+      "ridge": 9.52236901779348e-05,
+      "run_id": "52023158446",
+      "source_sha256": "0e6d5a39f4309eaece6a7d1d553092a7c2eae590ac8fcfd4d734c49c93eecf5e",
+      "target_end": 1798351200,
+      "target_start": 1798329600,
+      "trailing": 8.662056467283478e-05
     }
   },
   "outcomes": {
