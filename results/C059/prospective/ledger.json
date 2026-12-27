@@ -87,6 +87,17 @@
       "target_end": 1798394400,
       "target_start": 1798372800,
       "trailing": 8.258060515822191e-05
+    },
+    "1798394400": {
+      "feature_cutoff": 1798390800,
+      "issued_at": 1798391560,
+      "model_sha256": "c2b10a58085264655a48cb6b3595209a5eb253b0f0f26f4158864efabc2bd471",
+      "ridge": 0.0001482545201161675,
+      "run_id": "52143126562",
+      "source_sha256": "10216058d46082849de0c06c903e3bfff15039393143f5b575f983b89137cf36",
+      "target_end": 1798416000,
+      "target_start": 1798394400,
+      "trailing": 0.00020284939499789492
     }
   },
   "outcomes": {
@@ -119,6 +130,12 @@
       "observed_at": 1798369951,
       "source_sha256": "a38a318e3e6a9f1ac25ffab9d6c67909ea2b40e7997afb7eb1c8df335a41c3d2",
       "variance": 3.4379161794787777e-05
+    },
+    "1798351200": {
+      "issue_run_completed_at": 1798348285,
+      "observed_at": 1798391561,
+      "source_sha256": "48a5a14a678c630d3df51b38b99ec9910018d71bcacd32433337b3c8607c4673",
+      "variance": 0.00010045742294168107
     }
   }
 }
