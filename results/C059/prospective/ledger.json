@@ -8,7 +8,8 @@
     "1798156800": "missed_deadline_no_forecast_recorded",
     "1798200000": "missed_deadline_no_forecast_recorded",
     "1798243200": "missed_deadline_no_forecast_recorded",
-    "1798308000": "missed_deadline_no_forecast_recorded"
+    "1798308000": "missed_deadline_no_forecast_recorded",
+    "1798524000": "missed_deadline_no_forecast_recorded"
   },
   "forecasts": {
     "1798178400": {
@@ -153,6 +154,17 @@
       "target_end": 1798524000,
       "target_start": 1798502400,
       "trailing": 0.00010377201827288865
+    },
+    "1798545600": {
+      "feature_cutoff": 1798542000,
+      "issued_at": 1798543149,
+      "model_sha256": "c2b10a58085264655a48cb6b3595209a5eb253b0f0f26f4158864efabc2bd471",
+      "ridge": 0.00022583816856969346,
+      "run_id": "52509311598",
+      "source_sha256": "e177b0717f3196435c01fed7386f098ff662e94415dcb94055bc927de9411235",
+      "target_end": 1798567200,
+      "target_start": 1798545600,
+      "trailing": 0.00014127540931241144
     }
   },
   "outcomes": {
@@ -227,6 +239,12 @@
       "observed_at": 1798506214,
       "source_sha256": "119f50d8e95f3f4e5ad939108fe68de9acfeeb8feb03dba8996b38ed9c5889af",
       "variance": 0.00013277811993087294
+    },
+    "1798502400": {
+      "issue_run_completed_at": 1798499501,
+      "observed_at": 1798543150,
+      "source_sha256": "3214caac6355a2d95008dcfb310384d0e0d887e567f5af24f6e91597567f593d",
+      "variance": 0.00016017212854411037
     }
   }
 }
