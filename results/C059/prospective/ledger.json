@@ -324,6 +324,12 @@
       "observed_at": 1798634742,
       "source_sha256": "8931dee80cac99273e1b1309a304adb40e8dfe3c706c32be71b336e899516905",
       "variance": 0.00014333042525703464
+    },
+    "1798632000": {
+      "issue_run_completed_at": 1798629090,
+      "observed_at": 1798670714,
+      "source_sha256": "0f965b4f84f417f65c55700741560dcd9a46712a0b5e91e18dd19fcc63744b33",
+      "variance": 0.00030129504895164345
     }
   }
 }
