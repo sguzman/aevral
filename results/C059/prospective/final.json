@@ -1,0 +1,18 @@
+{
+  "slots": 112,
+  "matched": 19,
+  "coverage": 0.16964285714285715,
+  "conclusive": false,
+  "ridge_mean_qlike": 0.1645657913837886,
+  "trailing_mean_qlike": 0.25311323357033666,
+  "mean_delta": -0.08854744218654809,
+  "block_bootstrap_95": null,
+  "model_sha256": "c2b10a58085264655a48cb6b3595209a5eb253b0f0f26f4158864efabc2bd471",
+  "ledger_sha256": "31a64a4effd5e668393448cd139b593178257b3176552ddf30116be181057897",
+  "finalized_at": 1798845769,
+  "early_closure": true,
+  "valid_bootstrap_draws": 9101,
+  "missed": 18,
+  "unobserved_after_early_closure": 75,
+  "reason": "User requested early closure; 90% coverage impossible"
+}
