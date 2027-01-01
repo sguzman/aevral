@@ -1,55 +1,8 @@
-name: C059 prospective validation
+name: C059 prospective validation (closed)
 on:
-  push:
-    branches: [main]
-    paths: ['results/C059/trigger.json']
-  schedule:
-    - cron: '7,10,13,16,19 5,11,17,23 * * *'
-permissions:
-  contents: write
-  actions: write
-concurrency:
-  group: c059-prospective
-  cancel-in-progress: false
+  workflow_dispatch:
 jobs:
-  prospective:
+  closed:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      OPENBLAS_NUM_THREADS: '1'
-      OMP_NUM_THREADS: '1'
-      MKL_NUM_THREADS: '1'
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - name: Process current issuance and matured outcome
-        run: |
-          set -euo pipefail
-          git pull --ff-only origin main
-          test "$(git hash-object 'scripts/c059-live.py')" = '02eee6c328526db912555f86f3b263bad86a762b'
-          test "$(git hash-object 'scripts/c059-init.py')" = '9923276ec1b98649353316c30c217868568477b7'
-          test "$(git hash-object 'scripts/c059-close.py')" = 'cf5e1d4fa17e2465eb9009e8dffcb090b64e884f'
-          test "$(git hash-object 'campaigns/059-prospective-validation/M00-lock.md')" = '055a0c137066da6dafac9044386027e05a313b9c'
-          python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
-          test "$(git hash-object 'scripts/c059-account.py')" = '7864a906e6c24cab7f9ac12ee100babefd8fd4e6'
-          python3 scripts/c059-live.py
-          python3 scripts/c059-account.py
-          git config user.name aevral-ci
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if test -f results/C059/prospective/final.json; then python3 scripts/c059-close.py; fi
-          git add results/C059/prospective
-          if test -f campaigns/059-prospective-validation/FINAL.md; then git add campaigns/059-prospective-validation/FINAL.md campaigns/FINANCE-PROGRAM.md STATE.md; fi
-          if ! git diff --cached --quiet; then
-            git commit -m "Record C059 prospective issuance and maturity"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
-      - name: Disable schedule after final report
-        run: |
-          set -euo pipefail
-          if test -f results/C059/prospective/final.json; then
-            gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/c059-live.yml/disable"
-          fi
+      - run: echo 'C059 closed; no further issuance'
