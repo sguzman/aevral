@@ -1,6 +1,8 @@
-# C059 active — prospective validation
+# C059 closed — early, inconclusive
 
-[Frozen contract](campaigns/059-prospective-validation/M00-lock.md), [initialization run](https://github.com/sguzman/aevral/actions/runs/51226235253), [model and ledger](results/C059/prospective/), [scheduled workflow](.github/workflows/c059-live.yml). Rust ridge trained on 32199 rows with independent NumPy replay. Model SHA256 c2b10a58085264655a48cb6b3595209a5eb253b0f0f26f4158864efabc2bd471. Start 2026-12-23 18:00 UTC, end 2027-01-20 18:00 UTC, 112 nonoverlapping six-hour ETH RV targets. First issue window 17:07–17:20 UTC on Dec 23. Live source availability and scheduled issuance are unverified until the first run. Missed slots are not backfilled. Final scheduled run reports coverage and QLIKE, updates the roadmap and disables the workflow. No human action required unless the schedule or source fails. Locked-Nix parity remains unverified.
+[Final report](campaigns/059-prospective-validation/FINAL.md) · [Final metrics](results/C059/prospective/final.json) · [Ledger](results/C059/prospective/ledger.json).
+
+19 matched forecasts, 18 recorded misses, 75 remaining slots stopped early. The 90% coverage gate was unattainable even with all remaining slots. Scheduled issuance removed. Ridge mean QLIKE 0.164566 versus trailing 0.253113, descriptive only. Locked-Nix parity unverified. The financial program is closed.
 
 # C058 closed — hypothetical cost-sensitive evaluation
 
