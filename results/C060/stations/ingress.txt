@@ -1,0 +1,4 @@
+Chain C060_STATIONS (1 references)
+    pkts      bytes target     prot opt in     out     source               destination         
+    1432  3098324 ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            quota: 67108864 bytes
+       0        0 DROP       all  --  *      *       0.0.0.0/0            0.0.0.0/0           
