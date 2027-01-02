@@ -1,6 +1,6 @@
 # C060 — Volumetric weather forecasting
 
-Status: feasibility S00/S01/S01R complete and independently audited. See [FEASIBILITY.md](FEASIBILITY.md). Corpus acquisition and forecast experiments await a separate exact cohort and budget. Separate from closed C025 and the closed financial program. User authorized a new 3D weather investigation on 2027-01-02.
+Status: sampled S02 forecast pilot complete and independently audited. See [FINAL.md](FINAL.md), [FEASIBILITY.md](FEASIBILITY.md) and [S02-lock.md](S02-lock.md). Further experiments need a separate scope. C025 remains closed. User authorized a new 3D weather investigation on 2027-01-02.
 
 ## Research question
 
