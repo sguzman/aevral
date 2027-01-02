@@ -1,0 +1,253 @@
+{
+  "passed": true,
+  "sites": {
+    "KSEA": {
+      "first": "2023-01-01T06:00:00+00:00",
+      "last": "2025-08-25T12:00:00+00:00",
+      "hours": 7103
+    },
+    "KORD": {
+      "first": "2023-01-01T06:00:00+00:00",
+      "last": "2025-08-25T12:00:00+00:00",
+      "hours": 7111
+    }
+  },
+  "months": {
+    "2023-01": {
+      "KSEA": 7,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2023-02": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2023-03": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2023-04": {
+      "KSEA": 8,
+      "KORD": 6,
+      "joint": 6,
+      "possible": 8
+    },
+    "2023-05": {
+      "KSEA": 8,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2023-06": {
+      "KSEA": 8,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2023-07": {
+      "KSEA": 8,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2023-08": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2023-09": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2023-10": {
+      "KSEA": 5,
+      "KORD": 7,
+      "joint": 5,
+      "possible": 8
+    },
+    "2023-11": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2023-12": {
+      "KSEA": 6,
+      "KORD": 6,
+      "joint": 6,
+      "possible": 8
+    },
+    "2024-01": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2024-02": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2024-03": {
+      "KSEA": 7,
+      "KORD": 8,
+      "joint": 7,
+      "possible": 8
+    },
+    "2024-04": {
+      "KSEA": 6,
+      "KORD": 6,
+      "joint": 5,
+      "possible": 8
+    },
+    "2024-05": {
+      "KSEA": 7,
+      "KORD": 4,
+      "joint": 3,
+      "possible": 8
+    },
+    "2024-06": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2024-07": {
+      "KSEA": 7,
+      "KORD": 8,
+      "joint": 7,
+      "possible": 8
+    },
+    "2024-08": {
+      "KSEA": 7,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2024-09": {
+      "KSEA": 7,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2024-10": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2024-11": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2024-12": {
+      "KSEA": 7,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2025-01": {
+      "KSEA": 7,
+      "KORD": 8,
+      "joint": 7,
+      "possible": 8
+    },
+    "2025-02": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2025-03": {
+      "KSEA": 7,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2025-04": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2025-05": {
+      "KSEA": 7,
+      "KORD": 8,
+      "joint": 7,
+      "possible": 8
+    },
+    "2025-06": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2025-07": {
+      "KSEA": 8,
+      "KORD": 8,
+      "joint": 8,
+      "possible": 8
+    },
+    "2025-08": {
+      "KSEA": 7,
+      "KORD": 7,
+      "joint": 7,
+      "possible": 8
+    },
+    "2025-09": {
+      "KSEA": 0,
+      "KORD": 0,
+      "joint": 0,
+      "possible": 8
+    },
+    "2025-10": {
+      "KSEA": 0,
+      "KORD": 0,
+      "joint": 0,
+      "possible": 8
+    },
+    "2025-11": {
+      "KSEA": 0,
+      "KORD": 0,
+      "joint": 0,
+      "possible": 8
+    },
+    "2025-12": {
+      "KSEA": 0,
+      "KORD": 0,
+      "joint": 0,
+      "possible": 8
+    }
+  },
+  "years": {
+    "2023": {
+      "KSEA": 90,
+      "KORD": 87,
+      "joint": 85,
+      "possible": 96
+    },
+    "2024": {
+      "KSEA": 88,
+      "KORD": 87,
+      "joint": 83,
+      "possible": 96
+    },
+    "2025": {
+      "KSEA": 60,
+      "KORD": 62,
+      "joint": 60,
+      "possible": 96
+    }
+  }
+}
