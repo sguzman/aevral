@@ -1,0 +1,33 @@
+name: C060 S01R regional volume pilot
+on:
+  push:
+    branches: [weather-3d-c060]
+    paths: ['.github/workflows/c060-volume-pilot.yml']
+permissions:
+  contents: write
+jobs:
+  volume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and check frozen regional volumes
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd results/C060/s00 && sha256sum -c EVIDENCE.sha256)
+          python3 -m venv "$RUNNER_TEMP/c060-venv"
+          "$RUNNER_TEMP/c060-venv/bin/pip" install --disable-pip-version-check eccodes==2.44.0
+          set +e
+          "$RUNNER_TEMP/c060-venv/bin/python" scripts/c060-volume-pilot.py
+          rc=$?
+          set -e
+          out=results/C060/s01r
+          test -f "$out/volumes.json"
+          (cd "$out" && sha256sum volumes.json > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive C060 regional volume evidence"
+          git push origin HEAD:weather-3d-c060
+          exit "$rc"
