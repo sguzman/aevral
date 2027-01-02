@@ -1,0 +1,3 @@
+# S01R — Regional volume pilot
+
+Repeat the two S01 +6 h cycles and four pressure levels. Extract 5×5 native-grid patches around KSEA and KORD for all five fields. Fetch matching surface pressure from the same HRRR cycle for per-cell below-ground masking. Maximum 42 GRIB messages at 2,000,000 bytes each plus two indexes at 2 MiB each. Stop on any error. Verify grid identity, scan order, coordinates, timestamps, field identity, units and pressure. Preserve grid-relative wind metadata. Mask cells where pressure exceeds surface pressure. Save decoded patches and hashes, not whole grids. This is a geometry pilot, not a forecast skill test or proof of issuance availability. No training.
