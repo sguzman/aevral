@@ -1,0 +1,1051 @@
+{
+  "passed": true,
+  "messages": 40,
+  "point_values": 80,
+  "payload_bytes": 26943510,
+  "fits": 0,
+  "historical_availability_certified": false,
+  "error": null,
+  "rows": [
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "HGT",
+      "hpa": 500,
+      "units": "gpm",
+      "grid_type": "lambert",
+      "sha256": "ee25ed7a18529f754d717aabc881f0149a3e1e3b9709c36b2057197d28ba3369",
+      "bytes": 721036,
+      "points": {
+        "KSEA": {
+          "value": 5793.62939453125,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 5433.09814453125,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "TMP",
+      "hpa": 500,
+      "units": "K",
+      "grid_type": "lambert",
+      "sha256": "bacda1990c3687eaee3ab5f645bb468f7ce2172ec745a9b85624b5688b45c0d6",
+      "bytes": 574739,
+      "points": {
+        "KSEA": {
+          "value": 257.1904296875,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 242.3779296875,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "RH",
+      "hpa": 500,
+      "units": "%",
+      "grid_type": "lambert",
+      "sha256": "fbce1b6c807a925413c31513027a447245f1aac04794173be0762b1c032a8819",
+      "bytes": 659407,
+      "points": {
+        "KSEA": {
+          "value": 66.96439296007156,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 27.089392960071564,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "UGRD",
+      "hpa": 500,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "10bb20002e6f98822119cc0647a191d13f79ce65f45af072a6ab92fc6e81547c",
+      "bytes": 596925,
+      "points": {
+        "KSEA": {
+          "value": 6.031848907470703,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 18.656848907470703,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "VGRD",
+      "hpa": 500,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "d35de44ca34c84290e712fc0b73341394020a52c4f133fbc30c47e0d77790d6e",
+      "bytes": 579067,
+      "points": {
+        "KSEA": {
+          "value": -4.246379852294922,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": -5.558879852294922,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "HGT",
+      "hpa": 700,
+      "units": "gpm",
+      "grid_type": "lambert",
+      "sha256": "c9c0690daae7a51c558a68fcad22ff1d1945b5df34ca2a36de6492430dfefb01",
+      "bytes": 705356,
+      "points": {
+        "KSEA": {
+          "value": 3175.85205078125,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 2972.07080078125,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "TMP",
+      "hpa": 700,
+      "units": "K",
+      "grid_type": "lambert",
+      "sha256": "1e241af1818db4a50a2097fb2af901d35045010b168374fdcdefb364efc57c16",
+      "bytes": 580589,
+      "points": {
+        "KSEA": {
+          "value": 272.7698059082031,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 255.95730590820312,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "RH",
+      "hpa": 700,
+      "units": "%",
+      "grid_type": "lambert",
+      "sha256": "3a585d1d38961b2d9d8ea4da1925c46b47313fa4a365b49b1247b77b7478ab15",
+      "bytes": 723658,
+      "points": {
+        "KSEA": {
+          "value": 66.02371275424957,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 39.02371275424957,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "UGRD",
+      "hpa": 700,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "32af3bb8f69290b46501c712fa0a9e6645c71bfd118c418023c9fe36387c4085",
+      "bytes": 609580,
+      "points": {
+        "KSEA": {
+          "value": 2.7179222106933594,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 11.34292221069336,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "VGRD",
+      "hpa": 700,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "2dcc4b5e5a7bbdf932bb7c6c52c69dd5af935786d296094cc3d7b7aad0520b18",
+      "bytes": 586418,
+      "points": {
+        "KSEA": {
+          "value": -6.547906875610352,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": -6.172906875610352,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "HGT",
+      "hpa": 850,
+      "units": "gpm",
+      "grid_type": "lambert",
+      "sha256": "7aa54f50d2d2d708e6e30d728cc2673a22435c5bad4d2010d1ad98b6f8879f23",
+      "bytes": 736579,
+      "points": {
+        "KSEA": {
+          "value": 1600.1048583984375,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 1501.2611083984375,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "TMP",
+      "hpa": 850,
+      "units": "K",
+      "grid_type": "lambert",
+      "sha256": "38aba26db934c96c2363061c0aab8cc00507051de152a6d64544529c01cb347d",
+      "bytes": 608931,
+      "points": {
+        "KSEA": {
+          "value": 280.51080322265625,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 261.07330322265625,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "RH",
+      "hpa": 850,
+      "units": "%",
+      "grid_type": "lambert",
+      "sha256": "4c5f010b0a250f1534ef74bb2cef6725bfcc5627549651cec4cce8c8cec080df",
+      "bytes": 818733,
+      "points": {
+        "KSEA": {
+          "value": 43.81724262237549,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 39.31724262237549,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "UGRD",
+      "hpa": 850,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "d1e45cb1c70ceef362aba538ca53014f4c8253e78223fb8a1511adf15efa4a9d",
+      "bytes": 629200,
+      "points": {
+        "KSEA": {
+          "value": 0.7294216156005859,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 7.479421615600586,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "VGRD",
+      "hpa": 850,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "fa46727a9f49b7ba934872b4ef99647f39039e2e97d0f1e750fcf2419041fa69",
+      "bytes": 616834,
+      "points": {
+        "KSEA": {
+          "value": -3.3548622131347656,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": -2.4173622131347656,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "HGT",
+      "hpa": 925,
+      "units": "gpm",
+      "grid_type": "lambert",
+      "sha256": "3800f9196bb9b3bafde30d9f3550545455df42f5677fea616db1b407990f95b9",
+      "bytes": 794333,
+      "points": {
+        "KSEA": {
+          "value": 904.4488525390625,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 856.0426025390625,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "TMP",
+      "hpa": 925,
+      "units": "K",
+      "grid_type": "lambert",
+      "sha256": "57293937dc42f772ddf41534900d7f29fb2a8c412351a2ac83670af05b8a9a98",
+      "bytes": 619527,
+      "points": {
+        "KSEA": {
+          "value": 280.45587158203125,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 260.76837158203125,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "RH",
+      "hpa": 925,
+      "units": "%",
+      "grid_type": "lambert",
+      "sha256": "bb08d232742015555fec7c913b4e9b8b8eb7499cb699d75f25d6f28901aabb85",
+      "bytes": 866109,
+      "points": {
+        "KSEA": {
+          "value": 32.47048977017403,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 34.47048977017403,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "UGRD",
+      "hpa": 925,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "2bf8d3517a5652fa6fdf5d782b96734b071002587bda3c002265d5a7f11b97c8",
+      "bytes": 641893,
+      "points": {
+        "KSEA": {
+          "value": -0.8563690185546875,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 6.0186309814453125,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250115",
+      "lead": 6,
+      "field": "VGRD",
+      "hpa": 925,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "46e9a03e5519cfad4b5f4a2e121063ce46ed0d9b023311258caecf7481870654",
+      "bytes": 624388,
+      "points": {
+        "KSEA": {
+          "value": -1.119704246520996,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 0.6302957534790039,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "HGT",
+      "hpa": 500,
+      "units": "gpm",
+      "grid_type": "lambert",
+      "sha256": "16aecaf07c6ee6003f99762421ffedfcd7696771a8c229519bcb0a5dd87b1b9d",
+      "bytes": 704756,
+      "points": {
+        "KSEA": {
+          "value": 5823.408203125,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 5904.251953125,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "TMP",
+      "hpa": 500,
+      "units": "K",
+      "grid_type": "lambert",
+      "sha256": "243c4ec2ecfe8280a7f22f34f779172dddd0b85e572aaf5d7fbf7909c741cf82",
+      "bytes": 552415,
+      "points": {
+        "KSEA": {
+          "value": 265.4449768066406,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 267.0074768066406,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "RH",
+      "hpa": 500,
+      "units": "%",
+      "grid_type": "lambert",
+      "sha256": "2f8813cb37c2e2a3a6f4bb5fe6db8f3f5d5817e12995f032fef031b6199d759e",
+      "bytes": 834596,
+      "points": {
+        "KSEA": {
+          "value": 2.4248119592666626,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 18.549811959266663,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "UGRD",
+      "hpa": 500,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "11f7437c9b1639f5e0b2df47e3236f3d95dd9ba39b74ab7500210db3335fcbe4",
+      "bytes": 602460,
+      "points": {
+        "KSEA": {
+          "value": 6.370759010314941,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 5.495759010314941,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "VGRD",
+      "hpa": 500,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "4ebd6597cd0c0144c630de103076db2d5aa6f5ddf45ec223643f821d6f343e76",
+      "bytes": 610131,
+      "points": {
+        "KSEA": {
+          "value": -15.762638092041016,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 0.17486190795898438,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "HGT",
+      "hpa": 700,
+      "units": "gpm",
+      "grid_type": "lambert",
+      "sha256": "b78155e92de718582307654c7bf6e7dfa661a0b820a1f0cd8efe486037af215e",
+      "bytes": 705084,
+      "points": {
+        "KSEA": {
+          "value": 3134.87548828125,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 3189.15673828125,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "TMP",
+      "hpa": 700,
+      "units": "K",
+      "grid_type": "lambert",
+      "sha256": "1b71775f55cb10933eadf2f0c9d956f3874c6f2016f229320f7266e88e79e872",
+      "bytes": 565867,
+      "points": {
+        "KSEA": {
+          "value": 278.025146484375,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 282.525146484375,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "RH",
+      "hpa": 700,
+      "units": "%",
+      "grid_type": "lambert",
+      "sha256": "37511c5dee41714361dbef90ef0291d29599f16d8af01f276887a6662cf3b8fa",
+      "bytes": 821707,
+      "points": {
+        "KSEA": {
+          "value": 32.020705699920654,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 23.395705699920654,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "UGRD",
+      "hpa": 700,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "0b2140e46ac908933ca0b40642d3747f30f9fb3e08313b515e7be8a2b07021b8",
+      "bytes": 614832,
+      "points": {
+        "KSEA": {
+          "value": -6.065158843994141,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": -0.12765884399414062,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "VGRD",
+      "hpa": 700,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "f2b29bea55b36bd8ed62c838df11348dde393064ef50120c45f42b812fe719a1",
+      "bytes": 625463,
+      "points": {
+        "KSEA": {
+          "value": -11.710868835449219,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": -0.8983688354492188,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "HGT",
+      "hpa": 850,
+      "units": "gpm",
+      "grid_type": "lambert",
+      "sha256": "cde5b8132175512974333e5a2d5cea2fc99a307f7e76eb7775625735e6335534",
+      "bytes": 748916,
+      "points": {
+        "KSEA": {
+          "value": 1530.5889892578125,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 1555.6827392578125,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "TMP",
+      "hpa": 850,
+      "units": "K",
+      "grid_type": "lambert",
+      "sha256": "6583b4ab8305825fda8c84c0dca1cf1f83fa70542183c9ac3be738bcd85d9010",
+      "bytes": 585177,
+      "points": {
+        "KSEA": {
+          "value": 286.00341796875,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 291.56591796875,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "RH",
+      "hpa": 850,
+      "units": "%",
+      "grid_type": "lambert",
+      "sha256": "a6c57482d821c85149fdebeba05b8db6c09b331fcbe0ed6aac3c53fe5a55161b",
+      "bytes": 849380,
+      "points": {
+        "KSEA": {
+          "value": 64.47729396820068,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 29.602293968200684,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "UGRD",
+      "hpa": 850,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "06bdf0be77bbe25956f650a0341a1ef86c8e258bd629abda3253dc13f329e6dd",
+      "bytes": 641906,
+      "points": {
+        "KSEA": {
+          "value": -5.294610977172852,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": -2.2321109771728516,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "VGRD",
+      "hpa": 850,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "fd77421939a311a991bf4db8d698fc5bc309fbc2f7d3a94a89b299f313c6abe8",
+      "bytes": 641393,
+      "points": {
+        "KSEA": {
+          "value": -8.515993118286133,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 0.7340068817138672,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "HGT",
+      "hpa": 925,
+      "units": "gpm",
+      "grid_type": "lambert",
+      "sha256": "a7e9c5ff979cc768829464e99c33a6040ed8999f089c252df067694522dd724a",
+      "bytes": 781428,
+      "points": {
+        "KSEA": {
+          "value": 815.11279296875,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 827.23779296875,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "TMP",
+      "hpa": 925,
+      "units": "K",
+      "grid_type": "lambert",
+      "sha256": "714011f1cf847d3be47b968567a0709d10777ccbf14888d080a77ad82baeb6da",
+      "bytes": 594261,
+      "points": {
+        "KSEA": {
+          "value": 289.581298828125,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 295.143798828125,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "RH",
+      "hpa": 925,
+      "units": "%",
+      "grid_type": "lambert",
+      "sha256": "47f8389666e99f5b34b5d594f28bdde9b202d939d003c907ccdd9e43328833fb",
+      "bytes": 880629,
+      "points": {
+        "KSEA": {
+          "value": 66.08233261108398,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 54.457332611083984,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "UGRD",
+      "hpa": 925,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "7eef7c652c4a93b2bd78ed69cfd44c0ed32d4aca1e6fa8d33990bc99b40b1e0f",
+      "bytes": 649465,
+      "points": {
+        "KSEA": {
+          "value": -2.9641342163085938,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": -1.0891342163085938,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    },
+    {
+      "date": "20250715",
+      "lead": 6,
+      "field": "VGRD",
+      "hpa": 925,
+      "units": "m s**-1",
+      "grid_type": "lambert",
+      "sha256": "6c761c167ce77e44d4bfafda6cb5fe4739af5c6fd31534b3683dfbe82cfb1e91",
+      "bytes": 640342,
+      "points": {
+        "KSEA": {
+          "value": -6.319303512573242,
+          "lat": 47.460278967068874,
+          "lon": 237.69076828270664,
+          "distance_km": 1.2543300057997728,
+          "approx_station_elevation_m": 130
+        },
+        "KORD": {
+          "value": 1.7431964874267578,
+          "lat": 41.979677729815016,
+          "lon": 272.11047491311217,
+          "distance_km": 1.2927565760997333,
+          "approx_station_elevation_m": 204
+        }
+      }
+    }
+  ]
+}
