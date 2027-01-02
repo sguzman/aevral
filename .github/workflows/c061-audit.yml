@@ -1,0 +1,25 @@
+name: C061 independent spatial audit
+on:
+  push:
+    branches: [weather-3d-c061]
+    paths: ['.github/workflows/c061-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          (cd results/C061 && sha256sum -c EVIDENCE.sha256)
+          python3 -m venv "$RUNNER_TEMP/c061-env"
+          "$RUNNER_TEMP/c061-env/bin/pip" install --disable-pip-version-check numpy==2.2.6
+          OPENBLAS_NUM_THREADS=1 "$RUNNER_TEMP/c061-env/bin/python" scripts/c061-audit.py
+          (cd results/C061 && sha256sum audit.json metrics.json frozen.json > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C061
+          git commit -m "Archive C061 independent audit"
+          git push origin HEAD:weather-3d-c061
