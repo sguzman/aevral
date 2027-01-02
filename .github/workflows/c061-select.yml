@@ -1,0 +1,26 @@
+name: C061 spatial model selection
+on:
+  push:
+    branches: [weather-3d-c061]
+    paths: ['.github/workflows/c061-select.yml']
+permissions:
+  contents: write
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/c061-env"
+          "$RUNNER_TEMP/c061-env/bin/pip" install --disable-pip-version-check numpy==2.2.6
+          export OPENBLAS_NUM_THREADS=1
+          "$RUNNER_TEMP/c061-env/bin/python" scripts/c061-spatial.py test
+          "$RUNNER_TEMP/c061-env/bin/python" scripts/c061-spatial.py select
+          (cd results/C061 && sha256sum frozen.json > frozen.sha256 && sha256sum -c frozen.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C061
+          git commit -m "Freeze C061 spatial model before exploratory assessment"
+          git push origin HEAD:weather-3d-c061
