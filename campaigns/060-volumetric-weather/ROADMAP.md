@@ -1,6 +1,6 @@
 # C060 — Volumetric weather forecasting
 
-Status: active, S00 metadata feasibility. Separate from closed C025 and the closed financial program. User authorized a new 3D weather investigation on 2027-01-02.
+Status: feasibility S00/S01/S01R complete and independently audited. See [FEASIBILITY.md](FEASIBILITY.md). Corpus acquisition and forecast experiments await a separate exact cohort and budget. Separate from closed C025 and the closed financial program. User authorized a new 3D weather investigation on 2027-01-02.
 
 ## Research question
 
