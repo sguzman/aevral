@@ -1,0 +1,27 @@
+name: C060 S00 pressure index inventory
+on:
+  push:
+    branches: [weather-3d-c060]
+    paths: ['.github/workflows/c060-index-inventory.yml']
+permissions:
+  contents: write
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect bounded public indexes
+        shell: bash
+        run: |
+          set -uo pipefail
+          python3 scripts/c060-index-inventory.py
+          status=$?
+          out=results/C060/s00
+          (cd "$out" && sha256sum ./*.idx inventory.json > EVIDENCE.sha256) || (cd "$out" && sha256sum inventory.json > EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive C060 S00 pressure index evidence"
+          git push origin HEAD:weather-3d-c060 || exit 1
+          exit "$status"
