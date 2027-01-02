@@ -1,0 +1,25 @@
+name: C060 frozen retrospective assessment
+on:
+  push:
+    branches: [weather-3d-c060]
+    paths: ['.github/workflows/c060-assess.yml']
+permissions:
+  contents: write
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          (cd results/C060/model && sha256sum -c frozen.sha256)
+          python3 -m venv "$RUNNER_TEMP/c060-model"
+          "$RUNNER_TEMP/c060-model/bin/pip" install --disable-pip-version-check numpy==2.2.6
+          OPENBLAS_NUM_THREADS=1 "$RUNNER_TEMP/c060-model/bin/python" scripts/c060-model.py assess
+          (cd results/C060/assessment && sha256sum metrics.json > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C060/assessment
+          git commit -m "Archive frozen C060 retrospective forecast metrics"
+          git push origin HEAD:weather-3d-c060
