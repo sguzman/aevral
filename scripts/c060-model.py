@@ -172,7 +172,8 @@ def selftest():
     assert np.allclose(predict(m,x),predict(m,x.copy()))
     print("C060 synthetic ridge tests passed")
 
-p=argparse.ArgumentParser()
-p.add_argument("phase",choices=("test","select","assess"))
-phase=p.parse_args().phase
-{"test":selftest,"select":select,"assess":assess}[phase]()
+if __name__ == "__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("phase",choices=("test","select","assess"))
+    phase=p.parse_args().phase
+    {"test":selftest,"select":select,"assess":assess}[phase]()
