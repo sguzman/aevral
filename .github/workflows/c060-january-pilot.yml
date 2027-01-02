@@ -1,0 +1,51 @@
+name: C060 S02 January acquisition gate
+on:
+  push:
+    branches: [weather-3d-c060]
+    paths: ['.github/workflows/c060-january-pilot.yml']
+permissions:
+  contents: write
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned decoder
+        run: |
+          python3 -m venv "$RUNNER_TEMP/c060-env"
+          "$RUNNER_TEMP/c060-env/bin/pip" install --disable-pip-version-check eccodes==2.44.0
+      - name: Acquire once with ingress quota
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=results/C060/shards/2023-01
+          mkdir -p "$out"
+          chain=C060_PILOT
+          sudo iptables -w -N "$chain"
+          sudo iptables -w -A "$chain" -m quota --quota 178257920 -j ACCEPT
+          sudo iptables -w -A "$chain" -j DROP
+          sudo ip6tables -w -I INPUT 1 ! -i lo -j DROP
+          sudo iptables -w -I INPUT 1 ! -i lo -j "$chain"
+          cleanup() {
+            sudo iptables -w -nvxL "$chain" > "$out/ingress.txt" || true
+            sudo iptables -w -D INPUT ! -i lo -j "$chain" || true
+            sudo iptables -w -F "$chain" || true
+            sudo iptables -w -X "$chain" || true
+            sudo ip6tables -w -D INPUT ! -i lo -j DROP || true
+          }
+          trap cleanup EXIT
+          set +e
+          "$RUNNER_TEMP/c060-env/bin/python" scripts/c060-acquire.py 2023-01 "$out" 2>&1 | tee "$out/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          cleanup
+          trap - EXIT
+          test -f "$out/shard.json.gz"
+          (cd "$out" && sha256sum shard.json.gz ingress.txt run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive C060 January acquisition and quota evidence"
+          git push origin HEAD:weather-3d-c060
+          exit "$rc"
