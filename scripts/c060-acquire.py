@@ -101,33 +101,6 @@ def extract(url, span, field, level, date):
         ec.codes_release(gid)
 
 try:
-    for site, (_, _, station, network) in sites.items():
-        end = nxt + dt.timedelta(days=1)
-        query = urllib.parse.urlencode({"network": network, "station": station, "data": "tmpf",
-            "tz": "Etc/UTC", "format": "onlycomma", "latlon": "no", "elev": "no", "missing": "M",
-            "trace": "T", "direct": "no", "report_type": "3",
-            "year1": month.year, "month1": month.month, "day1": 1,
-            "year2": end.year, "month2": end.month, "day2": end.day})
-        url = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?" + query
-        raw = read(url, 8388608)
-        ledger.append({"url": url, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
-        records = {}
-        for row in csv.DictReader(io.StringIO(raw.decode())):
-            if row.get("station") != station or row.get("tmpf") in (None, "", "M"):
-                continue
-            try:
-                when = dt.datetime.strptime(row["valid"].strip(), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
-                temp = (float(row["tmpf"])-32)*5/9
-            except (ValueError, KeyError):
-                continue
-            if not -90 < temp < 65: continue
-            hour = when.replace(minute=0, second=0, microsecond=0)
-            if when > hour: hour += dt.timedelta(hours=1)
-            key = hour.isoformat()
-            if key not in records or when.isoformat() > records[key]["time"]:
-                records[key] = {"time": when.isoformat(), "c": temp}
-        assert records
-        observations[site] = records
     pressure_wanted = {(f, f"{lev} mb"): (f, lev) for f in ("TMP","RH","UGRD","VGRD","HGT") for lev in levels}
     surface_wanted = {("PRES", "surface"): ("PRES", None), ("TMP", "2 m above ground"): ("2TMP", None)}
     for day in (1,4,8,12,16,20,24,28):
@@ -148,7 +121,7 @@ try:
 except Exception as exc:
     error = f"{type(exc).__name__}: {exc}"
 report = {"month": a.month, "passed": error is None and len(cycles)==8, "error": error,
-          "http_bytes": http_bytes, "ledger": ledger, "cycles": cycles, "observations": observations}
+          "http_bytes": http_bytes, "ledger": ledger, "cycles": cycles, "station_source": "results/C060/stations-final/stations.json.gz"}
 with gzip.open(out / "shard.json.gz", "wt", encoding="utf-8") as f:
     json.dump(report, f, separators=(",", ":"), allow_nan=False)
 print(json.dumps({k: report[k] for k in ("month","passed","error","http_bytes")}), flush=True)
