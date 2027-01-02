@@ -1,0 +1,295 @@
+{
+  "shards": [
+    {
+      "month": "2023-01",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130408114,
+      "accepted_ip_bytes": 134174351,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-02",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130851012,
+      "accepted_ip_bytes": 134616231,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-03",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130959564,
+      "accepted_ip_bytes": 134055915,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-04",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130747467,
+      "accepted_ip_bytes": 133840291,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-05",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129828137,
+      "accepted_ip_bytes": 133141129,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-06",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 131218775,
+      "accepted_ip_bytes": 135155064,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-07",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129991807,
+      "accepted_ip_bytes": 133116746,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-08",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129376187,
+      "accepted_ip_bytes": 132413839,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-09",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129123193,
+      "accepted_ip_bytes": 132384854,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-10",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 128873760,
+      "accepted_ip_bytes": 131924102,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-11",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129076196,
+      "accepted_ip_bytes": 132774652,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2023-12",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129847073,
+      "accepted_ip_bytes": 132527440,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-01",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129487711,
+      "accepted_ip_bytes": 132347970,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-02",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130658319,
+      "accepted_ip_bytes": 133474568,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-03",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 131663422,
+      "accepted_ip_bytes": 134879198,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-04",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130550170,
+      "accepted_ip_bytes": 134487527,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-05",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130423674,
+      "accepted_ip_bytes": 133816225,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-06",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130991964,
+      "accepted_ip_bytes": 134235163,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-07",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130083788,
+      "accepted_ip_bytes": 133316134,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-08",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130468810,
+      "accepted_ip_bytes": 132709397,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-09",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129021307,
+      "accepted_ip_bytes": 132052532,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-10",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 127881122,
+      "accepted_ip_bytes": 131683761,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-11",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129916872,
+      "accepted_ip_bytes": 133617574,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2024-12",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129615233,
+      "accepted_ip_bytes": 133538433,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-01",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130274343,
+      "accepted_ip_bytes": 134133280,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-02",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129699423,
+      "accepted_ip_bytes": 133406919,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-03",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130139894,
+      "accepted_ip_bytes": 133720979,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-04",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130726376,
+      "accepted_ip_bytes": 133492187,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-05",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130074537,
+      "accepted_ip_bytes": 133960776,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-06",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130808648,
+      "accepted_ip_bytes": 133741699,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-07",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130277515,
+      "accepted_ip_bytes": 133256818,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-08",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 129374613,
+      "accepted_ip_bytes": 133088639,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-09",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 128670482,
+      "accepted_ip_bytes": 131809186,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-10",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130437908,
+      "accepted_ip_bytes": 133683650,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-11",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 128235302,
+      "accepted_ip_bytes": 132014318,
+      "drop_bytes": 0
+    },
+    {
+      "month": "2025-12",
+      "passed": true,
+      "cycles": 8,
+      "http_bytes": 130391940,
+      "accepted_ip_bytes": 134252224,
+      "drop_bytes": 0
+    }
+  ],
+  "count": 36,
+  "accepted_ip_bytes": 4800843771,
+  "passed": true
+}
