@@ -1,0 +1,22 @@
+name: C060 station coverage audit
+on:
+  push:
+    branches: [weather-3d-c060]
+    paths: ['.github/workflows/c060-station-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          (cd results/C060/stations-final && sha256sum -c EVIDENCE.sha256)
+          python3 scripts/c060-station-audit.py
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C060/stations-final/coverage-audit.json
+          git commit -m "Archive C060 station coverage audit"
+          git push origin HEAD:weather-3d-c060
