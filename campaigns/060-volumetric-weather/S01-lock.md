@@ -1,0 +1,5 @@
+# S01 — Pressure-level decode pilot
+
+S00 passed six index requests, all 120 requested field/level entries present. Indexes do not prove decoded values.
+
+Freeze 2025-01-15 and 2025-07-15 00 UTC +6h HRRR CONUS pressure forecasts. Extract TMP/RH/UGRD/VGRD/HGT at 925/850/700/500 hPa, 40 messages maximum, 2,000,000 bytes per message and 80,000,000 bytes total. Use exact HTTP byte ranges from S00; require HTTP 206 and matching Content-Range, GRIB2 boundaries, initialization, valid time, pressure and field identity. Stop on first error. Sample nearest native grid points KSEA (47.449,-122.309) and KORD (41.978,-87.905); record actual coordinates and distances, values, units, grid metadata and source hashes. No interpolation. Compare geopotential height against approximate station elevation only as a preliminary flag; full below-ground masking requires grid surface pressure/terrain validation. No claims of historical issuance availability. No training or skill measurement. ecCodes 2.44.0 acquisition/decoding only. Archive evidence, not full GRIB payloads.
