@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import urllib.request
 
-out = Path("results/C060/stations")
+out = Path("results/C060/stations-recovery")
 out.mkdir(parents=True, exist_ok=True)
 ledger, observations, coverage = [], {}, {}
 error = None
@@ -44,9 +44,11 @@ try:
     for site, sid in sites.items():
         observations[site] = {}
         for year in (2023,2024,2025):
-            raw = fetch(f"https://www.ncei.noaa.gov/data/global-hourly/access/{year}/{sid}.csv", 8388608)
+            raw = fetch(f"https://noaa-global-hourly-pds.s3.amazonaws.com/{year}/{sid}.csv", 8388608)
             n = 0
-            for row in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+            reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+            assert reader.fieldnames and "STATION" in reader.fieldnames, repr(raw[:200])
+            for row in reader:
                 assert row["STATION"] == sid
                 if row["REPORT_TYPE"] != "FM-15": continue
                 tmp = row["TMP"].split(",")
