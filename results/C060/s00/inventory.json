@@ -1,0 +1,910 @@
+{
+  "scope": "index-only",
+  "expected_indexes": 6,
+  "retrieved_indexes": 6,
+  "grib_payload_bytes": 0,
+  "fits": 0,
+  "passed": true,
+  "ledger": [
+    {
+      "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250115/conus/hrrr.t00z.wrfprsf00.grib2.idx",
+      "retrieved_utc": "2027-01-02T10:26:58.259064+00:00",
+      "http_status": 200,
+      "bytes": 32593,
+      "sha256": "09e92061c7e7f3b192052a184f337c857f0e99491e7e8eaacdbcbe616f32974a",
+      "records": [
+        {
+          "field": "HGT",
+          "hpa": 500,
+          "start": 95603780,
+          "end": 96361651,
+          "index_line": "253:95603780:d=2025011500:HGT:500 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 500,
+          "start": 96361652,
+          "end": 96928801,
+          "index_line": "254:96361652:d=2025011500:TMP:500 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 500,
+          "start": 96928802,
+          "end": 97555807,
+          "index_line": "255:96928802:d=2025011500:RH:500 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 500,
+          "start": 99655676,
+          "end": 100247141,
+          "index_line": "259:99655676:d=2025011500:UGRD:500 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 500,
+          "start": 100247142,
+          "end": 100816992,
+          "index_line": "260:100247142:d=2025011500:VGRD:500 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 700,
+          "start": 145659289,
+          "end": 146396823,
+          "index_line": "365:145659289:d=2025011500:HGT:700 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 700,
+          "start": 146396824,
+          "end": 146970278,
+          "index_line": "366:146396824:d=2025011500:TMP:700 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 700,
+          "start": 146970279,
+          "end": 147701276,
+          "index_line": "367:146970279:d=2025011500:RH:700 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 700,
+          "start": 150437615,
+          "end": 151040960,
+          "index_line": "371:150437615:d=2025011500:UGRD:700 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 700,
+          "start": 151040961,
+          "end": 151616422,
+          "index_line": "372:151040961:d=2025011500:VGRD:700 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 850,
+          "start": 184092571,
+          "end": 184843896,
+          "index_line": "449:184092571:d=2025011500:HGT:850 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 850,
+          "start": 184843897,
+          "end": 185432627,
+          "index_line": "450:184843897:d=2025011500:TMP:850 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 850,
+          "start": 185432628,
+          "end": 186248373,
+          "index_line": "451:185432628:d=2025011500:RH:850 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 850,
+          "start": 188788118,
+          "end": 189405884,
+          "index_line": "455:188788118:d=2025011500:UGRD:850 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 850,
+          "start": 189405885,
+          "end": 190004395,
+          "index_line": "456:189405885:d=2025011500:VGRD:850 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 925,
+          "start": 204729412,
+          "end": 205519486,
+          "index_line": "491:204729412:d=2025011500:HGT:925 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 925,
+          "start": 205519487,
+          "end": 206121199,
+          "index_line": "492:205519487:d=2025011500:TMP:925 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 925,
+          "start": 206121200,
+          "end": 206997843,
+          "index_line": "493:206121200:d=2025011500:RH:925 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 925,
+          "start": 209795565,
+          "end": 210423459,
+          "index_line": "497:209795565:d=2025011500:UGRD:925 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 925,
+          "start": 210423460,
+          "end": 211025278,
+          "index_line": "498:210423460:d=2025011500:VGRD:925 mb:anl:"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250115/conus/hrrr.t00z.wrfprsf06.grib2.idx",
+      "retrieved_utc": "2027-01-02T10:26:58.405554+00:00",
+      "http_status": 200,
+      "bytes": 38268,
+      "sha256": "b10d474cb6d594bbeca7730ff3b3037420cf94edfb0cbe507c555230d1e6aa33",
+      "records": [
+        {
+          "field": "HGT",
+          "hpa": 500,
+          "start": 101855304,
+          "end": 102576339,
+          "index_line": "253:101855304:d=2025011500:HGT:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 500,
+          "start": 102576340,
+          "end": 103151078,
+          "index_line": "254:102576340:d=2025011500:TMP:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 500,
+          "start": 103151079,
+          "end": 103810485,
+          "index_line": "255:103151079:d=2025011500:RH:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 500,
+          "start": 106394343,
+          "end": 106991267,
+          "index_line": "259:106394343:d=2025011500:UGRD:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 500,
+          "start": 106991268,
+          "end": 107570334,
+          "index_line": "260:106991268:d=2025011500:VGRD:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 700,
+          "start": 154047777,
+          "end": 154753132,
+          "index_line": "365:154047777:d=2025011500:HGT:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 700,
+          "start": 154753133,
+          "end": 155333721,
+          "index_line": "366:154753133:d=2025011500:TMP:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 700,
+          "start": 155333722,
+          "end": 156057379,
+          "index_line": "367:155333722:d=2025011500:RH:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 700,
+          "start": 159087258,
+          "end": 159696837,
+          "index_line": "371:159087258:d=2025011500:UGRD:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 700,
+          "start": 159696838,
+          "end": 160283255,
+          "index_line": "372:159696838:d=2025011500:VGRD:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 850,
+          "start": 194882135,
+          "end": 195618713,
+          "index_line": "449:194882135:d=2025011500:HGT:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 850,
+          "start": 195618714,
+          "end": 196227644,
+          "index_line": "450:195618714:d=2025011500:TMP:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 850,
+          "start": 196227645,
+          "end": 197046377,
+          "index_line": "451:196227645:d=2025011500:RH:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 850,
+          "start": 199870321,
+          "end": 200499520,
+          "index_line": "455:199870321:d=2025011500:UGRD:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 850,
+          "start": 200499521,
+          "end": 201116354,
+          "index_line": "456:200499521:d=2025011500:VGRD:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 925,
+          "start": 216536799,
+          "end": 217331131,
+          "index_line": "491:216536799:d=2025011500:HGT:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 925,
+          "start": 217331132,
+          "end": 217950658,
+          "index_line": "492:217331132:d=2025011500:TMP:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 925,
+          "start": 217950659,
+          "end": 218816767,
+          "index_line": "493:217950659:d=2025011500:RH:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 925,
+          "start": 221880137,
+          "end": 222522029,
+          "index_line": "497:221880137:d=2025011500:UGRD:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 925,
+          "start": 222522030,
+          "end": 223146417,
+          "index_line": "498:222522030:d=2025011500:VGRD:925 mb:6 hour fcst:"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250715/conus/hrrr.t00z.wrfprsf00.grib2.idx",
+      "retrieved_utc": "2027-01-02T10:26:58.516199+00:00",
+      "http_status": 200,
+      "bytes": 32623,
+      "sha256": "c46a64a80b7a9607af0ff5949cc4cf64f83c4af28c5829af7ddedd580a814753",
+      "records": [
+        {
+          "field": "HGT",
+          "hpa": 500,
+          "start": 111043839,
+          "end": 111802301,
+          "index_line": "253:111043839:d=2025071500:HGT:500 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 500,
+          "start": 111802302,
+          "end": 112360681,
+          "index_line": "254:111802302:d=2025071500:TMP:500 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 500,
+          "start": 112360682,
+          "end": 113186580,
+          "index_line": "255:112360682:d=2025071500:RH:500 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 500,
+          "start": 116199389,
+          "end": 116802717,
+          "index_line": "259:116199389:d=2025071500:UGRD:500 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 500,
+          "start": 116802718,
+          "end": 117402219,
+          "index_line": "260:116802718:d=2025071500:VGRD:500 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 700,
+          "start": 169100983,
+          "end": 169859311,
+          "index_line": "365:169100983:d=2025071500:HGT:700 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 700,
+          "start": 169859312,
+          "end": 170421666,
+          "index_line": "366:169859312:d=2025071500:TMP:700 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 700,
+          "start": 170421667,
+          "end": 171233629,
+          "index_line": "367:170421667:d=2025071500:RH:700 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 700,
+          "start": 173974645,
+          "end": 174582318,
+          "index_line": "371:173974645:d=2025071500:UGRD:700 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 700,
+          "start": 174582319,
+          "end": 175200212,
+          "index_line": "372:174582319:d=2025071500:VGRD:700 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 850,
+          "start": 211393679,
+          "end": 212174747,
+          "index_line": "449:211393679:d=2025071500:HGT:850 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 850,
+          "start": 212174748,
+          "end": 212762794,
+          "index_line": "450:212174748:d=2025071500:TMP:850 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 850,
+          "start": 212762795,
+          "end": 213613269,
+          "index_line": "451:212762795:d=2025071500:RH:850 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 850,
+          "start": 216655760,
+          "end": 217294212,
+          "index_line": "455:216655760:d=2025071500:UGRD:850 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 850,
+          "start": 217294213,
+          "end": 217926866,
+          "index_line": "456:217294213:d=2025071500:VGRD:850 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 925,
+          "start": 234034218,
+          "end": 234846370,
+          "index_line": "491:234034218:d=2025071500:HGT:925 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 925,
+          "start": 234846371,
+          "end": 235452882,
+          "index_line": "492:234846371:d=2025071500:TMP:925 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 925,
+          "start": 235452883,
+          "end": 236343213,
+          "index_line": "493:235452883:d=2025071500:RH:925 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 925,
+          "start": 239664057,
+          "end": 240310155,
+          "index_line": "497:239664057:d=2025071500:UGRD:925 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 925,
+          "start": 240310156,
+          "end": 240944787,
+          "index_line": "498:240310156:d=2025071500:VGRD:925 mb:anl:"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250715/conus/hrrr.t00z.wrfprsf06.grib2.idx",
+      "retrieved_utc": "2027-01-02T10:26:58.623995+00:00",
+      "http_status": 200,
+      "bytes": 38295,
+      "sha256": "0eb532577a76f9bd90a0b96eea2eba1e1f970f42ec84512e3adf0bfe0657bb61",
+      "records": [
+        {
+          "field": "HGT",
+          "hpa": 500,
+          "start": 116404520,
+          "end": 117109275,
+          "index_line": "253:116404520:d=2025071500:HGT:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 500,
+          "start": 117109276,
+          "end": 117661690,
+          "index_line": "254:117109276:d=2025071500:TMP:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 500,
+          "start": 117661691,
+          "end": 118496286,
+          "index_line": "255:117661691:d=2025071500:RH:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 500,
+          "start": 121820730,
+          "end": 122423189,
+          "index_line": "259:121820730:d=2025071500:UGRD:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 500,
+          "start": 122423190,
+          "end": 123033320,
+          "index_line": "260:122423190:d=2025071500:VGRD:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 700,
+          "start": 174696788,
+          "end": 175401871,
+          "index_line": "365:174696788:d=2025071500:HGT:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 700,
+          "start": 175401872,
+          "end": 175967738,
+          "index_line": "366:175401872:d=2025071500:TMP:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 700,
+          "start": 175967739,
+          "end": 176789445,
+          "index_line": "367:175967739:d=2025071500:RH:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 700,
+          "start": 179758149,
+          "end": 180372980,
+          "index_line": "371:179758149:d=2025071500:UGRD:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 700,
+          "start": 180372981,
+          "end": 180998443,
+          "index_line": "372:180372981:d=2025071500:VGRD:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 850,
+          "start": 218452068,
+          "end": 219200983,
+          "index_line": "449:218452068:d=2025071500:HGT:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 850,
+          "start": 219200984,
+          "end": 219786160,
+          "index_line": "450:219200984:d=2025071500:TMP:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 850,
+          "start": 219786161,
+          "end": 220635540,
+          "index_line": "451:219786161:d=2025071500:RH:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 850,
+          "start": 223930868,
+          "end": 224572773,
+          "index_line": "455:223930868:d=2025071500:UGRD:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 850,
+          "start": 224572774,
+          "end": 225214166,
+          "index_line": "456:224572774:d=2025071500:VGRD:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 925,
+          "start": 241716194,
+          "end": 242497621,
+          "index_line": "491:241716194:d=2025071500:HGT:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 925,
+          "start": 242497622,
+          "end": 243091882,
+          "index_line": "492:242497622:d=2025071500:TMP:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 925,
+          "start": 243091883,
+          "end": 243972511,
+          "index_line": "493:243091883:d=2025071500:RH:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 925,
+          "start": 247390138,
+          "end": 248039602,
+          "index_line": "497:247390138:d=2025071500:UGRD:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 925,
+          "start": 248039603,
+          "end": 248679944,
+          "index_line": "498:248039603:d=2025071500:VGRD:925 mb:6 hour fcst:"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250415/conus/hrrr.t00z.wrfprsf00.grib2.idx",
+      "retrieved_utc": "2027-01-02T10:26:58.778909+00:00",
+      "http_status": 200,
+      "bytes": 32596,
+      "sha256": "ceafb1193ede74a281b9941d454f5c63326e98af234a1f5803ba958db9284a30",
+      "records": [
+        {
+          "field": "HGT",
+          "hpa": 500,
+          "start": 98021444,
+          "end": 98760606,
+          "index_line": "253:98021444:d=2025041500:HGT:500 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 500,
+          "start": 98760607,
+          "end": 99296957,
+          "index_line": "254:98760607:d=2025041500:TMP:500 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 500,
+          "start": 99296958,
+          "end": 100007844,
+          "index_line": "255:99296958:d=2025041500:RH:500 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 500,
+          "start": 102330344,
+          "end": 102922621,
+          "index_line": "259:102330344:d=2025041500:UGRD:500 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 500,
+          "start": 102922622,
+          "end": 103503350,
+          "index_line": "260:102922622:d=2025041500:VGRD:500 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 700,
+          "start": 149883224,
+          "end": 150618446,
+          "index_line": "365:149883224:d=2025041500:HGT:700 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 700,
+          "start": 150618447,
+          "end": 151152401,
+          "index_line": "366:150618447:d=2025041500:TMP:700 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 700,
+          "start": 151152402,
+          "end": 151899183,
+          "index_line": "367:151152402:d=2025041500:RH:700 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 700,
+          "start": 154918496,
+          "end": 155525107,
+          "index_line": "371:154918496:d=2025041500:UGRD:700 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 700,
+          "start": 155525108,
+          "end": 156111009,
+          "index_line": "372:155525108:d=2025041500:VGRD:700 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 850,
+          "start": 190764353,
+          "end": 191522516,
+          "index_line": "449:190764353:d=2025041500:HGT:850 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 850,
+          "start": 191522517,
+          "end": 192102156,
+          "index_line": "450:191522517:d=2025041500:TMP:850 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 850,
+          "start": 192102157,
+          "end": 192885820,
+          "index_line": "451:192102157:d=2025041500:RH:850 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 850,
+          "start": 195651606,
+          "end": 196275665,
+          "index_line": "455:195651606:d=2025041500:UGRD:850 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 850,
+          "start": 196275666,
+          "end": 196884863,
+          "index_line": "456:196275666:d=2025041500:VGRD:850 mb:anl:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 925,
+          "start": 211799614,
+          "end": 212585491,
+          "index_line": "491:211799614:d=2025041500:HGT:925 mb:anl:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 925,
+          "start": 212585492,
+          "end": 213172970,
+          "index_line": "492:212585492:d=2025041500:TMP:925 mb:anl:"
+        },
+        {
+          "field": "RH",
+          "hpa": 925,
+          "start": 213172971,
+          "end": 213968739,
+          "index_line": "493:213172971:d=2025041500:RH:925 mb:anl:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 925,
+          "start": 216858127,
+          "end": 217489210,
+          "index_line": "497:216858127:d=2025041500:UGRD:925 mb:anl:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 925,
+          "start": 217489211,
+          "end": 218101940,
+          "index_line": "498:217489211:d=2025041500:VGRD:925 mb:anl:"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250415/conus/hrrr.t00z.wrfprsf06.grib2.idx",
+      "retrieved_utc": "2027-01-02T10:26:58.892037+00:00",
+      "http_status": 200,
+      "bytes": 38272,
+      "sha256": "a33745375d8b1c8655f45ba9f96a06c473e9a7a9277dafa37598e0782bc58787",
+      "records": [
+        {
+          "field": "HGT",
+          "hpa": 500,
+          "start": 105337210,
+          "end": 106041645,
+          "index_line": "253:105337210:d=2025041500:HGT:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 500,
+          "start": 106041646,
+          "end": 106593544,
+          "index_line": "254:106041646:d=2025041500:TMP:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 500,
+          "start": 106593545,
+          "end": 107308563,
+          "index_line": "255:106593545:d=2025041500:RH:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 500,
+          "start": 110044226,
+          "end": 110638110,
+          "index_line": "259:110044226:d=2025041500:UGRD:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 500,
+          "start": 110638111,
+          "end": 111221918,
+          "index_line": "260:110638111:d=2025041500:VGRD:500 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 700,
+          "start": 160155397,
+          "end": 160844731,
+          "index_line": "365:160155397:d=2025041500:HGT:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 700,
+          "start": 160844732,
+          "end": 161404020,
+          "index_line": "366:160844732:d=2025041500:TMP:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 700,
+          "start": 161404021,
+          "end": 162142616,
+          "index_line": "367:161404021:d=2025041500:RH:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 700,
+          "start": 165479703,
+          "end": 166089322,
+          "index_line": "371:165479703:d=2025041500:UGRD:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 700,
+          "start": 166089323,
+          "end": 166685875,
+          "index_line": "372:166089323:d=2025041500:VGRD:700 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 850,
+          "start": 203514501,
+          "end": 204252173,
+          "index_line": "449:203514501:d=2025041500:HGT:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 850,
+          "start": 204252174,
+          "end": 204836830,
+          "index_line": "450:204252174:d=2025041500:TMP:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 850,
+          "start": 204836831,
+          "end": 205652556,
+          "index_line": "451:204836831:d=2025041500:RH:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 850,
+          "start": 208787731,
+          "end": 209426950,
+          "index_line": "455:208787731:d=2025041500:UGRD:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 850,
+          "start": 209426951,
+          "end": 210052208,
+          "index_line": "456:209426951:d=2025041500:VGRD:850 mb:6 hour fcst:"
+        },
+        {
+          "field": "HGT",
+          "hpa": 925,
+          "start": 225816276,
+          "end": 226595766,
+          "index_line": "491:225816276:d=2025041500:HGT:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "TMP",
+          "hpa": 925,
+          "start": 226595767,
+          "end": 227186894,
+          "index_line": "492:226595767:d=2025041500:TMP:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "RH",
+          "hpa": 925,
+          "start": 227186895,
+          "end": 227999050,
+          "index_line": "493:227186895:d=2025041500:RH:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "UGRD",
+          "hpa": 925,
+          "start": 231169783,
+          "end": 231818051,
+          "index_line": "497:231169783:d=2025041500:UGRD:925 mb:6 hour fcst:"
+        },
+        {
+          "field": "VGRD",
+          "hpa": 925,
+          "start": 231818052,
+          "end": 232457859,
+          "index_line": "498:231818052:d=2025041500:VGRD:925 mb:6 hour fcst:"
+        }
+      ],
+      "missing": []
+    }
+  ]
+}
