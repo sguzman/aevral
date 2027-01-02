@@ -1,0 +1,106 @@
+name: C060 frozen monthly weather corpus
+on:
+  push:
+    branches: [weather-3d-c060]
+    paths: ['.github/workflows/c060-corpus.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        month: ['2023-02', '2023-03', '2023-04', '2023-05', '2023-06', '2023-07', '2023-08', '2023-09', '2023-10', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned decoder
+        run: |
+          python3 -m venv "$RUNNER_TEMP/c060-env"
+          "$RUNNER_TEMP/c060-env/bin/pip" install --disable-pip-version-check eccodes==2.44.0
+      - name: Acquire frozen month with ingress quota
+        env:
+          MONTH: ${{ matrix.month }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="results/C060/corpus/$MONTH"
+          mkdir -p "$out"
+          chain=C060_MONTH
+          sudo iptables -w -N "$chain"
+          sudo iptables -w -A "$chain" -m quota --quota 173015040 -j ACCEPT
+          sudo iptables -w -A "$chain" -j DROP
+          sudo ip6tables -w -I INPUT 1 ! -i lo -j DROP
+          sudo iptables -w -I INPUT 1 ! -i lo -j "$chain"
+          cleanup() {
+            sudo iptables -w -nvxL "$chain" > "$out/ingress.txt" || true
+            sudo iptables -w -D INPUT ! -i lo -j "$chain" || true
+            sudo iptables -w -F "$chain" || true
+            sudo iptables -w -X "$chain" || true
+            sudo ip6tables -w -D INPUT ! -i lo -j DROP || true
+          }
+          trap cleanup EXIT
+          set +e
+          "$RUNNER_TEMP/c060-env/bin/python" scripts/c060-acquire.py "$MONTH" "$out" 2>&1 | tee "$out/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          cleanup
+          trap - EXIT
+          test -f "$out/shard.json.gz"
+          (cd "$out" && sha256sum shard.json.gz ingress.txt run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          exit "$rc"
+      - name: Preserve shard evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c060-${{ matrix.month }}
+          path: results/C060/corpus/*
+          if-no-files-found: error
+          retention-days: 30
+  archive:
+    if: always()
+    needs: acquire
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c060-*
+          path: results/C060/corpus
+          merge-multiple: true
+      - name: Verify and archive all available shards
+        env:
+          ACQUIRE_RESULT: ${{ needs.acquire.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import gzip,json,pathlib,re,hashlib,os
+          root=pathlib.Path("results/C060/corpus")
+          rows=[]
+          for d in sorted(root.iterdir()):
+              if not d.is_dir(): continue
+              for line in (d/"EVIDENCE.sha256").read_text().splitlines():
+                  digest,name=line.split(None,1)
+                  assert hashlib.sha256((d/name).read_bytes()).hexdigest()==digest
+              with gzip.open(d/"shard.json.gz","rt") as f: a=json.load(f)
+              text=(d/"ingress.txt").read_text().splitlines()
+              accept=int(text[2].split()[1]); drop=int(text[3].split()[1])
+              rows.append({"month":d.name,"passed":a["passed"],"cycles":len(a["cycles"]),
+                           "http_bytes":a["http_bytes"],"accepted_ip_bytes":accept,"drop_bytes":drop})
+          report={"shards":rows,"count":len(rows),"accepted_ip_bytes":sum(r["accepted_ip_bytes"] for r in rows),
+                  "passed":len(rows)==36 and all(r["passed"] and r["cycles"]==8 and not r["drop_bytes"] for r in rows)
+                            and os.environ["ACQUIRE_RESULT"]=="success"}
+          (root/"manifest.json").write_text(json.dumps(report,indent=2)+"\n")
+          print({k:v for k,v in report.items() if k!="shards"})
+          PY
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/C060/corpus
+          git commit -m "Archive C060 frozen monthly corpus and ingress manifest"
+          git push origin HEAD:weather-3d-c060
+          python3 -c 'import json; assert json.load(open("results/C060/corpus/manifest.json"))["passed"]'
