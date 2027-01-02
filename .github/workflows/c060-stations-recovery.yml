@@ -1,0 +1,44 @@
+name: C060 NOAA station recovery
+on:
+  push:
+    branches: [weather-3d-c060]
+    paths: ['.github/workflows/c060-stations-recovery.yml']
+permissions:
+  contents: write
+jobs:
+  stations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          out=results/C060/stations-recovery
+          mkdir -p "$out"
+          chain=C060_STATIONS
+          sudo iptables -w -N "$chain"
+          sudo iptables -w -A "$chain" -m quota --quota 62914560 -j ACCEPT
+          sudo iptables -w -A "$chain" -j DROP
+          sudo ip6tables -w -I INPUT 1 ! -i lo -j DROP
+          sudo iptables -w -I INPUT 1 ! -i lo -j "$chain"
+          cleanup() {
+            sudo iptables -w -nvxL "$chain" > "$out/ingress.txt" || true
+            sudo iptables -w -D INPUT ! -i lo -j "$chain" || true
+            sudo iptables -w -F "$chain" || true
+            sudo iptables -w -X "$chain" || true
+            sudo ip6tables -w -D INPUT ! -i lo -j DROP || true
+          }
+          trap cleanup EXIT
+          set +e
+          python3 scripts/c060-stations.py 2>&1 | tee "$out/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          cleanup
+          trap - EXIT
+          (cd "$out" && sha256sum stations.json.gz ingress.txt run.log > EVIDENCE.sha256 && sha256sum -c EVIDENCE.sha256)
+          git config user.name aevral-ci
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$out"
+          git commit -m "Archive C060 station preparation evidence"
+          git push origin HEAD:weather-3d-c060
+          exit "$rc"
