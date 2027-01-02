@@ -1,0 +1,18 @@
+name: C060 model synthetic preflight
+on:
+  push:
+    branches: [weather-3d-c060-model]
+    paths: ['.github/workflows/c060-model-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/c060-model"
+          "$RUNNER_TEMP/c060-model/bin/pip" install --disable-pip-version-check numpy==2.2.6
+          OPENBLAS_NUM_THREADS=1 "$RUNNER_TEMP/c060-model/bin/python" scripts/c060-model.py test
