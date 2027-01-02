@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "normal_equation_max_relative_residual": 3.1763373849566657e-16,
+  "models_checked": 8,
+  "metrics_checked": 6,
+  "contrasts_checked": 5
+}
